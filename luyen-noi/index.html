@@ -131,8 +131,50 @@ th{color:var(--muted);font-weight:700}
 button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 @media (max-width:420px){.pic{min-height:128px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-html,body{height:auto}body{margin:0}[hidden]{display:none!important}img{max-width:100%}
+body{margin:0}[hidden]{display:none!important}img{max-width:100%}
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+
+/* ===== iPad nằm ngang (và máy tính): cả bài nằm gọn một màn hình, không cuộn.
+   Menu thành cột icon bên trái; trong bàn học: hình và nút nghe bên trái, phần trả lời bên phải ===== */
+.cols{display:contents}
+@media (min-width:900px) and (orientation:landscape){
+  html,body{height:100%;overflow:hidden}
+  .wrap{max-width:none;height:100dvh;padding-block:10px;grid-template-columns:104px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:10px 14px}
+  .top{grid-column:1/-1}
+  .top h1{font-size:1.6rem}
+  .top .sub{display:none}
+  .stars{padding:4px 14px;font-size:1.15rem}
+  .parts{grid-template-columns:1fr;grid-auto-rows:minmax(0,1fr);gap:6px;min-height:0}
+  .part{padding:4px;gap:0;box-shadow:none;border-radius:14px}
+  .part .ic{font-size:1.5rem}
+  .part b{font-size:.78rem;line-height:1.15}
+  .part .done{font-size:.68rem}
+  .desk{min-height:0;height:100%;overflow:hidden;padding:14px 18px;gap:10px;grid-template-rows:auto auto minmax(0,1fr);align-content:stretch}
+  .ask p{font-size:1.15rem}
+  .round{width:46px;height:46px;font-size:1.2rem}
+  .round.mic{width:76px;height:76px;font-size:2rem}
+  .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;min-height:0}
+  .colL,.colR{display:flex;flex-direction:column;gap:10px;min-height:0;justify-content:center}
+  .colR{overflow-y:auto}
+  .flash{gap:6px}
+  .flash .big{min-height:0}
+  .flash .big .emo{font-size:min(16vh,6rem)}
+  .flash .en{font-size:min(6vh,2.6rem)}
+  .big .cal{width:min(150px,22vh)} .big .cal .nb{font-size:min(7vh,3.2rem)}
+  .big .day{width:min(150px,22vh);font-size:min(4.5vh,2rem)}
+  .grid{gap:12px}
+  .pic{min-height:0;height:min(24vh,190px);padding:8px;box-shadow:none}
+  .pic .emo{font-size:min(10vh,4rem)}
+  .pic .cal{width:min(100px,15vh)} .pic .cal .nb{font-size:min(4.5vh,2rem)} .pic .cal .se{font-size:1rem;padding-bottom:2px}
+  .pic .day{width:min(110px,16vh);font-size:1.2rem}
+  .wbtn{padding:14px 8px;box-shadow:none}
+  .sentence{font-size:min(4.5vh,1.8rem)}
+  .chip{padding:8px 14px}
+  .track{min-height:48px}
+  .bubble{padding:8px 12px}
+  .bubble .en{font-size:1.15rem}
+  .result .trophy{font-size:4rem} .result .score{font-size:2.4rem}
+}
 </style>
 </head>
 <body>
@@ -376,7 +418,7 @@ function speakPart(part,items,{chat=false}={}){
     back.addEventListener("click",()=>{if(backUrl){player.src=backUrl;player.play().catch(()=>{})}});
     let settled=false,busy=false,rec=null;
     const goNext=()=>{if(rec)try{rec.abort()}catch(_){};i++;step()};
-    const settle=ok=>{if(settled)return;settled=true;if(ok)score++;else wrong.push(q.t);
+    const settle=ok=>{if(settled)return;settled=true;skipRow.remove();if(ok)score++;else wrong.push(q.t);
       if(chat)showChat(q,after);
       after.append(el("div",{class:"row"},el("button",{class:"btn",onclick:goNext},i===items.length-1?"Xong ✓":"Câu tiếp →")))};
     const evaluate=cands=>{tries++;const [g,said]=bestGrade(q,cands);
@@ -385,6 +427,7 @@ function speakPart(part,items,{chat=false}={}){
       if(g.pass){fb.className="feedback ok";fb.textContent=tries===1?"Chuẩn rồi! ⭐":"Đúng rồi! ⭐";speak("Great!");settle(true)}
       else if(tries>=3){fb.className="feedback no";fb.textContent="Nghe mẫu và giọng con để so, rồi tập lại sau nhé.";settle(false)}
       else{fb.className="feedback no";fb.textContent="Từ màu đỏ chưa đúng, nói lại nhé! (lần "+tries+"/3)"}};
+    const skipRow=el("div",{class:"row"},SRC?el("button",{class:"linkish",onclick:()=>{if(!settled)wrong.push(q.t);settled=true;goNext()}},"Tạm bỏ qua, luyện sau"):"");
     const mic=el("button",{class:"round mic","aria-label":"Bấm và nói"},"🎤");
     mic.addEventListener("click",async()=>{
       if(busy)return;if(settled&&tries>=3)return;busy=true;mic.classList.add("on");heard.textContent="Đang nghe… nói đi con!";fb.textContent="";
@@ -413,7 +456,7 @@ function speakPart(part,items,{chat=false}={}){
         q.vi?el("div",{class:"vi"},q.vi):null),
       el("div",{class:"hear"},el("button",{class:"round","aria-label":"Nghe mẫu",onclick:()=>speak(model)},"🔊"),el("button",{class:"round slow","aria-label":"Nghe chậm",onclick:()=>speak(model,{slow:true})},"🐢")),
       zone,heard,marks,fb,after,
-      SRC&&!settled?el("div",{class:"row"},el("button",{class:"linkish",onclick:()=>{if(!settled)wrong.push(q.t);settled=true;goNext()}},"Tạm bỏ qua, luyện sau")):null);
+      skipRow);
     speak(model);};
   step();
 }
@@ -446,6 +489,17 @@ function renderHist(docs){
       el("td",{},Array.isArray(r.wrong)&&r.wrong.length?r.wrong.join(", "):"—"))}));
 }
 
+/* Sắp xếp bàn học thành 2 cột: hình và nút nghe bên trái, phần trả lời bên phải */
+(function(){const desk=document.getElementById("desk");const orig=desk.replaceChildren.bind(desk);
+  desk.replaceChildren=(...nodes)=>{nodes=nodes.filter(n=>n!=null);
+    const is=(n,c)=>n.classList&&n.classList.contains(c);
+    if(nodes.some(n=>is(n,"result")))return orig(...nodes);
+    const heads=nodes.filter(n=>is(n,"bar")||is(n,"ask"));
+    const left=nodes.filter(n=>is(n,"flash")||is(n,"hear"));
+    const right=nodes.filter(n=>!heads.includes(n)&&!left.includes(n));
+    if(!left.length)return orig(...heads,el("div",{class:"colR",style:"justify-content:center"},...right));
+    return orig(...heads,el("div",{class:"cols"},el("div",{class:"colL"},...left),el("div",{class:"colR"},...right)));};
+})();
 renderParts();partHoc();
 try{window.speechSynthesis&&window.speechSynthesis.getVoices()}catch(e){}
 try{window.speechSynthesis&&window.speechSynthesis.addEventListener&&window.speechSynthesis.addEventListener("voiceschanged",()=>{})}catch(e){}
