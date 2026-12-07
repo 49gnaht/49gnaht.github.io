@@ -84,6 +84,12 @@ h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
 .decks{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .deck{font:600 1rem var(--display);padding:8px 16px;border-radius:999px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
 .deck[aria-pressed="true"]{background:var(--sun-soft);border-color:var(--sun)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;margin:10px 0}
+.tile{min-height:0;padding:8px 6px;gap:2px}
+.tile .emo{font-size:2.6rem}
+.tile .word{font-size:1.1rem}
+.tile .cap{font-size:.85rem}
+.btn[disabled]{opacity:.45;cursor:default}
 .words{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .wbtn{font:700 clamp(1.15rem,4.5vw,1.45rem) var(--display);padding:18px 8px;border-radius:18px;border:3px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;box-shadow:var(--shadow)}
 .wbtn.ok{border-color:var(--mint);background:var(--mint-soft)} .wbtn.no{border-color:var(--coral);background:var(--coral-soft);animation:shake .35s}
@@ -129,7 +135,8 @@ th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vert
 tr:last-child td{border-bottom:0}
 th{color:var(--muted);font-weight:700}
 button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
-@media (max-width:420px){.pic{min-height:128px}}
+@media (max-width:420px){.pic{min-height:128px}.pic.tile{min-height:0}}
+@media (hover:none){.pic:hover{border-color:var(--line);transform:none}.pic.ok:hover{border-color:var(--mint)}.pic.no:hover{border-color:var(--coral)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 body{margin:0}[hidden]{display:none!important}img{max-width:100%}
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -174,6 +181,8 @@ body{margin:0}[hidden]{display:none!important}img{max-width:100%}
   .bubble{padding:8px 12px}
   .bubble .en{font-size:1.15rem}
   .result .trophy{font-size:4rem} .result .score{font-size:2.4rem}
+  .pic.tile{height:auto;min-height:0}
+  .tile .emo{font-size:min(7vh,2.4rem)}
 }
 </style>
 </head>
@@ -182,7 +191,7 @@ body{margin:0}[hidden]{display:none!important}img{max-width:100%}
   <div class="top">
     <div>
       <h1>Shin ôn <span>tiếng Anh</span></h1>
-      <p class="sub">Days · Months · Birthdays · Food. Mỗi ngày khoảng 10 phút.</p>
+      <p class="sub">Months · Dinner · Days · Birthdays. Mỗi ngày khoảng 10 phút.</p>
     </div>
     <div class="stars" aria-label="Số sao hôm nay"><span class="s">★</span><span id="starCount">0</span></div>
   </div>
@@ -198,31 +207,53 @@ body{margin:0}[hidden]{display:none!important}img{max-width:100%}
 const DAYS=[["Monday","Thứ 2","#2b7de9"],["Tuesday","Thứ 3","#7a5cf0"],["Wednesday","Thứ 4","#18a57a"],["Thursday","Thứ 5","#ef8a2a"],["Friday","Thứ 6","#e2559a"],["Saturday","Thứ 7","#ef5a5a"],["Sunday","Chủ nhật","#d4a00f"]];
 const SEASON=["❄️","❄️","🌸","🌸","☀️","☀️","☀️","☀️","🍂","🍂","🍂","🎄"];
 const MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
-const FOODS=[["🍚","rice","cơm"],["🍜","noodles","mì, phở"],["🍞","bread","bánh mì"],["🍦","ice cream","kem"],["🍎","apple","táo"],["🥛","milk","sữa"],["🍌","banana","chuối"],["🍕","pizza","pizza"],["🍗","chicken","gà"],["🥚","egg","trứng"],["🥕","carrot","cà rốt"],["🍰","cake","bánh ngọt"]];
+/* Đồ ăn: [emoji, từ, nghĩa, cách nói trong câu "I ate …", có trong bữa tối không] */
+const FOODS=[
+  ["🍚","rice","cơm","rice",1],["🍲","soup","canh","soup",1],["🐟","fish","cá","fish",1],["🍖","pork","thịt lợn","pork",1],
+  ["🥩","beef","thịt bò","beef",1],["🍗","chicken","thịt gà","chicken",1],["🦐","shrimp","tôm","shrimp",1],["🥚","egg","trứng","eggs",1],
+  ["🥬","vegetables","rau","vegetables",1],["🍜","noodles","mì, phở, bún","noodles",1],["🥕","carrot","cà rốt","carrots",1],
+  ["🥔","potato","khoai tây","potatoes",1],["🍅","tomato","cà chua","tomatoes",1],["🍌","banana","chuối","a banana",1],
+  ["🍉","watermelon","dưa hấu","watermelon",1],
+  ["🍦","ice cream","kem","ice cream",0],["🍞","bread","bánh mì","bread",0],["🥛","milk","sữa","",0],["🍰","cake","bánh ngọt","cake",0]
+];
 /* mỗi "thẻ" có: en (từ), kind, và cách vẽ */
 const CARDS=[
   ...DAYS.map(([en,vi,c])=>({en,vi,kind:"day",color:c})),
   ...MONTHS.map((en,i)=>({en,vi:"Tháng "+(i+1),kind:"month",n:i+1,se:SEASON[i]})),
-  ...FOODS.map(([e,en,vi])=>({en,vi,kind:"food",emo:e}))
+  ...FOODS.map(([e,en,vi,ph,din])=>({en,vi,kind:"food",emo:e,phrase:ph,dinner:!!din}))
 ];
 const byKind=k=>CARDS.filter(c=>c.kind===k);
+const F=en=>CARDS.find(c=>c.kind==="food"&&c.en===en);
+const M=n=>byKind("month")[n-1];
+const FOODWORDS=FOODS.map(f=>f[1]);
+/* hôm nay là thứ mấy (tính theo máy) */
+const TODAY=byKind("day")[(new Date().getDay()+6)%7];
+const NOW=byKind("month")[new Date().getMonth()];
 const SENT=[
-  {pic:()=>art(byKind("day")[5]),pre:"Today is ",ans:"Saturday",post:".",pool:DAYS.map(d=>d[0]),vi:"Hôm nay là thứ 7."},
-  {pic:()=>art(byKind("food")[3]),pre:"I like ",ans:"ice cream",post:".",pool:FOODS.map(f=>f[1]),vi:"Con thích kem."},
-  {pic:()=>art(byKind("month")[11]),pre:"Christmas is in ",ans:"December",post:".",pool:MONTHS,vi:"Giáng sinh vào tháng 12."},
-  {pic:()=>el("div",{class:"emo"},"🎂"),pre:"Happy ",ans:"birthday",post:"!",pool:["birthday","Monday","banana","morning"],vi:"Chúc mừng sinh nhật!"},
-  {pic:()=>art(byKind("food")[1]),pre:"My favorite food is ",ans:"noodles",post:".",pool:FOODS.map(f=>f[1]),vi:"Món con thích nhất là mì."},
-  {pic:()=>art(byKind("day")[6]),pre:"I play with my family on ",ans:"Sunday",post:".",pool:DAYS.map(d=>d[0]),vi:"Con chơi với gia đình vào Chủ nhật."},
-  {pic:()=>el("div",{class:"emo"},"🍳"),pre:"I eat an ",ans:"egg",post:" for breakfast.",pool:["egg","milk","Friday","cake"],vi:"Con ăn trứng vào bữa sáng."},
-  {pic:()=>art(byKind("month")[0]),pre:"The first month is ",ans:"January",post:".",pool:MONTHS,vi:"Tháng đầu tiên là tháng 1."}
+  {pic:()=>art(TODAY),pre:"Today is ",ans:TODAY.en,post:".",pool:DAYS.map(d=>d[0]),vi:"Hôm nay là "+TODAY.vi.toLowerCase()+"."},
+  {pic:()=>art(M(12)),pre:"Christmas is in ",ans:"December",post:".",pool:MONTHS,vi:"Giáng sinh vào tháng 12."},
+  {pic:()=>art(M(1)),pre:"The first month is ",ans:"January",post:".",pool:MONTHS,vi:"Tháng đầu tiên là tháng 1."},
+  {pic:()=>art(M(12)),pre:"The last month is ",ans:"December",post:".",pool:MONTHS,vi:"Tháng cuối cùng là tháng 12."},
+  {pic:()=>art(M(2)),pre:"After January comes ",ans:"February",post:".",pool:MONTHS,vi:"Sau tháng 1 là tháng 2."},
+  {pic:()=>art(M(6)),pre:"After May comes ",ans:"June",post:".",pool:MONTHS,vi:"Sau tháng 5 là tháng 6."},
+  {pic:()=>art(F("fish")),pre:"For dinner, I ate ",ans:"fish",post:".",pool:["fish","Monday","March","happy"],vi:"Bữa tối con ăn cá."},
+  {pic:()=>art(F("soup")),pre:"I ate rice and ",ans:"soup",post:".",pool:["soup","Friday","June","birthday"],vi:"Con ăn cơm và canh."},
+  {pic:()=>art(F("vegetables")),pre:"I ate some ",ans:"vegetables",post:".",pool:["vegetables","Sunday","October","morning"],vi:"Con ăn rau."},
+  {pic:()=>art(F("ice cream")),pre:"I like ",ans:"ice cream",post:".",pool:FOODWORDS,vi:"Con thích kem."},
+  {pic:()=>el("div",{class:"emo"},"🎂"),pre:"Happy ",ans:"birthday",post:"!",pool:["birthday","Monday","banana","morning"],vi:"Chúc mừng sinh nhật!"}
 ];
 const SAY=[
-  {t:"Monday",c:()=>byKind("day")[0]},{t:"Saturday",c:()=>byKind("day")[5]},{t:"March",c:()=>byKind("month")[2]},
-  {t:"December",c:()=>byKind("month")[11]},{t:"noodles",c:()=>byKind("food")[1]},{t:"ice cream",c:()=>byKind("food")[3]},
-  {t:"I like rice.",c:()=>byKind("food")[0]},{t:"Today is Saturday.",c:()=>byKind("day")[5]}
+  {t:"January",c:()=>M(1)},{t:"February",c:()=>M(2)},{t:"April",c:()=>M(4)},{t:"August",c:()=>M(8)},
+  {t:"September",c:()=>M(9)},{t:"December",c:()=>M(12)},
+  {t:"rice",c:()=>F("rice")},{t:"fish",c:()=>F("fish")},{t:"vegetables",c:()=>F("vegetables")},
+  {t:"chicken",c:()=>F("chicken")},{t:"shrimp",c:()=>F("shrimp")},{t:"soup",c:()=>F("soup")},
+  {t:"I ate rice and fish.",c:()=>F("rice")},{t:"It's "+NOW.en+".",c:()=>NOW,check:h=>matches(h,NOW.en)},
+  {t:"Today is "+TODAY.en+".",c:()=>TODAY}
 ];
 const PARTS=[
   {id:"hoc",ic:"📚",name:"Học từ",guide:"Bấm loa để nghe. Đọc to theo rồi bấm Tiếp."},
+  {id:"toi",ic:"🍽️",name:"Bữa tối",guide:"Chọn các món con ăn bữa tối, rồi nói to từng món và cả câu."},
+  {id:"xept",ic:"🗓️",name:"Xếp tháng",guide:"Chạm lần lượt từ January đến December."},
   {id:"nghe",ic:"🎧",name:"Nghe, chọn hình",guide:"Nghe từ tiếng Anh, rồi chạm vào hình đúng."},
   {id:"doc",ic:"👀",name:"Nhìn, chọn chữ",guide:"Nhìn hình, chọn chữ tiếng Anh đúng."},
   {id:"xep",ic:"🧩",name:"Xếp các thứ",guide:"Chạm lần lượt từ Monday đến Sunday."},
@@ -233,11 +264,15 @@ const PARTS=[
 ];
 /* Câu con nói về mình: chấm theo ý, chỗ "…" con tự điền */
 const hasAny=(h,list)=>list.some(w=>matches(h,w));
+/* "I ate" có khi máy ghi thành "I 8", hoặc con nói "I eat": đều tính */
+const ATE=h=>/\b(ate|eat|eight|8)\b/i.test(h)||matches(h,"for dinner");
 const ME=[
   {t:"My name is Shin.",vi:"Con tên là Shin.",c:()=>el("div",{class:"emo"},"👦"),check:h=>matches(h,"my name is")},
-  {t:"Today is …",model:"Today is Saturday.",vi:"Hôm nay là thứ … (nói đúng thứ hôm nay)",c:()=>el("div",{class:"emo"},"📅"),check:h=>matches(h,"today is")&&hasAny(h,DAYS.map(d=>d[0]))},
+  {t:"Today is …",model:"Today is "+TODAY.en+".",vi:"Hôm nay là thứ … (nói đúng thứ hôm nay)",c:()=>el("div",{class:"emo"},"📅"),check:h=>matches(h,"today is")&&hasAny(h,DAYS.map(d=>d[0]))},
+  {t:"It's "+NOW.en+".",vi:"Bây giờ là "+NOW.vi.toLowerCase()+".",c:()=>NOW,check:h=>matches(h,NOW.en)},
   {t:"My birthday is in …",model:"My birthday is in May.",vi:"Sinh nhật con vào tháng … (nói tháng sinh của con)",c:()=>el("div",{class:"emo"},"🎂"),check:h=>matches(h,"birthday is")&&hasAny(h,MONTHS)},
-  {t:"My favorite food is …",model:"My favorite food is noodles.",vi:"Món con thích nhất là …",c:()=>el("div",{class:"emo"},"😋"),check:h=>matches(h,"favorite food")&&hasAny(h,FOODS.map(f=>f[1]).concat(["pho","fish","rice","chicken","pizza"]))},
+  {t:"For dinner, I ate …",model:"For dinner, I ate rice and fish.",vi:"Bữa tối con ăn … (nói các món con đã ăn)",c:()=>el("div",{class:"emo"},"🍽️"),check:h=>ATE(h)&&hasAny(h,FOODWORDS.concat(["eggs","pho","meat","tofu"]))},
+  {t:"My favorite food is …",model:"My favorite food is noodles.",vi:"Món con thích nhất là …",c:()=>el("div",{class:"emo"},"😋"),check:h=>matches(h,"favorite food")&&hasAny(h,FOODWORDS.concat(["pho","pizza","meat"]))},
   {t:"My favorite day is …",model:"My favorite day is Sunday.",vi:"Con thích thứ … nhất",c:()=>el("div",{class:"emo"},"🥳"),check:h=>matches(h,"favorite day")&&hasAny(h,DAYS.map(d=>d[0]))},
   {t:"I like ice cream.",vi:"Con thích kem.",c:()=>el("div",{class:"emo"},"🍦")},
   {t:"I don't like carrots.",vi:"Con không thích cà rốt.",c:()=>el("div",{class:"emo"},"🥕"),check:h=>matches(h,"like carrots")&&/(don t|do not|dont)/.test(norm(h))}
@@ -250,7 +285,8 @@ const ASK=[
   {t:"What day is your day off?",vi:"Ngày nghỉ của cô là thứ mấy?",teacher:"My day off is Sunday.",reply:"My day off is Sunday too!",replyVi:"Ngày nghỉ của con cũng là Chủ nhật!"},
   {t:"What is your favorite food?",vi:"Món cô thích nhất là gì?",teacher:"I like chicken and rice.",reply:"I like noodles!",replyVi:"Con thích mì!"},
   {t:"Do you like ice cream?",vi:"Cô có thích kem không?",teacher:"Yes, I do!",reply:"Me too!",replyVi:"Con cũng thích!"},
-  {t:"What do you eat for breakfast?",vi:"Bữa sáng cô ăn gì?",teacher:"I eat bread and eggs.",reply:"I eat rice.",replyVi:"Con ăn cơm."},
+  {t:"What did you eat for dinner?",vi:"Bữa tối cô ăn gì?",teacher:"I ate chicken and rice.",reply:"I ate rice and fish.",replyVi:"Con ăn cơm và cá."},
+  {t:"What month is it?",vi:"Bây giờ là tháng mấy ạ?",teacher:"It's "+NOW.en+".",reply:"Yes! It's "+NOW.en+".",replyVi:"Đúng rồi! Bây giờ là "+NOW.vi.toLowerCase()+"."},
   {t:"And you?",vi:"Còn cô thì sao? (hỏi lại sau khi con trả lời)",teacher:"Me? I like it too!",reply:"Yay!",replyVi:"Hay quá!"}
 ];
 
@@ -311,10 +347,10 @@ function finish(part,score,total,wrong,extra={}){
 }
 
 /* ===== 1. Học từ (thẻ) ===== */
-let deck="day";
+let deck="month";
 function partHoc(){
-  const list=byKind(deck);let i=0;const seen=new Set();
-  const decks=el("div",{class:"decks"},...[["day","Các thứ"],["month","Các tháng"],["food","Đồ ăn"]].map(([k,l])=>el("button",{class:"deck","aria-pressed":String(k===deck),onclick:()=>{deck=k;partHoc()}},l)));
+  const list=deck==="food"?byKind("food").filter(c=>c.dinner):byKind(deck);let i=0;const seen=new Set();
+  const decks=el("div",{class:"decks"},...[["month","Các tháng"],["food","Bữa tối"],["day","Các thứ"]].map(([k,l])=>el("button",{class:"deck","aria-pressed":String(k===deck),onclick:()=>{deck=k;partHoc()}},l)));
   const show=()=>{const c=list[i];seen.add(i);
     $("#desk").replaceChildren(...head(i,list.length,"hoc"),decks,
       el("div",{class:"flash"},el("div",{class:"big"},art(c)),el("div",{class:"en"},c.en),el("div",{class:"vi"},c.vi),
@@ -348,18 +384,42 @@ function partDoc(){
     const btns=opts.map(o=>el("button",{class:"wbtn",onclick:ev=>{if(lock)return;lock=true;const b=ev.currentTarget;
       if(o===c){b.classList.add("ok");score++}else{b.classList.add("no");wrong.push(c.en);btns[opts.indexOf(c)].classList.add("ok")}
       speak(c.en);setTimeout(()=>{i++;step()},1400)}},o.en));
-    $("#desk").replaceChildren(...head(i,qs.length,"doc"),el("div",{class:"flash"},el("div",{class:"big"},art(c))),el("div",{class:"words"},...btns));};
+    $("#desk").replaceChildren(...head(i,qs.length,"doc"),el("div",{class:"flash"},el("div",{class:"big"},art(c)),c.kind==="food"?el("div",{class:"vi"},c.vi):null),el("div",{class:"words"},...btns));};
   step();
 }
 
 /* ===== 4. Xếp các thứ ===== */
-function partXep(){
-  let next=0,miss=0;const wrong=new Set();const track=el("div",{class:"track","aria-label":"Các thứ đã xếp"});
-  const chips=shuffle(DAYS).map(([en])=>el("button",{class:"chip",onclick:ev=>{const b=ev.currentTarget;
-    if(en===DAYS[next][0]){b.disabled=true;track.append(el("span",{},en));speak(en);next++;$("#desk .prog i").style.width=(100*next/7)+"%";$("#desk .count").textContent=next+"/7";
-      if(next===7){const sc=Math.max(0,7-miss);addStars(sc);setTimeout(()=>finish("xep",sc,7,[...wrong]),1000)}}
-    else{miss++;wrong.add(DAYS[next][0]);b.classList.add("no");setTimeout(()=>b.classList.remove("no"),400)}}},en));
-  $("#desk").replaceChildren(...head(0,7,"xep"),el("div",{class:"row"},...DAYS.map((d,k)=>el("span",{class:"count"},d[1]+(k<6?" →":"")))),track,el("div",{class:"chips"},...chips));
+function orderPart(part,words,hint){
+  const n=words.length;let next=0,miss=0;const wrong=new Set();const track=el("div",{class:"track","aria-label":"Các từ đã xếp"});
+  const chips=shuffle(words).map(en=>el("button",{class:"chip",onclick:ev=>{const b=ev.currentTarget;
+    if(en===words[next]){b.disabled=true;track.append(el("span",{},en));speak(en);next++;$("#desk .prog i").style.width=(100*next/n)+"%";$("#desk .count").textContent=next+"/"+n;
+      if(next===n){const sc=Math.max(0,n-miss);addStars(sc);setTimeout(()=>finish(part,sc,n,[...wrong]),1000)}}
+    else{miss++;wrong.add(words[next]);b.classList.add("no");setTimeout(()=>b.classList.remove("no"),400)}}},en));
+  $("#desk").replaceChildren(...head(0,n,part),el("div",{class:"row"},...hint.map((h,k)=>el("span",{class:"count"},h+(k<hint.length-1?" →":"")))),track,el("div",{class:"chips"},...chips));
+}
+function partXep(){orderPart("xep",DAYS.map(d=>d[0]),DAYS.map(d=>d[1]))}
+function partXept(){orderPart("xept",MONTHS,MONTHS.map((_,k)=>String(k+1)))}
+
+/* ===== Bữa tối con ăn gì: chọn món, rồi tập nói từng món và cả câu ===== */
+const joinList=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
+function partToi(){
+  const list=byKind("food").filter(c=>c.dinner);const chosen=[];const MAX=4;
+  const note=el("p",{class:"heard"},"Chọn từ 1 đến "+MAX+" món.");
+  const go=el("button",{class:"btn good",disabled:""},"Xong, tập nói →");
+  const tiles=list.map(c=>el("button",{class:"pic tile","aria-pressed":"false",onclick:ev=>{const b=ev.currentTarget;const k=chosen.indexOf(c);
+    if(k>=0){chosen.splice(k,1);b.classList.remove("ok");b.setAttribute("aria-pressed","false")}
+    else{if(chosen.length>=MAX){note.textContent="Chọn tối đa "+MAX+" món thôi nhé. Chạm lại món đã chọn để bỏ.";return}
+      chosen.push(c);b.classList.add("ok");b.setAttribute("aria-pressed","true");speak(c.en)}
+    go.disabled=!chosen.length;note.textContent=chosen.length?"Con đã chọn: "+chosen.map(x=>x.en).join(", "):"Chọn từ 1 đến "+MAX+" món."}},
+    art(c),el("span",{class:"word"},c.en),el("span",{class:"cap"},c.vi)));
+  go.addEventListener("click",()=>{if(!chosen.length)return;
+    const foods=chosen.slice();const full="For dinner, I ate "+joinList(foods.map(f=>f.phrase))+".";
+    const need=Math.ceil(foods.length/2);
+    const items=foods.map(f=>({t:f.en,vi:f.vi,c:()=>f})).concat([{t:full,vi:"Bữa tối con ăn "+joinList(foods.map(f=>f.vi.split(",")[0])).replace(" and "," và ")+".",
+      c:()=>el("div",{class:"emo"},foods.map(f=>f.emo).join("")),
+      check:h=>ATE(h)&&foods.filter(f=>matches(h,f.en)||matches(h,f.phrase.replace(/^an? /,""))).length>=need}]);
+    speakPart("toi",items)});
+  $("#desk").replaceChildren(...head(0,1,"toi"),note,el("div",{class:"tiles"},...tiles),el("div",{class:"row"},go));
 }
 
 /* ===== 5. Điền vào câu ===== */
@@ -474,8 +534,8 @@ function partHoi(){speakPart("hoi",ASK,{chat:true})}
 
 function start(part,announce){
   if(micHandler&&dict){micHandler=null;dict.stop().catch(()=>{})}
-  ({hoc:partHoc,nghe:partNghe,doc:partDoc,xep:partXep,cau:partCau,noi:partNoi,veme:partVeme,hoi:partHoi})[part]();
-  if(announce&&(part==="doc"||part==="xep"||part==="cau"))speak(PARTS.find(p=>p.id===part).guide,{lang:"vi"});
+  ({hoc:partHoc,toi:partToi,xept:partXept,nghe:partNghe,doc:partDoc,xep:partXep,cau:partCau,noi:partNoi,veme:partVeme,hoi:partHoi})[part]();
+  if(announce&&(part==="doc"||part==="xep"||part==="xept"||part==="cau"||part==="toi"))speak(PARTS.find(p=>p.id===part).guide,{lang:"vi"});
 }
 
 /* ===== Bảng kết quả ===== */
