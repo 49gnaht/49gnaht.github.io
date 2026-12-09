@@ -191,7 +191,7 @@ body{margin:0}[hidden]{display:none!important}img{max-width:100%}
   <div class="top">
     <div>
       <h1>Shin ôn <span>tiếng Anh</span></h1>
-      <p class="sub">Months · Dinner · Days · Birthdays. Mỗi ngày khoảng 10 phút.</p>
+      <p class="sub">Oct · Nov · Dec · Birthdays · Dinner. Mỗi ngày khoảng 10 phút.</p>
     </div>
     <div class="stars" aria-label="Số sao hôm nay"><span class="s">★</span><span id="starCount">0</span></div>
   </div>
@@ -236,6 +236,9 @@ const SENT=[
   {pic:()=>art(M(12)),pre:"The last month is ",ans:"December",post:".",pool:MONTHS,vi:"Tháng cuối cùng là tháng 12."},
   {pic:()=>art(M(2)),pre:"After January comes ",ans:"February",post:".",pool:MONTHS,vi:"Sau tháng 1 là tháng 2."},
   {pic:()=>art(M(6)),pre:"After May comes ",ans:"June",post:".",pool:MONTHS,vi:"Sau tháng 5 là tháng 6."},
+  {pic:()=>art(M(10)),pre:"After September comes ",ans:"October",post:".",pool:MONTHS,vi:"Sau tháng 9 là tháng 10."},
+  {pic:()=>art(M(11)),pre:"After October comes ",ans:"November",post:".",pool:MONTHS,vi:"Sau tháng 10 là tháng 11."},
+  {pic:()=>art(M(12)),pre:"After November comes ",ans:"December",post:".",pool:MONTHS,vi:"Sau tháng 11 là tháng 12."},
   {pic:()=>art(F("fish")),pre:"For dinner, I ate ",ans:"fish",post:".",pool:["fish","Monday","March","happy"],vi:"Bữa tối con ăn cá."},
   {pic:()=>art(F("soup")),pre:"I ate rice and ",ans:"soup",post:".",pool:["soup","Friday","June","birthday"],vi:"Con ăn cơm và canh."},
   {pic:()=>art(F("vegetables")),pre:"I ate some ",ans:"vegetables",post:".",pool:["vegetables","Sunday","October","morning"],vi:"Con ăn rau."},
@@ -244,7 +247,7 @@ const SENT=[
 ];
 const SAY=[
   {t:"January",c:()=>M(1)},{t:"February",c:()=>M(2)},{t:"April",c:()=>M(4)},{t:"August",c:()=>M(8)},
-  {t:"September",c:()=>M(9)},{t:"December",c:()=>M(12)},
+  {t:"September",c:()=>M(9)},{t:"October",c:()=>M(10)},{t:"November",c:()=>M(11)},{t:"December",c:()=>M(12)},
   {t:"rice",c:()=>F("rice")},{t:"fish",c:()=>F("fish")},{t:"vegetables",c:()=>F("vegetables")},
   {t:"chicken",c:()=>F("chicken")},{t:"shrimp",c:()=>F("shrimp")},{t:"soup",c:()=>F("soup")},
   {t:"I ate rice and fish.",c:()=>F("rice")},{t:"It's "+NOW.en+".",c:()=>NOW,check:h=>matches(h,NOW.en)},
@@ -253,6 +256,7 @@ const SAY=[
 const PARTS=[
   {id:"hoc",ic:"📚",name:"Học từ",guide:"Bấm loa để nghe. Đọc to theo rồi bấm Tiếp."},
   {id:"toi",ic:"🍽️",name:"Bữa tối",guide:"Chọn các món con ăn bữa tối, rồi nói to từng món và cả câu."},
+  {id:"sn",ic:"🎂",name:"Sinh nhật",guide:"Nói sinh nhật của mỗi người vào tháng nào. Chưa nhớ thì hỏi Ba Mẹ."},
   {id:"xept",ic:"🗓️",name:"Xếp tháng",guide:"Chạm lần lượt từ January đến December."},
   {id:"nghe",ic:"🎧",name:"Nghe, chọn hình",guide:"Nghe từ tiếng Anh, rồi chạm vào hình đúng."},
   {id:"doc",ic:"👀",name:"Nhìn, chọn chữ",guide:"Nhìn hình, chọn chữ tiếng Anh đúng."},
@@ -276,6 +280,17 @@ const ME=[
   {t:"My favorite day is …",model:"My favorite day is Sunday.",vi:"Con thích thứ … nhất",c:()=>el("div",{class:"emo"},"🥳"),check:h=>matches(h,"favorite day")&&hasAny(h,DAYS.map(d=>d[0]))},
   {t:"I like ice cream.",vi:"Con thích kem.",c:()=>el("div",{class:"emo"},"🍦")},
   {t:"I don't like carrots.",vi:"Con không thích cà rốt.",c:()=>el("div",{class:"emo"},"🥕"),check:h=>matches(h,"like carrots")&&/(don t|do not|dont)/.test(norm(h))}
+];
+/* Sinh nhật cả nhà: chỗ "…" con tự nói tháng (trang không ghi ngày sinh của ai) */
+const WHO={me:["my birthday"],dad:["dad","daddy","father"],mom:["mom","mum","mommy","mummy","mother"],sister:["sister"]};
+const bday=k=>h=>matches(h,"birthday")&&hasAny(h,WHO[k])&&hasAny(h,MONTHS);
+const BDAY=[
+  {t:"My birthday is in …",model:"My birthday is in…",vi:"Sinh nhật con vào tháng …",c:()=>el("div",{class:"emo"},"🎂"),check:bday("me")},
+  {t:"My dad's birthday is in …",model:"My dad's birthday is in…",vi:"Sinh nhật bố vào tháng … (hỏi Ba Mẹ nếu chưa nhớ)",c:()=>el("div",{class:"emo"},"👨"),check:bday("dad")},
+  {t:"My mom's birthday is in …",model:"My mom's birthday is in…",vi:"Sinh nhật mẹ vào tháng … (hỏi Ba Mẹ nếu chưa nhớ)",c:()=>el("div",{class:"emo"},"👩"),check:bday("mom")},
+  {t:"My sister's birthday is in …",model:"My sister's birthday is in…",vi:"Sinh nhật em gái vào tháng …",c:()=>el("div",{class:"emo"},"👧"),check:bday("sister")},
+  {t:"After October comes November.",vi:"Sau tháng 10 là tháng 11.",c:()=>M(11)},
+  {t:"When is your birthday?",vi:"Sinh nhật cô vào tháng mấy? (hỏi lại cô)",c:()=>el("div",{class:"emo"},"🙋"),check:h=>matches(h,"when")&&matches(h,"birthday")}
 ];
 /* Câu hỏi cô: mỗi câu có câu cô có thể trả lời và câu Shin đáp lại */
 const ASK=[
@@ -347,10 +362,10 @@ function finish(part,score,total,wrong,extra={}){
 }
 
 /* ===== 1. Học từ (thẻ) ===== */
-let deck="month";
+let deck="q4";
 function partHoc(){
-  const list=deck==="food"?byKind("food").filter(c=>c.dinner):byKind(deck);let i=0;const seen=new Set();
-  const decks=el("div",{class:"decks"},...[["month","Các tháng"],["food","Bữa tối"],["day","Các thứ"]].map(([k,l])=>el("button",{class:"deck","aria-pressed":String(k===deck),onclick:()=>{deck=k;partHoc()}},l)));
+  const list=deck==="food"?byKind("food").filter(c=>c.dinner):deck==="q4"?byKind("month").slice(9):byKind(deck);let i=0;const seen=new Set();
+  const decks=el("div",{class:"decks"},...[["q4","Tháng 10–12"],["month","Các tháng"],["food","Bữa tối"],["day","Các thứ"]].map(([k,l])=>el("button",{class:"deck","aria-pressed":String(k===deck),onclick:()=>{deck=k;partHoc()}},l)));
   const show=()=>{const c=list[i];seen.add(i);
     $("#desk").replaceChildren(...head(i,list.length,"hoc"),decks,
       el("div",{class:"flash"},el("div",{class:"big"},art(c)),el("div",{class:"en"},c.en),el("div",{class:"vi"},c.vi),
@@ -362,7 +377,9 @@ function partHoc(){
 }
 
 /* ===== 2 & 3. Trắc nghiệm ===== */
-function mixed(n){return shuffle([...shuffle(byKind("day")).slice(0,3),...shuffle(byKind("month")).slice(0,4),...shuffle(byKind("food")).slice(0,3)]).slice(0,n)}
+/* luôn có ít nhất 2 trong 3 tháng October, November, December (cô dặn tập thêm) */
+function mixed(n){const q4=shuffle(byKind("month").slice(9)).slice(0,2);const other=shuffle(byKind("month").filter(m=>!q4.includes(m))).slice(0,2);
+  return shuffle([...shuffle(byKind("day")).slice(0,3),...q4,...other,...shuffle(byKind("food")).slice(0,3)]).slice(0,n)}
 function partNghe(){
   const qs=mixed(10);let i=0,score=0;const wrong=[];
   const step=()=>{if(i>=qs.length){addStars(score);return finish("nghe",score,qs.length,wrong)}
@@ -530,11 +547,12 @@ function showChat(q,box){
 }
 function partNoi(){speakPart("noi",shuffle(SAY).slice(0,6))}
 function partVeme(){speakPart("veme",ME)}
+function partSn(){speakPart("sn",BDAY)}
 function partHoi(){speakPart("hoi",ASK,{chat:true})}
 
 function start(part,announce){
   if(micHandler&&dict){micHandler=null;dict.stop().catch(()=>{})}
-  ({hoc:partHoc,toi:partToi,xept:partXept,nghe:partNghe,doc:partDoc,xep:partXep,cau:partCau,noi:partNoi,veme:partVeme,hoi:partHoi})[part]();
+  ({hoc:partHoc,toi:partToi,sn:partSn,xept:partXept,nghe:partNghe,doc:partDoc,xep:partXep,cau:partCau,noi:partNoi,veme:partVeme,hoi:partHoi})[part]();
   if(announce&&(part==="doc"||part==="xep"||part==="xept"||part==="cau"||part==="toi"))speak(PARTS.find(p=>p.id===part).guide,{lang:"vi"});
 }
 
