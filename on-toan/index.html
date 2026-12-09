@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Mint ôn toán vào lớp 1</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap">
+<style>
+:root{
+  --bg:#fff4f8; --bg2:#eef6ff; --card:#ffffff; --ink:#2a2140; --muted:#6c6283; --line:#eadcf0;
+  --pink:#e2559a; --pink-soft:#ffe3f0; --sky:#2b7de9; --sky-soft:#dcebff; --sun:#ffb627; --sun-soft:#fff0cc;
+  --mint:#18a57a; --mint-soft:#d9f5ea; --coral:#ef5a5a; --coral-soft:#ffe1df; --grape:#7a5cf0; --on-accent:#fff;
+  --display:"Fredoka","Nunito",system-ui,sans-serif; --body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --shadow:0 6px 0 rgba(42,33,64,.10);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:radial-gradient(circle at 90% 0%,var(--bg2) 0,transparent 45%),var(--bg);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.5}
+[hidden]{display:none!important}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.15;text-wrap:balance}
+.wrap{max-width:900px;margin:0 auto;padding:16px max(14px,env(safe-area-inset-left,0px)) 40px;display:grid;gap:14px}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.top h1{font-size:clamp(1.5rem,5vw,2.2rem)} .top h1 span{color:var(--pink)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pill{font:600 1rem var(--display);padding:8px 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;box-shadow:var(--shadow)}
+.pill[aria-pressed="true"]{background:var(--sun-soft);border-color:var(--sun)}
+.stars{font:700 1.2rem var(--display);background:var(--card);border:2px solid var(--line);border-radius:999px;padding:6px 14px;box-shadow:var(--shadow);font-variant-numeric:tabular-nums}
+.stars b{color:var(--sun)}
+.menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px}
+.mi{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:16px;padding:6px 4px;cursor:pointer;display:grid;justify-items:center;gap:0;box-shadow:var(--shadow);position:relative}
+.mi .ic{font-size:1.7rem;line-height:1.2} .mi b{font:600 .85rem var(--display)}
+.mi.on{border-color:var(--pink);background:var(--pink-soft)}
+.mi .ok{position:absolute;top:-6px;right:-4px;background:var(--mint);color:#fff;border-radius:999px;font-size:.7rem;padding:0 6px;font-weight:800}
+.desk{background:var(--card);border:2px solid var(--line);border-radius:26px;padding:clamp(14px,3.5vw,26px);display:grid;gap:14px;box-shadow:var(--shadow);min-height:440px;align-content:start}
+.bar{display:flex;align-items:center;gap:10px}
+.prog{flex:1;height:12px;background:var(--line);border-radius:999px;overflow:hidden}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--sun),var(--pink));transition:width .3s}
+.count{font:600 .95rem var(--display);color:var(--muted);font-variant-numeric:tabular-nums}
+.q{display:flex;gap:12px;align-items:flex-start}
+.q p{margin:0;font:600 clamp(1.15rem,3.6vw,1.4rem) var(--display);flex:1}
+.round{width:52px;height:52px;flex:none;border-radius:50%;border:0;background:var(--sky);color:#fff;font-size:1.4rem;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.pic{display:grid;place-items:center;gap:10px;padding:8px;background:var(--bg);border-radius:20px;min-height:110px;text-align:center}
+.emo{font-size:2.4rem;line-height:1.1}
+.big{font:700 2rem var(--display)}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:6px 12px;font:700 1.3rem var(--display)}
+.rowc{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
+.eq{display:flex;align-items:center;justify-content:center;gap:4px;font:700 1.7rem var(--display);flex-wrap:wrap}
+.eq .emo{font-size:2rem}
+.cells{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:0;border:3px solid var(--ink);border-radius:8px;overflow:hidden;width:min(640px,100%)}
+.cells>*{border-right:2px solid var(--ink);aspect-ratio:1;display:grid;place-items:center;font:700 1.5rem var(--display);min-width:0}
+.cells>*:last-child{border-right:0!important}
+.scale .chip{font-size:1.9rem;padding:8px 16px}
+.slots{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-items:center}
+.slotw{display:flex;align-items:center;gap:8px;font:700 1.5rem var(--display)}
+.slot{min-width:90px;height:64px;border:3px dashed var(--pink);border-radius:16px;background:var(--card);font:700 2rem var(--display);color:var(--sky);cursor:pointer;display:grid;place-items:center;padding:0 10px}
+.cells .slot{min-width:0;height:auto;border:0;border-right:2px solid var(--ink);border-radius:0;background:var(--sun-soft);font-size:1.5rem;padding:0}
+.slot.act{border-style:solid;background:var(--pink-soft);box-shadow:0 0 0 3px var(--pink) inset}
+.slot.no{background:var(--coral-soft);color:var(--coral)} .slot.ok{background:var(--mint-soft);color:var(--mint)}
+.pad{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;width:min(560px,100%);justify-self:center}
+.pad button{font:700 1.7rem var(--display);padding:10px 0;border-radius:16px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;box-shadow:var(--shadow)}
+.pad .del{background:var(--sun-soft)} .pad .go{background:var(--pink);color:#fff;border-color:var(--pink);grid-column:span 2;font-size:1.3rem}
+.colors{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.cbtn{width:84px;height:64px;border-radius:16px;border:4px solid var(--line);cursor:pointer;font:700 1rem var(--display);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5);box-shadow:var(--shadow)}
+.cbtn.ok{border-color:var(--mint);outline:4px solid var(--mint)} .cbtn.no{opacity:.35}
+.fb{text-align:center;font:700 1.3rem var(--display);min-height:1.5em;margin:0}
+.fb.ok{color:var(--mint)} .fb.no{color:var(--coral)}
+.help{background:var(--sun-soft);border:2px solid var(--sun);border-radius:16px;padding:10px 16px}
+.help b{font-family:var(--display)}
+.help ol{margin:6px 0 0;padding-left:22px;display:grid;gap:2px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.btn{font:600 1.1rem var(--display);padding:12px 20px;border-radius:16px;border:0;background:var(--sky);color:#fff;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.btn.alt{background:var(--card);color:var(--sky);border:2px solid var(--sky)}
+.btn.pink{background:var(--pink)}
+.result{display:grid;justify-items:center;gap:10px;text-align:center}
+.result .trophy{font-size:5rem;line-height:1}
+.result .score{font:700 3rem var(--display);color:var(--pink)}
+.home{display:grid;gap:12px;justify-items:center;text-align:center}
+.home .emo{font-size:4rem}
+.tbl{overflow-x:auto;background:var(--card);border:2px solid var(--line);border-radius:18px}
+table{width:100%;border-collapse:collapse;font-size:.95rem;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line)} th{color:var(--muted)}
+.src{color:var(--muted);font-size:.85rem;text-align:center}
+.src a{color:var(--muted)}
+button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (min-width:900px) and (orientation:landscape){
+  .wrap{max-width:none;grid-template-columns:200px minmax(0,1fr);align-items:start;padding-top:10px}
+  .top{grid-column:1/-1}
+  .menu{grid-template-columns:repeat(2,1fr);position:sticky;top:10px}
+  .desk,.src,#hist{grid-column:2}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>Mint ôn <span>toán vào lớp 1</span></h1>
+    <div class="tools">
+      <button class="pill" id="lvThi" aria-pressed="true">Như đề thi</button>
+      <button class="pill" id="lvDe" aria-pressed="false">Dễ hơn</button>
+      <button class="pill" id="allBtn">📝 Làm cả đề</button>
+      <button class="pill" id="histBtn">📋 Kết quả</button>
+      <span class="stars" aria-label="Số sao"><b>★</b> <span id="starN">0</span></span>
+    </div>
+  </div>
+  <nav class="menu" id="menu" aria-label="Chọn bài"></nav>
+  <section class="desk" id="desk" aria-live="polite"></section>
+  <section id="hist" hidden>
+    <h2>Kết quả (chỉ lưu trên máy này)</h2>
+    <div class="tbl"><table><thead><tr><th>Lúc</th><th>Bài</th><th>Kết quả</th></tr></thead><tbody id="histBody"></tbody></table></div>
+  </section>
+  <p class="src">Dạng bài theo đề ôn học bổng vào lớp 1 của thầy Đặng Việt Hùng (<a href="https://www.facebook.com/story.php?story_fbid=4280316902105784&amp;id=100003825486619" rel="noopener" target="_blank">bài đăng gốc</a>). Số và bối cảnh đã được soạn lại để luyện nhiều lần.</p>
+</div>
+
+<script>
+/* ===== Tiện ích ===== */
+const $=s=>document.querySelector(s);
+function el(tag,props={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(props)){if(k==="class")e.className=v;else if(k==="style")e.style.cssText=v;else if(k.startsWith("on"))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v)}for(const k of kids)if(k!=null&&k!==false)e.append(k);return e}
+const svg=(tag,attrs={},...kids)=>{const e=document.createElementNS("http://www.w3.org/2000/svg",tag);for(const[k,v]of Object.entries(attrs))e.setAttribute(k,v);for(const k of kids)e.append(k);return e};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const rep=(s,n)=>Array(n).fill(s).join("");
+
+/* ===== Đọc to tiếng Việt ===== */
+function speak(text){try{const s=window.speechSynthesis;if(!s)return;s.cancel();const u=new SpeechSynthesisUtterance(text.replace(/…/g,""));u.lang="vi-VN";u.rate=.9;
+  const v=s.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith("vi"));if(v)u.voice=v;s.speak(u)}catch(e){}}
+
+/* ===== Các bài. gen(lv, orig) trả về: text, pic(slots), slots:[{label,ans}] hoặc choices, steps (bước giải) =====
+   lv: "thi" (như đề thi) hoặc "de" (số nhỏ hơn). orig: dùng đúng số của đề gốc. */
+const P=[
+{id:1,ic:"🍪",name:"Chia đều",gen(lv,o){
+  let a,b;if(o){a=26;b=12}else do{a=lv==="de"?R(6,14):R(15,40);b=lv==="de"?R(2,a-2):R(5,a-4)}while((a+b)%2||a-b<2);
+  const t=a+b,h=t/2,ans=a-h;
+  return{text:`Đĩa thứ nhất có ${a} cái bánh, đĩa thứ hai có ${b} cái bánh. Cần chuyển bao nhiêu cái bánh từ đĩa thứ nhất sang đĩa thứ hai để hai đĩa có số bánh bằng nhau?`,
+    pic:()=>el("div",{class:"rowc"},el("span",{class:"chip"},"🍽️ Đĩa 1: ",a," 🍪"),el("span",{class:"chip"},"🍽️ Đĩa 2: ",b," 🍪")),
+    slots:[{label:"Chuyển",ans,unit:"cái"}],
+    steps:[`Hai đĩa có tất cả ${a} + ${b} = ${t} cái bánh.`,`Chia đều thì mỗi đĩa có ${t} : 2 = ${h} cái (vì ${h} + ${h} = ${t}).`,`Đĩa thứ nhất phải bớt ${a} − ${h} = ${ans} cái. Vậy chuyển ${ans} cái bánh.`]}}},
+{id:2,ic:"🏺",name:"Cắm hoa",gen(lv,o){
+  let seq,done;if(o){seq="SBSBBSSBS".split("");done=4}else{const nb=lv==="de"?R(2,3):R(3,5),ns=lv==="de"?R(2,3):R(3,6);seq=shuffle([...Array(nb).fill("B"),...Array(ns).fill("S")]);done=R(1,nb*2+ns-2)}
+  const nb=seq.filter(x=>x==="B").length,ns=seq.length-nb,tot=nb*2+ns,ans=tot-done;
+  return{text:`Lan cắm hoa vào các lọ to và lọ nhỏ ở hình dưới. Mỗi lọ to cắm 2 bông hoa, mỗi lọ nhỏ cắm 1 bông hoa. Lan đã cắm xong ${done} bông hoa. Hỏi Lan cần lấy thêm mấy bông hoa nữa?`,
+    pic:()=>el("div",{class:"rowc",style:"align-items:flex-end;gap:4px"},...seq.map(x=>el("span",{style:"line-height:1;font-size:"+(x==="B"?"3.4rem":"1.9rem")},"🏺"))),
+    slots:[{label:"Lấy thêm",ans,unit:"bông"}],
+    steps:[`Đếm lọ: có ${nb} lọ to và ${ns} lọ nhỏ.`,`Lọ to cần ${nb} × 2 = ${nb*2} bông (cộng ${rep("2 + ",nb-1)}2). Lọ nhỏ cần ${ns} bông. Tất cả cần ${nb*2} + ${ns} = ${tot} bông.`,`Đã cắm ${done} bông, còn cần ${tot} − ${done} = ${ans} bông.`]}}},
+{id:3,ic:"🍒",name:"Đoán hình",gen(lv,o){
+  let c,f,l;if(o){c=5;f=17;l=9}else do{c=lv==="de"?R(1,5):R(2,9);l=lv==="de"?R(1,6):R(2,12);f=l+(lv==="de"?R(1,5):R(2,10))}while(2*c+2*f+l>(lv==="de"?40:80));
+  const d=f-l,s1=2*c+f,s2=2*c+2*f+l;const C="🍒",F="🌸",L="🍃";
+  const row=(toks,res)=>el("div",{class:"eq"},...toks.map(t=>"+−".includes(t)?el("span",{}," "+t+" "):el("span",{class:"emo"},t)),el("span",{}," = "+res));
+  return{text:"Mỗi hình là một số. Tìm số của mỗi hình.",
+    pic:()=>el("div",{style:"display:grid;gap:6px"},row([F,"−",L],d),row([C,"+",C,"+",F],s1),row([C,"+",F,"+",C,"+",L,"+",L,"+",F,"−",L],s2)),
+    slots:[{label:C,ans:c},{label:F,ans:f},{label:L,ans:l}],
+    steps:[`Hàng 3 bỏ một ${L} cộng rồi trừ đi, còn: ${C}+${C}+${F}  +  ${F}+${L} = ${s2}.`,`Mà ${C}+${C}+${F} = ${s1} (hàng 2), nên ${F}+${L} = ${s2} − ${s1} = ${s2-s1}.`,`${F} hơn ${L} là ${d} (hàng 1). Hai số có tổng ${s2-s1}, hơn kém nhau ${d}: ${L} = (${s2-s1} − ${d}) : 2 = ${l}, ${F} = ${l} + ${d} = ${f}.`,`${C}+${C} = ${s1} − ${f} = ${2*c}, nên ${C} = ${c}.`]}}},
+{id:4,ic:"🔢",name:"Ô số",gen(lv,o){
+  let v,cells;
+  if(o){v=[5,8,6,4,7];cells=[5,null,6,null,null,null,8,null,null,7]}
+  else{for(;;){v=Array.from({length:5},()=>R(1,9));const hid=R(0,4);cells=Array(10).fill(null);
+    for(let r=0;r<5;r++)if(r!==hid){const pos=pick([r,r+5]);cells[pos]=v[r]}
+    const blanks=cells.slice(0,5).filter(x=>x==null).length;if(blanks>=2&&cells.slice(0,5).some(x=>x!=null))break}}
+  const S=v.reduce((a,b)=>a+b,0);
+  const known=[0,1,2,3,4].map(r=>cells[r]!=null?cells[r]:cells[r+5]);const hid=known.indexOf(null);
+  const slots=[];for(let i=0;i<5;i++)if(cells[i]==null)slots.push({label:"Ô "+(i+1),ans:v[i],cell:i});
+  return{text:`Điền số vào các ô vàng sao cho cứ 5 ô liền nhau thì cộng lại bằng ${S}.`,inline:true,
+    pic:sl=>el("div",{class:"cells"},...cells.map((x,i)=>{if(x!=null)return el("div",{},String(x));const s=slots.findIndex(q=>q.cell===i);return s>=0?sl[s]:el("div",{},"")})),
+    slots,
+    steps:[`Ô 1 đến 5 có tổng ${S}, ô 2 đến 6 cũng có tổng ${S}, nên ô 6 bằng ô 1. Cứ thế, các số lặp lại sau mỗi 5 ô.`,`Vậy ô 1 = ô 6, ô 2 = ô 7, ô 3 = ô 8, ô 4 = ô 9, ô 5 = ô 10.`,
+      `Số đã biết: ${known.map((x,i)=>"ô "+(i+1)+(x==null?" = ?":" = "+x)).join(", ")}.`,`Số còn thiếu = ${S} − ${known.filter(x=>x!=null).join(" − ")} = ${v[hid]}.`,`Đáp án 5 ô đầu: ${v.join(", ")}.`]}}},
+{id:5,ic:"🔴",name:"Bi 3 màu",gen(lv,o){
+  let a,y,b;if(o){a=7;y=7;b=8}else{a=R(2,lv==="de"?6:9);y=R(2,lv==="de"?6:9);b=R(2,lv==="de"?6:9)}
+  const m=a+y,T=a+y+b;
+  return{text:`Trong hộp có ${T} viên bi gồm ba màu: đỏ, xanh và vàng. Có ${a} viên bi đỏ và ${m} viên bi không phải màu xanh. Hỏi có bao nhiêu viên bi màu vàng?`,
+    pic:()=>el("div",{class:"emo"},"🔴 🔵 🟡"),slots:[{label:"🟡",ans:y,unit:"viên"}],
+    steps:[`Bi "không phải màu xanh" là bi đỏ và bi vàng: đỏ + vàng = ${m}.`,`Có ${a} viên đỏ, nên vàng = ${m} − ${a} = ${y}.`,`(Số ${T} không cần dùng. Nó chỉ để kiểm tra: xanh = ${T} − ${m} = ${b}.)`]}}},
+{id:6,ic:"🎂",name:"Tuổi",gen(lv,o){
+  let S,n;if(o){S=17;n=8}else{S=lv==="de"?R(4,10):R(8,20);n=lv==="de"?R(1,5):R(3,10)}
+  const S2=S+2*n;
+  return{text:`Hiện nay tổng số tuổi của hai chị em là ${S} tuổi. Hỏi bao nhiêu năm nữa thì tổng số tuổi của hai chị em là ${S2} tuổi?`,
+    pic:()=>el("div",{class:"emo"},"👧 👦"),slots:[{label:"Sau",ans:n,unit:"năm"}],
+    steps:[`Mỗi năm, chị thêm 1 tuổi và em thêm 1 tuổi, nên tổng tăng 2 tuổi.`,`Tổng cần tăng ${S2} − ${S} = ${S2-S} tuổi.`,`Mỗi năm tăng 2, nên cần ${S2-S} : 2 = ${n} năm (vì ${n} + ${n} = ${S2-S}).`]}}},
+{id:7,ic:"🎨",name:"Giấy màu",gen(lv,o){
+  const COL=[["đỏ","#e53935"],["vàng","#fdd835"],["xanh lá","#43a047"],["xanh dương","#1e88e5"],["tím","#8e24aa"]];
+  let order,k;if(o){order=[3,0,2,1,4];k=3}else{order=shuffle([0,1,2,3,4]);k=lv==="de"?pick([1,5]):R(2,4)}
+  const ans=order[k-1];const nth=["","đầu tiên","thứ hai","thứ ba","thứ tư","thứ năm (cuối cùng)"][k];
+  return{text:`An đặt lần lượt 5 mảnh giấy màu xuống bàn, mảnh đặt sau nằm đè lên mảnh đặt trước. Hỏi mảnh giấy ${nth} An đặt xuống là màu gì?`,
+    pic:()=>{const g=svg("svg",{viewBox:"-175 -175 350 350",width:"300",height:"300",role:"img","aria-label":"5 mảnh giấy chồng lên nhau"});
+      order.forEach((ci,j)=>{const th=(-90+72*j)*Math.PI/180,r=48,L=158;const nx=Math.cos(th),ny=Math.sin(th),tx=-ny,ty=nx;
+        const p=[r*nx-L*tx,r*ny-L*ty,r*nx+L*tx,r*ny+L*ty].map(x=>x.toFixed(1));
+        g.append(svg("line",{x1:p[0],y1:p[1],x2:p[2],y2:p[3],stroke:"#333","stroke-width":"20"}),svg("line",{x1:p[0],y1:p[1],x2:p[2],y2:p[3],stroke:COL[ci][1],"stroke-width":"16"}))});return g},
+    choices:COL.map(([n,c],i)=>({label:n,color:c,val:i})),ans,
+    steps:[`Mảnh đặt sau thì nằm trên. Mảnh không bị mảnh nào đè là mảnh đặt cuối cùng.`,`Tìm từ trên xuống: ${order.slice().reverse().map(i=>COL[i][0]).join(" → ")}.`,`Đặt xuống theo thứ tự: ${order.map((i,j)=>(j+1)+". "+COL[i][0]).join(", ")}. Mảnh ${nth} là màu ${COL[ans][0]}.`]}}},
+{id:8,ic:"⚖️",name:"Cân",gen(lv,o){
+  let A,D;if(o){A=11;D=18}else{A=lv==="de"?R(2,8):R(3,15);D=lv==="de"?R(2,8):R(4,18)}
+  const B=A+D,W=A+B;
+  return{text:`Hai lần cân thăng bằng như hình. Thỏ nặng bao nhiêu ki-lô-gam? Mèo nặng bao nhiêu ki-lô-gam?`,
+    pic:()=>el("div",{class:"scale",style:"display:grid;gap:8px"},el("div",{class:"eq"},el("span",{class:"chip"},"🐱 🐰"),el("span",{}," ⚖️ "),el("span",{class:"chip"},"🏋️ "+W+" kg")),
+      el("div",{class:"eq"},el("span",{class:"chip"},"🏋️ "+D+" kg  🐱"),el("span",{}," ⚖️ "),el("span",{class:"chip"},"🐰"))),
+    slots:[{label:"🐰",ans:B,unit:"kg"},{label:"🐱",ans:A,unit:"kg"}],
+    steps:[`Lần 1: mèo + thỏ = ${W} kg.`,`Lần 2: thỏ = mèo + ${D} kg. Thay vào: mèo + mèo + ${D} = ${W}.`,`Mèo + mèo = ${W} − ${D} = ${W-D}, nên mèo = ${A} kg.`,`Thỏ = ${A} + ${D} = ${B} kg.`]}}},
+{id:9,ic:"🧍",name:"Xếp hàng",gen(lv,o){
+  let L,Rr;if(o){L=17;Rr=9}else do{L=lv==="de"?R(4,10):R(6,20);Rr=lv==="de"?R(2,10):R(4,20)}while((L+Rr)%2||Math.abs(L-Rr)<6);
+  const N=L+Rr+1,M=(N+1)/2,me=L+1,ans=Math.abs(me-M)-1;
+  return{text:`Các bạn xếp thành một hàng dọc để vào lớp. Phía trước Hoa có ${L} bạn, phía sau Hoa có ${Rr} bạn. Bạn Nam đứng ở chính giữa hàng. Hỏi có bao nhiêu bạn đứng giữa Hoa và Nam?`,
+    pic:()=>el("div",{class:"rowc"},el("span",{class:"chip"},"⬅️ trước: "+L+" bạn"),el("span",{class:"chip"},"🙋‍♀️ Hoa"),el("span",{class:"chip"},"sau: "+Rr+" bạn ➡️")),
+    slots:[{label:"Ở giữa",ans,unit:"bạn"}],
+    steps:[`Cả hàng có ${L} + 1 + ${Rr} = ${N} bạn.`,`Bạn đứng chính giữa là bạn thứ ${M} (trước và sau Nam đều có ${M-1} bạn).`,`Hoa là bạn thứ ${me}.`,`Giữa bạn thứ ${Math.min(me,M)} và bạn thứ ${Math.max(me,M)} có ${Math.max(me,M)} − ${Math.min(me,M)} − 1 = ${ans} bạn.`]}}},
+{id:10,ic:"🚌",name:"Xe buýt",gen(lv,o){
+  let t,s,k;if(o){t=7;s=3;k=5}else{t=lv==="de"?R(2,5):R(3,9);s=lv==="de"?R(1,2):R(1,4);k=lv==="de"?R(3,4):R(4,6)}
+  const legs=k-1,stops=k-2,ans=legs*t+stops*s;const thu=["","nhất","hai","ba","tư","năm","sáu"][k];
+  return{text:`Xe buýt đi từ trạm này sang trạm kế tiếp mất ${t} phút, và dừng ở mỗi trạm ${s} phút. Hỏi xe đi từ trạm thứ nhất đến trạm thứ ${thu} mất bao nhiêu phút?`,
+    pic:()=>el("div",{class:"rowc",style:"gap:2px"},el("span",{class:"emo"},"🚌"),...Array.from({length:k},(_,i)=>[el("span",{class:"chip"},String(i+1)),i<k-1?el("span",{style:"font-weight:800;color:var(--muted)"}," — "+t+"' — "):null]).flat()),
+    slots:[{label:"Mất",ans,unit:"phút"}],
+    steps:[`Từ trạm 1 đến trạm ${k} có ${legs} chặng đường, mỗi chặng ${t} phút: ${legs} × ${t} = ${legs*t} phút.`,`Xe dừng ở các trạm giữa đường (trạm 2${k>3?" đến trạm "+(k-1):""}): ${stops} trạm, mỗi trạm ${s} phút: ${stops*s} phút. Trạm 1 và trạm cuối không tính dừng.`,`Tất cả: ${legs*t} + ${stops*s} = ${ans} phút.`]}}},
+{id:11,ic:"🏠",name:"Que tính",gen(lv,o){
+  let n;if(o)n=11;else n=lv==="de"?R(3,6):R(6,12);const ans=6+5*(n-1);
+  return{text:`Bé dùng que tính xếp các ngôi nhà liền nhau như hình (hình có 4 ngôi nhà). Hỏi muốn xếp ${n} ngôi nhà thì cần tất cả bao nhiêu que tính?`,
+    pic:()=>{const g=svg("svg",{viewBox:"-6 0 252 130",width:"320",role:"img","aria-label":"4 ngôi nhà xếp bằng que tính"});
+      const st=(x1,y1,x2,y2)=>{g.append(svg("line",{x1,y1,x2,y2,stroke:"#c98b4a","stroke-width":"5","stroke-linecap":"round"}),svg("circle",{cx:x2,cy:y2,r:"4",fill:"#c62828"}))};
+      for(let i=0;i<4;i++){const x=i*60;st(x,120,x+60,120);st(x,60,x+60,60);st(x,60,x+30,12);st(x+60,60,x+30,12);if(i===0)st(x,120,x,60);st(x+60,120,x+60,60)}return g},
+    slots:[{label:"Cần",ans,unit:"que"}],
+    steps:[`Ngôi nhà đầu tiên cần 6 que.`,`Mỗi nhà sau dùng chung một bức tường với nhà trước, nên chỉ cần thêm 5 que. (Đếm thử hình: 6 + 5 + 5 + 5 = 21 que cho 4 nhà.)`,`${n} ngôi nhà: 6 que, rồi thêm ${n-1} lần 5 que = ${5*(n-1)} que. Tất cả: 6 + ${5*(n-1)} = ${ans} que.`]}}},
+{id:12,ic:"🧁",name:"Mua tặng",gen(lv,o){
+  let p,k,b;if(o){p=3;k=4;b=7}else{p=lv==="de"?2:R(2,5);k=lv==="de"?R(2,3):R(3,5);b=lv==="de"?R(3,7):R(k+1,10)}
+  const M=p*b,free=Math.floor(b/k),ans=b+free;
+  return{text:`Mỗi cái bánh giá ${p} nghìn đồng. Cứ mua ${k} cái thì được tặng thêm 1 cái. Có ${M} nghìn đồng thì nhận được nhiều nhất bao nhiêu cái bánh?`,
+    pic:()=>el("div",{class:"rowc"},el("span",{class:"emo"},rep("🧁",k)),el("span",{class:"big"},"→ 🎁"),el("span",{class:"emo"},"🧁")),
+    slots:[{label:"Nhận",ans,unit:"cái"}],
+    steps:[`${M} nghìn mua được ${b} cái (vì ${rep(p+" + ",b-1)}${p} = ${M}).`,`Cứ ${k} cái mua được tặng 1: ${b} cái có ${free} lần đủ ${k} cái, nên được tặng ${free} cái.`,`Tất cả: ${b} + ${free} = ${ans} cái.`]}}},
+{id:13,ic:"🚂",name:"Đoàn tàu",gen(lv,o){
+  let a,d,n;if(o){a=15;d=5;n=10}else{d=lv==="de"?pick([1,2]):pick([2,5,10]);n=lv==="de"?R(4,8):R(6,12);a=d*R(1,lv==="de"?5:4)}
+  const b=a+d*(n-1);
+  return{text:`Các toa của đoàn tàu đồ chơi được đánh số, toa sau hơn toa trước ${d}. Toa đầu tiên mang số ${a}, toa cuối cùng mang số ${b}. Hỏi đoàn tàu có bao nhiêu toa?`,
+    pic:()=>el("div",{class:"rowc",style:"gap:4px"},el("span",{class:"emo"},"🚂"),el("span",{class:"chip"},String(a)),el("span",{class:"chip"},String(a+d)),el("span",{class:"big"},"…"),el("span",{class:"chip"},String(b))),
+    slots:[{label:"Có",ans:n,unit:"toa"}],
+    steps:[`Đếm thêm ${d} từ ${a}: ${Array.from({length:n},(_,i)=>a+d*i).join(", ")}.`,`Đếm các số vừa viết: có ${n} số, nên có ${n} toa.`]}}},
+{id:14,ic:"🥛",name:"Đổi nắp",gen(lv,o){
+  let n,k;if(o){n=14;k=4}else{k=lv==="de"?R(2,3):R(3,5);n=lv==="de"?R(4,9):R(8,16)}
+  const lines=[`Uống hết ${n} hộp → có ${n} nắp.`];let caps=n,tot=n;
+  while(caps>=k){const g=Math.floor(caps/k),left=caps%k;tot+=g;lines.push(`Đổi ${g*k} nắp được ${g} hộp, còn dư ${left} nắp. Uống ${g} hộp mới → có ${left} + ${g} = ${left+g} nắp.`);caps=left+g}
+  lines.push(`Còn ${caps} nắp, không đủ ${k} để đổi. Tất cả uống được ${tot} hộp.`);
+  return{text:`Mỗi hộp sữa có 1 cái nắp. Cứ ${k} cái nắp thì đổi được 1 hộp sữa mới. Bé mua ${n} hộp sữa, uống xong thì gom nắp đi đổi. Hỏi bé uống được nhiều nhất bao nhiêu hộp sữa?`,
+    pic:()=>el("div",{class:"rowc"},el("span",{class:"emo"},rep("🔘",k)),el("span",{class:"big"},"→"),el("span",{class:"emo"},"🥛")),
+    slots:[{label:"Uống",ans:tot,unit:"hộp"}],steps:lines}}},
+{id:15,ic:"🐔",name:"Gà và chó",gen(lv,o){
+  let dg,ch;if(o){dg=10;ch=18}else{dg=lv==="de"?R(2,5):R(3,10);ch=2*(lv==="de"?R(2,5):R(3,10))}
+  const N=dg+ch,Lg=4*dg+2*ch,hen=ch/2,ans=hen;
+  return{text:`Nhà bác Ba nuôi ${N} con gồm gà và chó, đếm được tất cả ${Lg} cái chân. Số gà mái bằng số gà trống. Bác muốn mua thêm gà mái để số gà mái gấp đôi số gà trống. Hỏi bác cần mua thêm bao nhiêu con gà mái?`,
+    pic:()=>el("div",{class:"emo"},"🐔 🐓 🐕"),slots:[{label:"Mua",ans,unit:"con"}],
+    steps:[`Nếu cả ${N} con đều là gà thì có ${N} × 2 = ${2*N} chân.`,`Thực tế nhiều hơn ${Lg} − ${2*N} = ${Lg-2*N} chân. Mỗi con chó có thêm 2 chân, nên có ${Lg-2*N} : 2 = ${dg} con chó.`,`Số gà: ${N} − ${dg} = ${ch} con, gồm ${hen} gà mái và ${hen} gà trống.`,`Gà mái gấp đôi gà trống: ${hen} + ${hen} = ${2*hen} con. Cần mua thêm ${2*hen} − ${hen} = ${ans} con.`]}}}
+];
+
+/* ===== Trạng thái ===== */
+const KEY="mint-on-toan-v1";
+let store={};try{store=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
+store.log=store.log||[];store.done=store.done||{};store.stars=store.stars||0;
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+let lv="thi",cur=1,all=null;const origUsed=new Set();
+$("#starN").textContent=store.stars;
+
+function renderMenu(){$("#menu").replaceChildren(...P.map(p=>el("button",{class:"mi"+(p.id===cur&&!all?" on":""),onclick:()=>{all=null;open(p.id)}},
+  el("span",{class:"ic","aria-hidden":"true"},p.ic),el("b",{},p.id+". "+p.name),store.done[p.id]?el("span",{class:"ok"},"✓"):null)))}
+
+function open(id,fresh){
+  cur=id;renderMenu();const p=P.find(x=>x.id===id);
+  const useOrig=lv==="thi"&&!fresh&&!origUsed.has(id);if(useOrig)origUsed.add(id);
+  show(p,p.gen(lv,useOrig));
+}
+
+function show(p,q){
+  let tries=0,settled=false,act=0;
+  const n=all?all.list.length:P.length,i=all?all.i:P.indexOf(p);
+  const fb=el("p",{class:"fb"}),help=el("div",{class:"help",hidden:""});
+  const slotEls=(q.slots||[]).map((s,k)=>{const b=el("button",{class:"slot","aria-label":"Ô trả lời "+(k+1)},"");b.dataset.v="";b.addEventListener("click",()=>{if(!settled){act=k;mark()}});return b});
+  const mark=()=>slotEls.forEach((b,k)=>b.classList.toggle("act",k===act&&!settled));
+  const put=d=>{if(settled||!slotEls.length)return;const b=slotEls[act];if(b.dataset.v.length>=3)return;b.dataset.v+=d;b.textContent=b.dataset.v;b.classList.remove("no")};
+  const del=()=>{if(settled)return;const b=slotEls[act];b.dataset.v=b.dataset.v.slice(0,-1);b.textContent=b.dataset.v};
+  const showHelp=(full)=>{help.hidden=false;help.replaceChildren(el("b",{},full?"Cách giải:":"Gợi ý:"),full?el("ol",{},...q.steps.map(s=>el("li",{},s))):el("p",{style:"margin:4px 0 0"},q.steps[0]))};
+  const finish=ok=>{settled=true;mark();const st=ok?(tries===1?2:1):0;store.stars+=st;$("#starN").textContent=store.stars;
+    if(ok)store.done[p.id]=1;store.log.unshift({at:new Date().toISOString(),id:p.id,name:p.name,ok,tries,lv});store.log=store.log.slice(0,200);persist();renderMenu();
+    if(all)all.score+=ok?1:0;
+    acts.replaceChildren(...nextBtns())};
+  const check=()=>{if(settled)return;
+    if(q.choices)return;
+    if(slotEls.some(b=>!b.dataset.v)){fb.className="fb no";fb.textContent="Con điền đủ các ô nhé.";const k=slotEls.findIndex(b=>!b.dataset.v);act=k;mark();return}
+    tries++;let good=true;slotEls.forEach((b,k)=>{const ok=+b.dataset.v===q.slots[k].ans;b.classList.toggle("ok",ok);b.classList.toggle("no",!ok);if(!ok)good=false});
+    if(good){fb.className="fb ok";fb.textContent=tries===1?"Đúng rồi! Giỏi quá! ⭐⭐":"Đúng rồi! ⭐";speak("Đúng rồi!");finish(true);if(tries>1)showHelp(true)}
+    else if(tries===1){fb.className="fb no";fb.textContent="Chưa đúng. Xem gợi ý rồi thử lại nhé!";showHelp(false);speak("Chưa đúng. "+q.steps[0])}
+    else{fb.className="fb no";fb.textContent="Đáp án: "+q.slots.map(s=>(s.label.length<3?s.label+" = ":"")+s.ans+(s.unit?" "+s.unit:"")).join(", ");
+      slotEls.forEach((b,k)=>{b.textContent=String(q.slots[k].ans)});showHelp(true);finish(false)}};
+  const choose=(c,btn,btns)=>{if(settled)return;tries++;
+    if(c.val===q.ans){btn.classList.add("ok");fb.className="fb ok";fb.textContent=(tries===1?"Đúng rồi! Giỏi quá! ⭐⭐":"Đúng rồi! ⭐");speak("Đúng rồi!");finish(true);if(tries>1)showHelp(true)}
+    else if(tries===1){btn.classList.add("no");fb.className="fb no";fb.textContent="Chưa đúng. Xem gợi ý rồi thử lại nhé!";showHelp(false)}
+    else{btn.classList.add("no");btns[q.choices.findIndex(x=>x.val===q.ans)].classList.add("ok");fb.className="fb no";fb.textContent="Đáp án: màu "+q.choices.find(x=>x.val===q.ans).label;showHelp(true);finish(false)}};
+  const nextBtns=()=>{
+    if(all){const last=all.i>=all.list.length-1;return[el("button",{class:"btn pink",onclick:()=>{if(last)return allDone();all.i++;const np=P.find(x=>x.id===all.list[all.i]);cur=np.id;show(np,np.gen(lv,lv==="thi"))}},last?"Xem điểm 🏆":"Bài tiếp →")]}
+    const nx=P[(P.indexOf(p)+1)%P.length];
+    return[el("button",{class:"btn alt",onclick:()=>open(p.id,true)},"🔄 Bài khác cùng dạng"),el("button",{class:"btn pink",onclick:()=>open(nx.id)},nx.ic+" Bài "+nx.id+" →")]};
+  const acts=el("div",{class:"acts"},...(all?[]:[el("button",{class:"btn alt",onclick:()=>open(p.id,true)},"🔄 Bài khác cùng dạng")]));
+  let answer;
+  if(q.choices){const btns=[];q.choices.forEach(c=>{const b=el("button",{class:"cbtn",style:"background:"+c.color,"aria-label":"Màu "+c.label},c.label);b.addEventListener("click",()=>choose(c,b,btns));btns.push(b)});answer=el("div",{class:"colors"},...btns)}
+  else{const keys=[1,2,3,4,5,6,7,8,9,0].map(d=>el("button",{onclick:()=>put(String(d))},String(d)));
+    answer=el("div",{style:"display:grid;gap:12px"},q.inline?null:el("div",{class:"slots"},...q.slots.map((s,k)=>el("span",{class:"slotw"},el("span",{},s.label+(s.label.length<3?" =":"")),slotEls[k],s.unit?el("span",{},s.unit):null))),
+      el("div",{class:"pad"},...keys,el("button",{class:"del",onclick:del,"aria-label":"Xóa"},"⌫"),el("button",{class:"go",onclick:check},"Xong ✓")))}
+  $("#desk").replaceChildren(
+    el("div",{class:"bar"},el("div",{class:"prog"},el("i",{style:"width:"+(100*(i+1)/n)+"%"})),el("span",{class:"count"},(all?"Cả đề · ":"")+"Bài "+p.id+(all?" ("+(i+1)+"/"+n+")":""))),
+    el("div",{class:"q"},el("p",{},q.text),el("button",{class:"round","aria-label":"Đọc đề",title:"Đọc đề",onclick:()=>speak(q.text)},"🔊")),
+    el("div",{class:"pic"},q.pic(slotEls)),answer,fb,help,acts);
+  mark();
+}
+
+function startAll(){all={list:P.map(p=>p.id),i:0,score:0};const p=P[0];cur=p.id;renderMenu();show(p,p.gen(lv,lv==="thi"))}
+function allDone(){const s=all.score,n=all.list.length;all=null;renderMenu();
+  const r=s/n;$("#desk").replaceChildren(el("div",{class:"result"},el("div",{class:"trophy"},r>=.8?"🏆":r>=.5?"🌟":"💪"),el("h2",{},"Xong cả đề!"),el("div",{class:"score"},s+" / "+n),
+    el("p",{},r>=.8?"Tuyệt vời!":r>=.5?"Giỏi lắm! Làm lại các bài chưa có ✓ nhé.":"Cố lên! Mỗi ngày làm vài bài là giỏi dần."),
+    el("div",{class:"acts"},el("button",{class:"btn pink",onclick:startAll},"Làm đề mới"))));speak("Xong cả đề! Được "+s+" trên "+n+" bài.")}
+
+function home(){$("#desk").replaceChildren(el("div",{class:"home"},el("div",{class:"emo"},"🧮"),el("h2",{},"Chào Mint! Hôm nay mình làm toán nhé."),
+  el("p",{},"Chọn một bài ở menu, hoặc làm cả đề 15 bài. Bấm 🔊 để nghe đọc đề. Sai thì có gợi ý."),
+  el("div",{class:"acts"},el("button",{class:"btn pink",onclick:()=>open(1)},"🍪 Bắt đầu bài 1"),el("button",{class:"btn alt",onclick:startAll},"📝 Làm cả đề"))))}
+
+function setLv(v){lv=v;$("#lvThi").setAttribute("aria-pressed",String(v==="thi"));$("#lvDe").setAttribute("aria-pressed",String(v==="de"));if(!all&&$("#desk .q"))open(cur,true)}
+$("#lvThi").addEventListener("click",()=>setLv("thi"));$("#lvDe").addEventListener("click",()=>setLv("de"));
+$("#allBtn").addEventListener("click",startAll);
+$("#histBtn").addEventListener("click",()=>{const h=$("#hist");h.hidden=!h.hidden;if(!h.hidden){
+  $("#histBody").replaceChildren(...(store.log.length?store.log.slice(0,60).map(r=>el("tr",{},el("td",{},new Date(r.at).toLocaleString("vi-VN",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})),
+    el("td",{},r.id+". "+r.name+(r.lv==="de"?" (dễ)":"")),el("td",{},r.ok?(r.tries===1?"✅ đúng ngay":"✅ đúng lần 2"):"❌ xem lời giải"))):[el("tr",{},el("td",{colspan:"3"},"Chưa có kết quả."))]));h.scrollIntoView({behavior:"smooth"})}});
+document.addEventListener("keydown",e=>{if(/^[0-9]$/.test(e.key)){const b=[...document.querySelectorAll(".pad button")].find(x=>x.textContent===e.key);b&&b.click()}
+  else if(e.key==="Backspace"){const b=$(".pad .del");b&&b.click()}else if(e.key==="Enter"){const b=$(".pad .go");b&&b.click()}});
+renderMenu();home();
+try{window.speechSynthesis&&window.speechSynthesis.getVoices()}catch(e){}
+</script>
+</body>
+</html>
