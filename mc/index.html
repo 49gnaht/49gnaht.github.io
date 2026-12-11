@@ -112,7 +112,9 @@ const SCENES=[
   {who:"nam",en:"I'm so happy today! Casa Dei Sol Montessori has a new school in Tây Mỗ! Are you happy too?",vi:"Hôm nay mình vui lắm! Casa Dei Sol Montessori có trường mới ở Tây Mỗ! Bạn có vui không?"},
   {who:"nu",en:"Of course! I'm so happy! Now we have another beautiful Casa home, our little friends can learn and play together!",vi:"Tất nhiên rồi! Mình vui lắm! Giờ chúng mình có thêm một ngôi nhà Casa thật đẹp, các bạn nhỏ được học và chơi cùng nhau!",
    parts:["Of course! I'm so happy!","Now we have another beautiful Casa home,","our little friends can learn and play together!"]},
-  {who:"nam",en:"I've heard there are so many exciting things here, too! Now, in Casa we can make beautiful things with our own hands.",vi:"Mình nghe nói ở đây cũng có rất nhiều điều thú vị! Ở Casa, chúng mình được tự tay làm ra những thứ thật đẹp."},
+  {who:"nam",en:"I've heard there are so many exciting things here, too!",vi:"Mình nghe nói ở đây cũng có rất nhiều điều thú vị!"},
+  {who:"nu",en:"Now, in Casa we can make beautiful things with our own hands.",vi:"Giờ ở Casa, chúng mình được tự tay làm ra những thứ thật đẹp.",
+   parts:["Now, in Casa","we can make beautiful things with our own hands."]},
   {who:"nu",en:"I've heard there are many fun things here, too. In Casa, we can do many new things.",vi:"Mình cũng nghe nói ở đây có nhiều điều vui lắm. Ở Casa, chúng mình được làm nhiều điều mới.",
    parts:["I've heard there are many fun things here, too.","In Casa, we can do many new things."]},
   {who:"nam",en:"I love the learning corners at Casa, too! I want to explore, make things, and try new activities!",vi:"Mình cũng thích các góc học tập ở Casa! Mình muốn khám phá, tự làm đồ và thử các hoạt động mới!"},
@@ -143,9 +145,9 @@ function el(tag,props={},...kids){const e=document.createElement(tag);for(const[
 function put(...k){$("#desk").replaceChildren(...k.filter(x=>x!=null&&x!==false));window.scrollTo(0,0)}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const store={get(k,d){try{const v=localStorage.getItem("mc-mint-"+k);return v==null?d:JSON.parse(v)}catch(_){return d}},set(k,v){try{localStorage.setItem("mc-mint-"+k,JSON.stringify(v))}catch(_){}}};
-let stars=store.get("stars",0);const done=new Set(store.get("done",[]));
+let stars=store.get("stars",0);const done=new Set(store.get("done2",[]));
 function addStars(n){stars+=n;store.set("stars",stars);$("#starCount").textContent=String(stars)}
-function markDone(id){done.add(id);store.set("done",[...done])}
+function markDone(id){done.add(id);store.set("done2",[...done])}
 /* tên riêng không chấm: máy nhận giọng tiếng Anh không nghe đúng */
 const SKIP=new Set(["casa","dei","sol","montessori"]);
 const norm=s=>s.toLowerCase().replace(/tây mỗ/g," ").replace(/[’']/g,"").replace(/[^a-z ]/g," ").replace(/\s+/g," ").trim();
@@ -228,7 +230,7 @@ let runToken=0;
 /* ===== Thanh chọn phần ===== */
 const TABS=[
   {id:"doc",ic:"📜",t:"Cả kịch bản",s:"Xem và nghe hết lời"},
-  {id:"tap",ic:"🎤",t:"Tập từng câu",s:"7 câu của Mint"},
+  {id:"tap",ic:"🎤",t:"Tập từng câu",s:"8 câu của Mint"},
   {id:"dien",ic:"🎭",t:"Diễn thử",s:"Tập cùng bạn MC nam"}];
 let cur="doc";
 function renderTabs(){$("#tabs").replaceChildren(...TABS.map(t=>el("button",{class:"tab","aria-pressed":String(t.id===cur),onclick:()=>go(t.id)},
