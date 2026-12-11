@@ -120,9 +120,7 @@ const SCENES=[
    parts:["So, do you know","what fun activities we are going to try today?"]},
   {who:"nam",en:"Of course! We will learn the beauty of Vietnamese culture, paint silk, bamboo games and make our own pictures.",vi:"Biết chứ! Chúng mình sẽ tìm hiểu vẻ đẹp văn hóa Việt Nam, vẽ tranh lụa, chơi trò chơi tre và tự làm tranh."},
   {who:"nu",en:"That sounds so exciting!",vi:"Nghe thích quá đi!"},
-  {who:"nu",en:"Me too! Come on, everyone! Let's explore Casa, enjoy lots of fun activities, and take some gifts!",vi:"Mình cũng vậy! Nào mọi người ơi! Cùng khám phá Casa, chơi thật nhiều hoạt động vui và nhận quà nhé!",
-   parts:["Me too! Come on, everyone!","Let's explore Casa,","enjoy lots of fun activities, and take some gifts!"],
-   note:"Tờ kịch bản ghi hai câu liền nhau đều là MC nữ. Ba hỏi cô xem câu này có đúng của Mint không."}
+  {who:"nam",en:"Me too! Come on, everyone! Let's explore Casa, enjoy lots of fun activities, and take some gifts!",vi:"Mình cũng vậy! Nào mọi người ơi! Cùng khám phá Casa, chơi thật nhiều hoạt động vui và nhận quà nhé!"}
  ]},
  {cue:"Sau khi tiết mục kết thúc, chuyển sang tiết mục của các con: Ký ức tuổi thơ",lines:[
   {who:"nu",en:"We also have a very special and fun performance to share with you!",vi:"Chúng mình còn có một tiết mục rất đặc biệt và vui muốn gửi tới mọi người!",
@@ -230,7 +228,7 @@ let runToken=0;
 /* ===== Thanh chọn phần ===== */
 const TABS=[
   {id:"doc",ic:"📜",t:"Cả kịch bản",s:"Xem và nghe hết lời"},
-  {id:"tap",ic:"🎤",t:"Tập từng câu",s:"8 câu của Mint"},
+  {id:"tap",ic:"🎤",t:"Tập từng câu",s:"7 câu của Mint"},
   {id:"dien",ic:"🎭",t:"Diễn thử",s:"Tập cùng bạn MC nam"}];
 let cur="doc";
 function renderTabs(){$("#tabs").replaceChildren(...TABS.map(t=>el("button",{class:"tab","aria-pressed":String(t.id===cur),onclick:()=>go(t.id)},
