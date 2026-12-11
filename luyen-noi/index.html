@@ -191,7 +191,7 @@ body{margin:0}[hidden]{display:none!important}img{max-width:100%}
   <div class="top">
     <div>
       <h1>Shin ôn <span>tiếng Anh</span></h1>
-      <p class="sub">Oct · Nov · Dec · Birthdays · Dinner. Mỗi ngày khoảng 10 phút.</p>
+      <p class="sub">Family · Birthdays · My day. Mỗi ngày khoảng 10 phút.</p>
     </div>
     <div class="stars" aria-label="Số sao hôm nay"><span class="s">★</span><span id="starCount">0</span></div>
   </div>
@@ -216,12 +216,28 @@ const FOODS=[
   ["🍉","watermelon","dưa hấu","watermelon",1],
   ["🍦","ice cream","kem","ice cream",0],["🍞","bread","bánh mì","bread",0],["🥛","milk","sữa","",0],["🍰","cake","bánh ngọt","cake",0]
 ];
+/* Gia đình, tả người, một ngày của con: [emoji, từ, nghĩa] */
+const FAM=[["👨","father","bố (dad)"],["👩","mother","mẹ (mom)"],["👦","brother","anh, em trai"],["👧","sister","chị, em gái"],
+  ["👴","grandfather","ông (grandpa)"],["👵","grandmother","bà (grandma)"],["👶","baby","em bé"],["👨‍👩‍👧‍👦","family","gia đình"]];
+const ADJ=[["🦒","tall","cao"],["🐭","short","thấp"],["🤗","kind","hiền, tốt bụng"],["😂","funny","vui tính"],["😊","happy","vui"],
+  ["💪","strong","khỏe"],["🧒","young","trẻ"],["🧓","old","già"],["🌸","beautiful","đẹp"],["🧠","smart","thông minh"]];
+const ROUTINE=[["⏰","wake up","thức dậy"],["🪥","brush my teeth","đánh răng"],["🥣","eat breakfast","ăn sáng"],["🏫","go to school","đi học"],
+  ["🍱","eat lunch","ăn trưa"],["📚","do my homework","làm bài tập"],["🛁","take a bath","tắm"],["🛏️","go to bed","đi ngủ"]];
+/* Ngày trong tháng (nói "on May 3rd"): con số kèm st/nd/rd/th */
+const ORDN=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,25,30,31];
+const ordSuf=n=>n%10===1&&n!==11?"st":n%10===2&&n!==12?"nd":n%10===3&&n!==13?"rd":"th";
+const ADJWORDS=ADJ.map(a=>a[1]);
 /* mỗi "thẻ" có: en (từ), kind, và cách vẽ */
 const CARDS=[
   ...DAYS.map(([en,vi,c])=>({en,vi,kind:"day",color:c})),
   ...MONTHS.map((en,i)=>({en,vi:"Tháng "+(i+1),kind:"month",n:i+1,se:SEASON[i]})),
-  ...FOODS.map(([e,en,vi,ph,din])=>({en,vi,kind:"food",emo:e,phrase:ph,dinner:!!din}))
+  ...FOODS.map(([e,en,vi,ph,din])=>({en,vi,kind:"food",emo:e,phrase:ph,dinner:!!din})),
+  ...FAM.map(([e,en,vi])=>({en,vi,kind:"fam",emo:e})),
+  ...ADJ.map(([e,en,vi])=>({en,vi,kind:"adj",emo:e})),
+  ...ROUTINE.map(([e,en,vi])=>({en,vi,kind:"routine",emo:e})),
+  ...ORDN.map(n=>({en:n+ordSuf(n),vi:"ngày "+n,kind:"ord",n}))
 ];
+const C=en=>CARDS.find(c=>c.en===en);
 const byKind=k=>CARDS.filter(c=>c.kind===k);
 const F=en=>CARDS.find(c=>c.kind==="food"&&c.en===en);
 const M=n=>byKind("month")[n-1];
@@ -243,7 +259,17 @@ const SENT=[
   {pic:()=>art(F("soup")),pre:"I ate rice and ",ans:"soup",post:".",pool:["soup","Friday","June","birthday"],vi:"Con ăn cơm và canh."},
   {pic:()=>art(F("vegetables")),pre:"I ate some ",ans:"vegetables",post:".",pool:["vegetables","Sunday","October","morning"],vi:"Con ăn rau."},
   {pic:()=>art(F("ice cream")),pre:"I like ",ans:"ice cream",post:".",pool:FOODWORDS,vi:"Con thích kem."},
-  {pic:()=>el("div",{class:"emo"},"🎂"),pre:"Happy ",ans:"birthday",post:"!",pool:["birthday","Monday","banana","morning"],vi:"Chúc mừng sinh nhật!"}
+  {pic:()=>el("div",{class:"emo"},"🎂"),pre:"Happy ",ans:"birthday",post:"!",pool:["birthday","Monday","banana","morning"],vi:"Chúc mừng sinh nhật!"},
+  {nw:1,pic:()=>art(C("father")),pre:"This is my ",ans:"dad",post:".",pool:["dad","rice","Monday","tall"],vi:"Đây là bố con."},
+  {nw:1,pic:()=>art(C("kind")),pre:"My mom is very ",ans:"kind",post:".",pool:["kind","fish","Friday","school"],vi:"Mẹ con rất hiền."},
+  {nw:1,pic:()=>art(C("tall")),pre:"My dad is ",ans:"tall",post:".",pool:["tall","soup","June","bed"],vi:"Bố con cao."},
+  {nw:1,pic:()=>art(C("sister")),pre:"I have a little ",ans:"sister",post:".",pool:["sister","banana","Sunday","happy"],vi:"Con có một em gái."},
+  {nw:1,pic:()=>art(C("brush my teeth")),pre:"I ",ans:"brush",post:" my teeth.",pool:["brush","eat","go","wake"],vi:"Con đánh răng."},
+  {nw:1,pic:()=>art(C("wake up")),pre:"I wake ",ans:"up",post:" at six o'clock.",pool:["up","down","in","on"],vi:"Con thức dậy lúc 6 giờ."},
+  {nw:1,pic:()=>art(C("go to bed")),pre:"I go to ",ans:"bed",post:" at nine o'clock.",pool:["bed","rice","May","dad"],vi:"Con đi ngủ lúc 9 giờ."},
+  {nw:1,pic:()=>art(C("3rd")),pre:"My birthday is ",ans:"on",post:" May 3rd.",pool:["on","in","at","to"],vi:"Có ngày thì dùng \"on\": sinh nhật vào ngày 3 tháng 5."},
+  {nw:1,pic:()=>art(M(12)),pre:"Christmas is on December ",ans:"25th",post:".",pool:["25th","5th","15th","12th"],vi:"Giáng sinh là ngày 25 tháng 12."},
+  {nw:1,pic:()=>art(M(1)),pre:"New Year's Day is on January ",ans:"1st",post:".",pool:["1st","2nd","3rd","10th"],vi:"Năm mới là ngày 1 tháng 1."}
 ];
 const SAY=[
   {t:"January",c:()=>M(1)},{t:"February",c:()=>M(2)},{t:"April",c:()=>M(4)},{t:"August",c:()=>M(8)},
@@ -251,21 +277,29 @@ const SAY=[
   {t:"rice",c:()=>F("rice")},{t:"fish",c:()=>F("fish")},{t:"vegetables",c:()=>F("vegetables")},
   {t:"chicken",c:()=>F("chicken")},{t:"shrimp",c:()=>F("shrimp")},{t:"soup",c:()=>F("soup")},
   {t:"I ate rice and fish.",c:()=>F("rice")},{t:"It's "+NOW.en+".",c:()=>NOW,check:h=>matches(h,NOW.en)},
-  {t:"Today is "+TODAY.en+".",c:()=>TODAY}
+  {t:"Today is "+TODAY.en+".",c:()=>TODAY},
+  {t:"father",c:()=>C("father")},{t:"mother",c:()=>C("mother")},{t:"grandmother",c:()=>C("grandmother")},{t:"grandfather",c:()=>C("grandfather")},
+  {t:"brother",c:()=>C("brother")},{t:"This is my family.",c:()=>C("family")},{t:"She is kind.",c:()=>C("kind")},{t:"He is funny.",c:()=>C("funny")},
+  {t:"I brush my teeth.",c:()=>C("brush my teeth")},{t:"I go to school.",c:()=>C("go to school")},{t:"I eat breakfast.",c:()=>C("eat breakfast")},
+  {t:"third",model:"May third",c:()=>C("3rd"),check:h=>/3|third/i.test(h)},{t:"Christmas is on December 25th.",c:()=>M(12),check:h=>matches(h,"christmas")&&/25|twenty/i.test(h)}
 ];
+/* "Bữa tối" và "Xếp các thứ" Shin đã thuộc (cô nhắn 10/12): bỏ khỏi thanh, code vẫn giữ */
+const OLDPARTS={toi:{id:"toi",ic:"🍽️",name:"Bữa tối",guide:"Chọn các món con ăn bữa tối, rồi nói to từng món và cả câu."},
+  xep:{id:"xep",ic:"🧩",name:"Xếp các thứ",guide:"Chạm lần lượt từ Monday đến Sunday."}};
 const PARTS=[
   {id:"hoc",ic:"📚",name:"Học từ",guide:"Bấm loa để nghe. Đọc to theo rồi bấm Tiếp."},
-  {id:"toi",ic:"🍽️",name:"Bữa tối",guide:"Chọn các món con ăn bữa tối, rồi nói to từng món và cả câu."},
-  {id:"sn",ic:"🎂",name:"Sinh nhật",guide:"Nói sinh nhật của mỗi người vào tháng nào. Chưa nhớ thì hỏi Ba Mẹ."},
+  {id:"fam",ic:"👨‍👩‍👧",name:"Gia đình",guide:"Nói về gia đình con. Chỗ ba chấm con tự chọn từ để nói."},
+  {id:"sn",ic:"🎂",name:"Sinh nhật",guide:"Nói sinh nhật của mỗi người vào ngày nào, tháng nào. Chưa nhớ thì hỏi Ba Mẹ."},
+  {id:"ngay",ic:"⏰",name:"Một ngày",guide:"Kể một ngày của con. Chỗ ba chấm con nói giờ của con."},
   {id:"xept",ic:"🗓️",name:"Xếp tháng",guide:"Chạm lần lượt từ January đến December."},
   {id:"nghe",ic:"🎧",name:"Nghe, chọn hình",guide:"Nghe từ tiếng Anh, rồi chạm vào hình đúng."},
   {id:"doc",ic:"👀",name:"Nhìn, chọn chữ",guide:"Nhìn hình, chọn chữ tiếng Anh đúng."},
-  {id:"xep",ic:"🧩",name:"Xếp các thứ",guide:"Chạm lần lượt từ Monday đến Sunday."},
   {id:"cau",ic:"✏️",name:"Điền vào câu",guide:"Chọn từ đúng để điền vào chỗ trống."},
   {id:"noi",ic:"🎤",name:"Đọc to",guide:"Nghe mẫu, rồi bấm micro và đọc to."},
   {id:"veme",ic:"🙋",name:"Nói về con",guide:"Bấm micro và nói câu về con. Điền chỗ ba chấm bằng câu trả lời của con."},
   {id:"hoi",ic:"💬",name:"Hỏi cô",guide:"Tập hỏi cô bằng tiếng Anh. Nghe mẫu, bấm micro và hỏi to."}
 ];
+const partInfo=id=>PARTS.find(p=>p.id===id)||OLDPARTS[id];
 /* Câu con nói về mình: chấm theo ý, chỗ "…" con tự điền */
 const hasAny=(h,list)=>list.some(w=>matches(h,w));
 /* "I ate" có khi máy ghi thành "I 8", hoặc con nói "I eat": đều tính */
@@ -281,19 +315,50 @@ const ME=[
   {t:"I like ice cream.",vi:"Con thích kem.",c:()=>el("div",{class:"emo"},"🍦")},
   {t:"I don't like carrots.",vi:"Con không thích cà rốt.",c:()=>el("div",{class:"emo"},"🥕"),check:h=>matches(h,"like carrots")&&/(don t|do not|dont)/.test(norm(h))}
 ];
-/* Sinh nhật cả nhà: chỗ "…" con tự nói tháng (trang không ghi ngày sinh của ai) */
+/* Sinh nhật cả nhà theo ngày và tháng: chỗ "…" con tự nói (trang không ghi ngày sinh của ai) */
 const WHO={me:["my birthday"],dad:["dad","daddy","father"],mom:["mom","mum","mommy","mummy","mother"],sister:["sister"]};
-const bday=k=>h=>matches(h,"birthday")&&hasAny(h,WHO[k])&&hasAny(h,MONTHS);
+const ORDW=/\b(\d{1,2}(st|nd|rd|th)?|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|thirteenth|fourteenth|fifteenth|sixteenth|seventeenth|eighteenth|nineteenth|twentieth|twenty|thirtieth|thirty)\b/i;
+const hasDay=h=>ORDW.test(h);
+const bday=k=>h=>matches(h,"birthday")&&hasAny(h,WHO[k])&&hasAny(h,MONTHS)&&hasDay(h);
 const BDAY=[
-  {t:"My birthday is in …",model:"My birthday is in…",vi:"Sinh nhật con vào tháng …",c:()=>el("div",{class:"emo"},"🎂"),check:bday("me")},
-  {t:"My dad's birthday is in …",model:"My dad's birthday is in…",vi:"Sinh nhật bố vào tháng … (hỏi Ba Mẹ nếu chưa nhớ)",c:()=>el("div",{class:"emo"},"👨"),check:bday("dad")},
-  {t:"My mom's birthday is in …",model:"My mom's birthday is in…",vi:"Sinh nhật mẹ vào tháng … (hỏi Ba Mẹ nếu chưa nhớ)",c:()=>el("div",{class:"emo"},"👩"),check:bday("mom")},
-  {t:"My sister's birthday is in …",model:"My sister's birthday is in…",vi:"Sinh nhật em gái vào tháng …",c:()=>el("div",{class:"emo"},"👧"),check:bday("sister")},
-  {t:"After October comes November.",vi:"Sau tháng 10 là tháng 11.",c:()=>M(11)},
-  {t:"When is your birthday?",vi:"Sinh nhật cô vào tháng mấy? (hỏi lại cô)",c:()=>el("div",{class:"emo"},"🙋"),check:h=>matches(h,"when")&&matches(h,"birthday")}
+  {t:"Christmas is on December 25th.",vi:"Giáng sinh là ngày 25 tháng 12. Nói tháng trước, rồi ngày.",c:()=>M(12),check:h=>matches(h,"christmas")&&matches(h,"december")&&/25|twenty/i.test(h)},
+  {t:"New Year's Day is on January 1st.",vi:"Năm mới là ngày 1 tháng 1.",c:()=>M(1),check:h=>matches(h,"january")&&/\b1(st)?\b|first/i.test(h)},
+  {t:"My birthday is on …",model:"My birthday is on…",vi:"Sinh nhật con vào ngày … tháng … (nói: tháng, rồi ngày)",c:()=>el("div",{class:"emo"},"🎂"),check:bday("me")},
+  {t:"My dad's birthday is on …",model:"My dad's birthday is on…",vi:"Sinh nhật bố vào ngày … (hỏi Ba Mẹ nếu chưa nhớ)",c:()=>el("div",{class:"emo"},"👨"),check:bday("dad")},
+  {t:"My mom's birthday is on …",model:"My mom's birthday is on…",vi:"Sinh nhật mẹ vào ngày … (hỏi Ba Mẹ nếu chưa nhớ)",c:()=>el("div",{class:"emo"},"👩"),check:bday("mom")},
+  {t:"My sister's birthday is on …",model:"My sister's birthday is on…",vi:"Sinh nhật em gái vào ngày …",c:()=>el("div",{class:"emo"},"👧"),check:bday("sister")},
+  {t:"When is your birthday?",vi:"Sinh nhật cô vào ngày nào? (hỏi lại cô)",c:()=>el("div",{class:"emo"},"🙋"),check:h=>matches(h,"when")&&matches(h,"birthday")},
+  {t:"Happy birthday to you!",vi:"Chúc mừng sinh nhật!",c:()=>el("div",{class:"emo"},"🥳")}
+];
+/* Gia đình: chỗ "…" con tự chọn từ tả người */
+const NUMW=/\b(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b/i;
+const FAMSAY=[
+  {t:"This is my family.",vi:"Đây là gia đình con.",c:()=>C("family")},
+  {t:"There are four people in my family.",vi:"Nhà con có bốn người.",c:()=>C("family"),check:h=>matches(h,"people")&&matches(h,"family")&&NUMW.test(h)},
+  {t:"This is my dad. He is …",model:"This is my dad. He is tall.",vi:"Đây là bố con. Bố … (tall, kind, funny, strong…)",c:()=>C("father"),check:h=>hasAny(h,WHO.dad)&&hasAny(h,ADJWORDS)},
+  {t:"This is my mom. She is …",model:"This is my mom. She is kind.",vi:"Đây là mẹ con. Mẹ … (kind, beautiful, happy…)",c:()=>C("mother"),check:h=>hasAny(h,WHO.mom)&&hasAny(h,ADJWORDS)},
+  {t:"I have a little sister.",vi:"Con có một em gái.",c:()=>C("sister")},
+  {t:"Her name is …",model:"Her name is…",vi:"Em tên là … (con nói tên em)",c:()=>C("sister"),check:h=>matches(h,"her name is")||matches(h,"name is")},
+  {t:"My sister is …",model:"My sister is funny.",vi:"Em gái con … (funny, happy, beautiful…)",c:()=>C("funny"),check:h=>hasAny(h,WHO.sister)&&hasAny(h,ADJWORDS)},
+  {t:"My grandma is kind.",vi:"Bà con hiền.",c:()=>C("grandmother"),check:h=>/grand ?ma|grandmother|granny/i.test(h)&&hasAny(h,ADJWORDS)},
+  {t:"I love my family.",vi:"Con yêu gia đình con.",c:()=>el("div",{class:"emo"},"❤️")}
+];
+/* Một ngày của con: giờ con tự nói */
+const DAYSAY=[
+  {t:"I wake up at …",model:"I wake up at six o'clock.",vi:"Con thức dậy lúc … giờ",c:()=>C("wake up"),check:h=>matches(h,"wake up")&&NUMW.test(h)},
+  {t:"I brush my teeth.",vi:"Con đánh răng.",c:()=>C("brush my teeth")},
+  {t:"I eat breakfast.",vi:"Con ăn sáng.",c:()=>C("eat breakfast")},
+  {t:"I go to school.",vi:"Con đi học.",c:()=>C("go to school")},
+  {t:"I eat lunch at school.",vi:"Con ăn trưa ở trường.",c:()=>C("eat lunch")},
+  {t:"I do my homework.",vi:"Con làm bài tập.",c:()=>C("do my homework")},
+  {t:"I take a bath.",vi:"Con đi tắm.",c:()=>C("take a bath")},
+  {t:"I go to bed at …",model:"I go to bed at nine o'clock.",vi:"Con đi ngủ lúc … giờ",c:()=>C("go to bed"),check:h=>matches(h,"go to bed")&&NUMW.test(h)}
 ];
 /* Câu hỏi cô: mỗi câu có câu cô có thể trả lời và câu Shin đáp lại */
 const ASK=[
+  {t:"How many people are in your family?",vi:"Nhà cô có mấy người?",teacher:"There are five people in my family.",reply:"There are four people in my family.",replyVi:"Nhà con có bốn người."},
+  {t:"Do you have a brother or sister?",vi:"Cô có anh chị em không?",teacher:"Yes, I have a sister.",reply:"I have a little sister too!",replyVi:"Con cũng có một em gái!"},
+  {t:"What time do you wake up?",vi:"Cô dậy lúc mấy giờ?",teacher:"I wake up at six o'clock.",reply:"I wake up at … o'clock.",replySay:"I wake up at six o'clock.",replyVi:"Con dậy lúc … giờ."},
   {t:"When is your birthday?",vi:"Sinh nhật cô vào tháng mấy?",teacher:"My birthday is in May.",reply:"Cool! My birthday is in …",replyVi:"Hay quá! Sinh nhật con vào tháng …"},
   {t:"What is your favorite month?",vi:"Cô thích tháng nào nhất?",teacher:"I like December. It's Christmas!",reply:"Me too! I like December.",replyVi:"Con cũng vậy! Con thích tháng 12."},
   {t:"What is your favorite day?",vi:"Cô thích thứ mấy nhất?",teacher:"My favorite day is Sunday.",reply:"Why?",replyVi:"Tại sao ạ?"},
@@ -310,7 +375,8 @@ const $=s=>document.querySelector(s);
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function el(tag,props={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(props)){if(k==="class")e.className=v;else if(k==="style")e.style.cssText=v;else if(k.startsWith("on"))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v)}for(const k of kids)if(k!=null)e.append(k);return e}
 function art(c){
-  if(c.kind==="food")return el("div",{class:"emo","aria-hidden":"true"},c.emo);
+  if(c.kind==="ord")return el("div",{class:"day","aria-hidden":"true",style:"background:#ef8a2a"},c.en);
+  if(c.emo)return el("div",{class:"emo","aria-hidden":"true"},c.emo);
   if(c.kind==="month")return el("div",{class:"cal","aria-hidden":"true"},el("div",{class:"hd"},"THÁNG"),el("div",{class:"nb"},String(c.n)),el("div",{class:"se"},c.se));
   return el("div",{class:"day","aria-hidden":"true",style:"background:"+c.color},c.vi);
 }
@@ -344,11 +410,11 @@ async function save(rec){if(!db)return;try{await db.collection("attempts").add({
 let current="hoc";const done=new Set();
 function renderParts(){$("#parts").replaceChildren(...PARTS.map(p=>el("button",{class:"part","aria-pressed":String(p.id===current),onclick:()=>{current=p.id;renderParts();start(p.id,true)}},
   el("span",{class:"ic","aria-hidden":"true"},p.ic),el("b",{},p.name),done.has(p.id)?el("span",{class:"done"},"✓ Đã làm"):null)))}
-function head(i,n,part){const g=PARTS.find(p=>p.id===part).guide;
+function head(i,n,part){const g=partInfo(part).guide;
   return [el("div",{class:"bar"},el("div",{class:"prog"},el("i",{style:"width:"+(100*i/n)+"%"})),el("span",{class:"count"},(Math.min(i+1,n))+"/"+n)),
     el("div",{class:"ask"},el("p",{},g),el("button",{class:"round slow","aria-label":"Nghe hướng dẫn",title:"Nghe hướng dẫn",onclick:()=>speak(g,{lang:"vi"})},"💬"))]}
 function finish(part,score,total,wrong,extra={}){
-  done.add(part);renderParts();const name=PARTS.find(p=>p.id===part).name;
+  done.add(part);renderParts();const name=partInfo(part).name;
   save({part,partName:name,score,total,wrong,...extra});
   const r=total?score/total:1;
   const trophy=r===1?"🏆":r>=.7?"🌟":"💪";
@@ -362,10 +428,10 @@ function finish(part,score,total,wrong,extra={}){
 }
 
 /* ===== 1. Học từ (thẻ) ===== */
-let deck="q4";
+let deck="fam";
 function partHoc(){
   const list=deck==="food"?byKind("food").filter(c=>c.dinner):deck==="q4"?byKind("month").slice(9):byKind(deck);let i=0;const seen=new Set();
-  const decks=el("div",{class:"decks"},...[["q4","Tháng 10–12"],["month","Các tháng"],["food","Bữa tối"],["day","Các thứ"]].map(([k,l])=>el("button",{class:"deck","aria-pressed":String(k===deck),onclick:()=>{deck=k;partHoc()}},l)));
+  const decks=el("div",{class:"decks"},...[["fam","Gia đình"],["adj","Tả người"],["routine","Một ngày"],["ord","Ngày 1st–31st"],["q4","Tháng 10–12"],["month","Các tháng"],["food","Bữa tối"],["day","Các thứ"]].map(([k,l])=>el("button",{class:"deck","aria-pressed":String(k===deck),onclick:()=>{deck=k;partHoc()}},l)));
   const show=()=>{const c=list[i];seen.add(i);
     $("#desk").replaceChildren(...head(i,list.length,"hoc"),decks,
       el("div",{class:"flash"},el("div",{class:"big"},art(c)),el("div",{class:"en"},c.en),el("div",{class:"vi"},c.vi),
@@ -377,9 +443,9 @@ function partHoc(){
 }
 
 /* ===== 2 & 3. Trắc nghiệm ===== */
-/* luôn có ít nhất 2 trong 3 tháng October, November, December (cô dặn tập thêm) */
-function mixed(n){const q4=shuffle(byKind("month").slice(9)).slice(0,2);const other=shuffle(byKind("month").filter(m=>!q4.includes(m))).slice(0,2);
-  return shuffle([...shuffle(byKind("day")).slice(0,3),...q4,...other,...shuffle(byKind("food")).slice(0,3)]).slice(0,n)}
+/* Tuần 12/12: chủ yếu gia đình, tả người, một ngày, ngày tháng; thêm 1 tháng 10–12 và 1 thứ để ôn */
+const pick=(k,m)=>shuffle(byKind(k)).slice(0,m);
+function mixed(n){return shuffle([...pick("fam",3),...pick("adj",2),...pick("routine",2),...pick("ord",1),...shuffle(byKind("month").slice(9)).slice(0,1),...pick("day",1)]).slice(0,n)}
 function partNghe(){
   const qs=mixed(10);let i=0,score=0;const wrong=[];
   const step=()=>{if(i>=qs.length){addStars(score);return finish("nghe",score,qs.length,wrong)}
@@ -401,7 +467,7 @@ function partDoc(){
     const btns=opts.map(o=>el("button",{class:"wbtn",onclick:ev=>{if(lock)return;lock=true;const b=ev.currentTarget;
       if(o===c){b.classList.add("ok");score++}else{b.classList.add("no");wrong.push(c.en);btns[opts.indexOf(c)].classList.add("ok")}
       speak(c.en);setTimeout(()=>{i++;step()},1400)}},o.en));
-    $("#desk").replaceChildren(...head(i,qs.length,"doc"),el("div",{class:"flash"},el("div",{class:"big"},art(c)),c.kind==="food"?el("div",{class:"vi"},c.vi):null),el("div",{class:"words"},...btns));};
+    $("#desk").replaceChildren(...head(i,qs.length,"doc"),el("div",{class:"flash"},el("div",{class:"big"},art(c)),c.emo?el("div",{class:"vi"},c.vi):null),el("div",{class:"words"},...btns));};
   step();
 }
 
@@ -441,7 +507,7 @@ function partToi(){
 
 /* ===== 5. Điền vào câu ===== */
 function partCau(){
-  const qs=shuffle(SENT).slice(0,6);let i=0,score=0;const wrong=[];
+  const qs=shuffle([...shuffle(SENT.filter(x=>x.nw)).slice(0,4),...shuffle(SENT.filter(x=>!x.nw)).slice(0,2)]);let i=0,score=0;const wrong=[];
   const step=()=>{if(i>=qs.length){addStars(score);return finish("cau",score,qs.length,wrong)}
     const s=qs[i];const opts=shuffle([s.ans,...shuffle(s.pool.filter(x=>x!==s.ans)).slice(0,3)]);let lock=false;const blank=el("span",{class:"blank"},"   ");
     const full=s.pre+s.ans+s.post;
@@ -542,18 +608,20 @@ function showChat(q,box){
     el("div",{class:"bubble her"},el("span",{class:"who"},"Cô có thể trả lời"),el("span",{class:"en"},q.teacher),
       el("button",{class:"mini","aria-label":"Nghe cô trả lời",onclick:()=>speak(q.teacher)},"🔊")),
     el("div",{class:"bubble me"},el("span",{class:"who"},"Shin đáp lại"),el("span",{class:"en"},q.reply),el("span",{class:"vi"},q.replyVi),
-      el("button",{class:"mini","aria-label":"Nghe câu đáp",onclick:()=>speak(q.reply.replace("…","May"))},"🔊")));
+      el("button",{class:"mini","aria-label":"Nghe câu đáp",onclick:()=>speak(q.replySay||q.reply.replace("…","May"))},"🔊")));
   speak(q.teacher);
 }
 function partNoi(){speakPart("noi",shuffle(SAY).slice(0,6))}
 function partVeme(){speakPart("veme",ME)}
 function partSn(){speakPart("sn",BDAY)}
 function partHoi(){speakPart("hoi",ASK,{chat:true})}
+function partFam(){speakPart("fam",FAMSAY)}
+function partNgay(){speakPart("ngay",DAYSAY)}
 
 function start(part,announce){
   if(micHandler&&dict){micHandler=null;dict.stop().catch(()=>{})}
-  ({hoc:partHoc,toi:partToi,sn:partSn,xept:partXept,nghe:partNghe,doc:partDoc,xep:partXep,cau:partCau,noi:partNoi,veme:partVeme,hoi:partHoi})[part]();
-  if(announce&&(part==="doc"||part==="xep"||part==="xept"||part==="cau"||part==="toi"))speak(PARTS.find(p=>p.id===part).guide,{lang:"vi"});
+  ({hoc:partHoc,fam:partFam,ngay:partNgay,toi:partToi,sn:partSn,xept:partXept,nghe:partNghe,doc:partDoc,xep:partXep,cau:partCau,noi:partNoi,veme:partVeme,hoi:partHoi})[part]();
+  if(announce&&(part==="doc"||part==="xep"||part==="xept"||part==="cau"||part==="toi"))speak(partInfo(part).guide,{lang:"vi"});
 }
 
 /* ===== Bảng kết quả ===== */
@@ -562,7 +630,7 @@ function renderHist(docs){
   $("#histNote").textContent="Kết quả được lưu lại để Ba Mẹ và Claude cùng xem.";$("#tblWrap").hidden=false;
   $("#histBody").replaceChildren(...docs.map(d=>{const r=d.data()||{};const t=r.at?new Date(r.at):null;
     return el("tr",{},el("td",{},t?t.toLocaleString("vi-VN",{weekday:"short",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):""),
-      el("td",{},String(r.partName||r.part||"")+(r.deck?" ("+({day:"thứ",month:"tháng",food:"đồ ăn"}[r.deck]||"")+")":"")),
+      el("td",{},String(r.partName||r.part||"")+(r.deck?" ("+({day:"thứ",month:"tháng",food:"đồ ăn",q4:"tháng 10–12",fam:"gia đình",adj:"tả người",routine:"một ngày",ord:"ngày"}[r.deck]||"")+")":"")),
       el("td",{},(r.score??"")+" / "+(r.total??"")),
       el("td",{},Array.isArray(r.wrong)&&r.wrong.length?r.wrong.join(", "):"—"))}));
 }
