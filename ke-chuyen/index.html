@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Mint kể chuyện</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap">
+<style>
+:root{
+  --bg:#fff4f8; --bg2:#eaf6ff; --card:#ffffff; --ink:#2a2140; --muted:#6c6485; --line:#ecdcea;
+  --pink:#e8478b; --pink-soft:#ffe3ef; --sky:#2b7de9; --sky-soft:#dcebff; --sun:#ffb627; --sun-soft:#fff0cc;
+  --mint:#18a57a; --mint-soft:#d9f5ea; --coral:#ef5a5a; --coral-soft:#ffe1df; --grape:#7a5cf0; --on-accent:#ffffff;
+  --display:"Fredoka","Nunito",system-ui,sans-serif; --body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --shadow:0 6px 0 rgba(42,33,64,.10);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#1a1424; --bg2:#121b2b; --card:#251d33; --ink:#f3edfb; --muted:#b5aacb; --line:#3a2f4d;
+  --pink:#ff7fb2; --pink-soft:#45203a; --sky:#6ea8ff; --sky-soft:#1c3352; --sun:#ffc75a; --sun-soft:#3a2f17;
+  --mint:#4fd3a4; --mint-soft:#143a2e; --coral:#ff8a85; --coral-soft:#3d1f22; --grape:#a891ff; --on-accent:#1a1424;
+  --shadow:0 6px 0 rgba(0,0,0,.35); color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:radial-gradient(circle at 90% 0%,var(--bg2) 0,transparent 45%),var(--bg);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.5;min-height:100vh}
+.wrap{max-width:940px;margin:0 auto;padding-block:16px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:16px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+.top h1{font-size:clamp(1.7rem,4.5vw,2.4rem)}
+.top h1 span{color:var(--pink)}
+.sub{color:var(--muted);margin:2px 0 0;font-weight:600}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tab{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px;cursor:pointer;display:grid;justify-items:center;gap:2px;box-shadow:var(--shadow)}
+.tab .ic{font-size:2rem;line-height:1.1}
+.tab b{font:600 1.05rem var(--display)}
+.tab small{color:var(--muted);font-weight:700;font-size:.8rem;text-align:center}
+.tab[aria-pressed="true"]{border-color:var(--pink);background:var(--pink-soft)}
+.desk{background:var(--card);border:2px solid var(--line);border-radius:26px;padding:clamp(14px,3vw,28px);display:grid;gap:14px;box-shadow:var(--shadow);min-height:440px;align-content:start}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center}
+.btn{font:600 1.1rem var(--display);padding:12px 22px;border-radius:16px;border:0;background:var(--pink);color:var(--on-accent);cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.btn.alt{background:var(--card);color:var(--pink);border:2px solid var(--pink)}
+.btn.good{background:var(--mint)}
+.btn.sm{font-size:.95rem;padding:8px 14px;border-radius:12px}
+.btn[aria-pressed="true"]{background:var(--sun);color:#2a2140;border-color:var(--sun)}
+.btn:disabled{opacity:.5;cursor:default}
+.round{width:84px;height:84px;border-radius:50%;border:6px solid var(--card);outline:3px solid var(--coral);background:var(--coral);color:#fff;font-size:2.2rem;cursor:pointer;display:inline-grid;place-items:center;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.round.stop{background:var(--ink);outline-color:var(--ink)}
+.round:disabled{opacity:.45;cursor:default}
+.tip{color:var(--muted);font-weight:600;font-size:.95rem;text-align:center;margin:0}
+.msg{text-align:center;font:700 1.05rem var(--display);margin:0;color:var(--coral)}
+.vid{width:100%;border-radius:18px;background:#000;display:block}
+.stage{position:relative;justify-self:center;width:min(100%,calc(68vh * 2 / 3));aspect-ratio:2/3}
+.stage canvas{width:100%;height:100%;border-radius:18px;background:#000;display:block}
+.count{position:absolute;inset:0;display:grid;place-items:center;font:700 9rem var(--display);color:#fff;text-shadow:0 4px 20px rgba(0,0,0,.6);pointer-events:none}
+[hidden]{display:none!important}
+.hide{position:absolute;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
+.rec{position:absolute;top:12px;right:12px;background:var(--coral);color:#fff;font:700 1rem var(--display);padding:4px 12px;border-radius:999px;font-variant-numeric:tabular-nums}
+.rec::before{content:"● "}
+.vol{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;font-weight:700;color:var(--muted)}
+.vol input{width:min(260px,60vw);accent-color:var(--pink)}
+.vol output{min-width:3.2em;font-variant-numeric:tabular-nums;color:var(--ink)}
+.list{display:grid;gap:12px}
+.item{display:grid;gap:8px;background:var(--bg);border:2px solid var(--line);border-radius:18px;padding:12px}
+.item b{font:600 1.05rem var(--display)}
+.item small{color:var(--muted);font-weight:700}
+.item video{width:min(100%,360px);justify-self:center;border-radius:14px;background:#000}
+.empty{text-align:center;color:var(--muted);font-weight:700;padding:40px 0}
+.result{display:grid;justify-items:center;gap:12px;text-align:center}
+.result video{width:min(100%,400px);border-radius:16px;background:#000}
+button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>📖 Mint <span>kể chuyện</span></h1>
+    <p class="sub">The Little Match Girl · Cô bé bán diêm</p>
+  </header>
+  <nav class="tabs" id="tabs"></nav>
+  <main class="desk" id="desk"></main>
+</div>
+<script>
+const SRC_VIDEO="co-be-ban-diem.mp4";
+const W=720,H=1080,VH=405; /* khung ghép: video 720x405 ở trên, camera 720x675 ở dưới */
+
+/* ===== Tiện ích ===== */
+const $=s=>document.querySelector(s);
+function el(tag,props={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(props)){if(v==null||v===false)continue;if(k==="class")e.className=v;else if(k.startsWith("on"))e.addEventListener(k.slice(2),v);else if(v===true)e.setAttribute(k,"");else e.setAttribute(k,v)}for(const k of kids)if(k!=null&&k!==false)e.append(k);return e}
+function put(...k){$("#desk").replaceChildren(...k.filter(x=>x!=null&&x!==false));window.scrollTo(0,0)}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const store={get(k,d){try{const v=localStorage.getItem("kc-mint-"+k);return v==null?d:JSON.parse(v)}catch(_){return d}},set(k,v){try{localStorage.setItem("kc-mint-"+k,JSON.stringify(v))}catch(_){}}};
+const mmss=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+const stamp=d=>{const p=n=>String(n).padStart(2,"0");return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"-"+p(d.getHours())+p(d.getMinutes())};
+const niceDate=d=>d.toLocaleString("vi-VN",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit"});
+
+/* ===== Kho video trên máy (IndexedDB) ===== */
+const DB={db:null,
+  open(){if(this.db)return Promise.resolve(this.db);return new Promise((res,rej)=>{const r=indexedDB.open("mint-ke-chuyen",1);
+    r.onupgradeneeded=()=>r.result.createObjectStore("clips",{keyPath:"id"});r.onsuccess=()=>{this.db=r.result;res(this.db)};r.onerror=()=>rej(r.error)})},
+  async tx(mode,fn){const db=await this.open();return new Promise((res,rej)=>{const t=db.transaction("clips",mode);const st=t.objectStore("clips");const r=fn(st);t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)})},
+  add(c){return this.tx("readwrite",s=>s.put(c))},
+  all(){return this.tx("readonly",s=>s.getAll())},
+  del(id){return this.tx("readwrite",s=>s.delete(id))}};
+
+/* ===== Thanh chọn phần ===== */
+const TABS=[
+  {id:"xem",ic:"👀",t:"Xem trước",s:"Nghe và đọc theo"},
+  {id:"quay",ic:"🎬",t:"Quay",s:"Mint kể theo video"},
+  {id:"kho",ic:"📼",t:"Video của Mint",s:"Xem lại, lưu về máy"}];
+let cur="xem",cleanup=null;
+function renderTabs(){$("#tabs").replaceChildren(...TABS.map(t=>el("button",{class:"tab","aria-pressed":String(t.id===cur),onclick:()=>go(t.id)},
+  el("span",{class:"ic","aria-hidden":"true"},t.ic),el("b",{},t.t),el("small",{},t.s))))}
+function go(id){if(cleanup){try{cleanup()}catch(_){}cleanup=null}cur=id;renderTabs();({xem:viewWatch,quay:viewRecord,kho:viewLibrary})[id]()}
+
+/* ===== 👀 Xem trước ===== */
+function viewWatch(){
+  const v=el("video",{class:"vid",src:SRC_VIDEO,controls:true,playsinline:true,preload:"metadata"});
+  v.volume=store.get("watchVol",1);
+  const speeds=[[0.75,"🐢 Chậm"],[1,"Vừa"]];
+  const sp=el("div",{class:"row"},...speeds.map(([r,t])=>el("button",{class:"btn alt sm","aria-pressed":String(r===1),onclick:e=>{v.playbackRate=r;sp.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed","false"));e.currentTarget.setAttribute("aria-pressed","true")}},t)));
+  v.addEventListener("volumechange",()=>store.set("watchVol",v.volume));
+  put(el("p",{class:"tip"},"Mint xem và nghe trước vài lần, nói nhỏ theo phụ đề tiếng Anh. Quen rồi thì sang 🎬 Quay."),v,sp);
+  cleanup=()=>v.pause();
+}
+
+/* ===== 🎬 Quay ===== */
+let actx=null;
+function pickMime(){
+  if(!window.MediaRecorder)return null;
+  const c=["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4;codecs=avc1,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];
+  for(const m of c){try{if(MediaRecorder.isTypeSupported(m))return m}catch(_){}}
+  return "";
+}
+function roundRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+
+function viewRecord(){
+  const canvas=el("canvas",{width:W,height:H,"aria-label":"Khung quay: video ở trên, Mint ở dưới"});
+  const ctx=canvas.getContext("2d");
+  const countEl=el("div",{class:"count",hidden:true});
+  const recEl=el("div",{class:"rec",hidden:true},"0:00");
+  const stage=el("div",{class:"stage"},canvas,countEl,recEl);
+  const story=el("video",{class:"hide",src:SRC_VIDEO,playsinline:true,preload:"auto"});
+  const cam=el("video",{class:"hide",playsinline:true,muted:true,autoplay:true});cam.muted=true;
+  const msg=el("p",{class:"msg"},"");
+  const recBtn=el("button",{class:"round","aria-label":"Bắt đầu quay",disabled:true},"🔴");
+  const camBtn=el("button",{class:"btn alt",hidden:true},"📷 Bật camera");
+  const hearVol=store.get("hearVol",0.8),mixVol=store.get("mixVol",0.25);
+  const slider=(label,val,key,on)=>{const o=el("output",{},Math.round(val*100)+"%");
+    const i=el("input",{type:"range",min:"0",max:"100",value:String(Math.round(val*100)),"aria-label":label});
+    i.addEventListener("input",()=>{const x=i.value/100;o.textContent=i.value+"%";store.set(key,x);on(x)});
+    return el("label",{class:"vol"},label,i,o)};
+  let hearGain=null,mixGain=null,stream=null,raf=0,alive=true,rec=null,chunks=[],t0=0,recTick=0,state="idle";
+  const vols=el("div",{style:"display:grid;gap:6px"},
+    slider("🔊 Tiếng gốc Mint nghe",hearVol,"hearVol",x=>{if(hearGain)hearGain.gain.value=x;else story.volume=x}),
+    slider("🎞 Tiếng gốc trong video lưu",mixVol,"mixVol",x=>{if(mixGain)mixGain.gain.value=x}));
+  story.volume=hearVol;
+  stage.append(story,cam);
+
+  /* vẽ khung ghép liên tục */
+  function draw(){
+    if(!alive)return;
+    ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);
+    if(story.readyState>=2)ctx.drawImage(story,0,0,W,VH);
+    else{ctx.fillStyle="#2a2140";ctx.fillRect(0,0,W,VH);ctx.fillStyle="#fff";ctx.font="600 30px Fredoka, sans-serif";ctx.textAlign="center";ctx.fillText("Đang tải video…",W/2,VH/2)}
+    const ch=H-VH;
+    if(cam.readyState>=2&&cam.videoWidth){
+      const vw=cam.videoWidth,vh=cam.videoHeight,s=Math.max(W/vw,ch/vh),sw=W/s,sh=ch/s,sx=(vw-sw)/2,sy=(vh-sh)/2;
+      ctx.save();ctx.translate(W,VH);ctx.scale(-1,1);ctx.drawImage(cam,sx,sy,sw,sh,0,0,W,ch);ctx.restore();
+    }else{ctx.fillStyle="#3a2f4d";ctx.fillRect(0,VH,W,ch);ctx.fillStyle="#fff";ctx.font="600 34px Fredoka, sans-serif";ctx.textAlign="center";ctx.fillText("📷 Camera của Mint",W/2,VH+ch/2)}
+    ctx.fillStyle="#ffffff";ctx.fillRect(0,VH-2,W,4);
+    /* nhãn vàng góc dưới trái, giống ảnh mẫu */
+    ctx.font="700 34px Fredoka, sans-serif";ctx.textAlign="left";
+    const t1="Mint kể chuyện",tw=ctx.measureText(t1).width;
+    roundRect(ctx,18,H-96,tw+40,74,20);ctx.fillStyle="#ffd21f";ctx.fill();
+    ctx.fillStyle="#1d1630";ctx.fillText(t1,38,H-46);
+    raf=requestAnimationFrame(draw);
+  }
+
+  async function startCam(){
+    msg.textContent="";camBtn.hidden=true;
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msg.textContent="Trình duyệt này không mở được camera. Trên iPad hãy mở bằng Safari, trên máy tính dùng Chrome.";return}
+    try{
+      stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:1280},height:{ideal:720}},audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+      if(!alive){stream.getTracks().forEach(t=>t.stop());return}
+      cam.srcObject=stream;cam.play().catch(()=>{});recBtn.disabled=false;
+    }catch(e){
+      camBtn.hidden=false;
+      msg.textContent=e&&e.name==="NotAllowedError"?"Trang chưa được dùng camera và micro. Cho phép rồi bấm 📷 Bật camera.":
+        e&&e.name==="NotFoundError"?"Không thấy camera hoặc micro trên máy này.":"Chưa mở được camera. Bấm 📷 Bật camera để thử lại.";
+    }
+  }
+  camBtn.addEventListener("click",startCam);
+
+  function setupAudio(){
+    if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();
+    if(!hearGain){
+      const src=actx.createMediaElementSource(story);
+      hearGain=actx.createGain();hearGain.gain.value=store.get("hearVol",0.8);
+      mixGain=actx.createGain();mixGain.gain.value=store.get("mixVol",0.25);
+      src.connect(hearGain).connect(actx.destination);src.connect(mixGain);
+      story.volume=1;
+    }
+    const dest=actx.createMediaStreamDestination();
+    mixGain.connect(dest);
+    const mic=actx.createMediaStreamSource(new MediaStream(stream.getAudioTracks()));
+    const micGain=actx.createGain();micGain.gain.value=1;mic.connect(micGain).connect(dest);
+    return {dest,undo(){try{mixGain.disconnect(dest)}catch(_){}try{mic.disconnect()}catch(_){}}};
+  }
+
+  let audio=null;
+  async function begin(){
+    if(state!=="idle"||!stream)return;
+    const mime=pickMime();
+    if(mime===null||!canvas.captureStream){msg.textContent="Máy này chưa quay được trên web. Trên iPad hãy dùng Safari mới, trên máy tính dùng Chrome.";return}
+    state="count";recBtn.disabled=true;msg.textContent="";
+    try{audio=setupAudio();actx.resume().catch(()=>{})}catch(e){audio=null}
+    story.pause();story.currentTime=0;
+    countEl.hidden=false;for(const n of ["3","2","1"]){if(!alive)return;countEl.textContent=n;await wait(900)}countEl.hidden=true;
+    if(!alive)return;
+    const tracks=[...canvas.captureStream(30).getVideoTracks()];
+    if(audio)tracks.push(...audio.dest.stream.getAudioTracks());else tracks.push(...stream.getAudioTracks());
+    try{rec=new MediaRecorder(new MediaStream(tracks),mime?{mimeType:mime,videoBitsPerSecond:2500000,audioBitsPerSecond:128000}:{})}
+    catch(e){try{rec=new MediaRecorder(new MediaStream(tracks))}catch(_){state="idle";recBtn.disabled=false;msg.textContent="Máy này chưa quay được trên web.";return}}
+    chunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+    rec.onstop=finish;
+    rec.start(1000);state="rec";t0=performance.now();
+    recEl.hidden=false;recEl.textContent="0:00";recTick=setInterval(()=>{recEl.textContent=mmss((performance.now()-t0)/1000)+" / "+mmss(story.duration||0)},250);
+    recBtn.textContent="⏹";recBtn.classList.add("stop");recBtn.setAttribute("aria-label","Dừng quay");recBtn.disabled=false;
+    story.play().catch(()=>{msg.textContent="Video chưa chạy được, bấm ⏹ rồi quay lại nhé."});
+  }
+  function end(){
+    if(state!=="rec")return;state="stopping";
+    story.pause();clearInterval(recTick);recEl.hidden=true;recBtn.disabled=true;
+    setTimeout(()=>{try{rec.stop()}catch(_){finish()}},300); /* chờ thêm chút để lấy nốt tiếng cuối */
+  }
+  story.addEventListener("ended",end);
+  recBtn.addEventListener("click",()=>{if(state==="idle")begin();else if(state==="rec")end()});
+
+  async function finish(){
+    if(audio){audio.undo();audio=null}
+    const type=(rec&&rec.mimeType)||(chunks[0]&&chunks[0].type)||"video/webm";
+    const blob=new Blob(chunks,{type});chunks=[];rec=null;state="idle";
+    recBtn.textContent="🔴";recBtn.classList.remove("stop");recBtn.setAttribute("aria-label","Bắt đầu quay");recBtn.disabled=false;
+    if(!blob.size){msg.textContent="Chưa quay được gì. Thử lại nhé.";return}
+    const d=new Date();
+    const clip={id:String(d.getTime()),at:d.getTime(),secs:(performance.now()-t0)/1000,type:blob.type,blob};
+    let saved=true;try{await DB.add(clip)}catch(_){saved=false}
+    showResult(clip,saved);
+  }
+
+  function showResult(clip,saved){
+    stop();
+    const url=URL.createObjectURL(clip.blob);
+    put(el("div",{class:"result"},
+      el("h2",{},"🎉 Quay xong rồi! Mint kể hay quá!"),
+      el("video",{src:url,controls:true,playsinline:true}),
+      saved?el("p",{class:"tip"},"Video đã nằm trong 📼 Video của Mint trên máy này."):el("p",{class:"msg"},"Máy không cất được video, nhớ bấm 💾 Lưu về máy ngay nhé."),
+      el("div",{class:"row"},saveBtn(clip),el("button",{class:"btn alt",onclick:()=>go("quay")},"🔁 Quay lại"),el("button",{class:"btn alt",onclick:()=>go("kho")},"📼 Xem các video"))));
+    cleanup=()=>URL.revokeObjectURL(url);
+  }
+
+  function stop(){
+    alive=false;cancelAnimationFrame(raf);clearInterval(recTick);
+    try{story.pause()}catch(_){}
+    if(rec&&rec.state!=="inactive"){rec.onstop=null;try{rec.stop()}catch(_){}}
+    if(audio){audio.undo();audio=null}
+    if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;
+  }
+  cleanup=stop;
+
+  put(
+    el("p",{class:"tip"},"Bấm 🔴, đếm 3-2-1 là video chạy. Mint nhìn phụ đề và kể theo. Hết video máy tự dừng."),
+    stage,
+    el("div",{class:"row"},recBtn,camBtn),
+    msg,vols,
+    el("p",{class:"tip"},"🎧 Đeo tai nghe để tiếng gốc không lẫn vào giọng Mint. Video chỉ lưu trên máy này, không gửi đi đâu."));
+  draw();startCam();
+}
+
+/* ===== 💾 Lưu về máy ===== */
+function fileName(c){return "Mint-ke-chuyen-"+stamp(new Date(c.at))+(String(c.type).includes("mp4")?".mp4":".webm")}
+function saveBtn(c){
+  return el("button",{class:"btn good",onclick:async()=>{
+    const name=fileName(c);
+    try{const f=new File([c.blob],name,{type:c.type});
+      if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"Mint kể chuyện"});return}}
+    catch(e){if(e&&e.name==="AbortError")return}
+    const url=URL.createObjectURL(c.blob);const a=el("a",{href:url,download:name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  }},"💾 Lưu về máy");
+}
+
+/* ===== 📼 Video của Mint ===== */
+async function viewLibrary(){
+  let clips=[];try{clips=await DB.all()}catch(_){}
+  if(cur!=="kho")return;
+  clips.sort((a,b)=>b.at-a.at);
+  const urls=[];
+  if(!clips.length){put(el("p",{class:"empty"},"Chưa có video nào. Sang 🎬 Quay để Mint kể chuyện nhé!"));return}
+  put(el("p",{class:"tip"},"Các video Mint đã quay, chỉ nằm trên máy này. Bấm 💾 để lưu vào Ảnh hoặc thư mục Tải về."),
+    el("div",{class:"list"},...clips.map((c,i)=>{
+      const box=el("div",{class:"row"});
+      const item=el("div",{class:"item"},
+        el("b",{},"Lần "+(clips.length-i)),el("small",{},niceDate(new Date(c.at))+" · "+mmss(c.secs||0)+" · "+(c.blob.size/1048576).toFixed(1)+" MB"),box,
+        el("div",{class:"row"},
+          el("button",{class:"btn sm",onclick:()=>{if(box.firstChild)return;const u=URL.createObjectURL(c.blob);urls.push(u);box.append(el("video",{src:u,controls:true,playsinline:true,autoplay:true}))}},"▶ Xem"),
+          saveBtn(c),
+          el("button",{class:"btn alt sm",onclick:async e=>{const b=e.currentTarget;if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Bấm lần nữa để xóa";return}
+            await DB.del(c.id).catch(()=>{});viewLibrary()}},"🗑 Xóa")));
+      return item})));
+  cleanup=()=>urls.forEach(u=>URL.revokeObjectURL(u));
+}
+
+go("xem");
+</script>
+</body>
+</html>
