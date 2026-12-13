@@ -191,7 +191,7 @@ body{margin:0}[hidden]{display:none!important}img{max-width:100%}
   <div class="top">
     <div>
       <h1>Shin ôn <span>tiếng Anh</span></h1>
-      <p class="sub">Family photos · Birthdays · My day. Mỗi ngày khoảng 10 phút.</p>
+      <p class="sub">My family · Family photos. Mỗi ngày khoảng 10 phút.</p>
     </div>
     <div class="stars" aria-label="Số sao hôm nay"><span class="s">★</span><span id="starCount">0</span></div>
   </div>
@@ -290,21 +290,21 @@ const SAY=[
   {t:"I brush my teeth.",c:()=>C("brush my teeth")},{t:"I go to school.",c:()=>C("go to school")},{t:"I eat breakfast.",c:()=>C("eat breakfast")},
   {t:"third",model:"May third",c:()=>C("3rd"),check:h=>/3|third/i.test(h)},{t:"Christmas is on December 25th.",c:()=>M(12),check:h=>matches(h,"christmas")&&/25|twenty/i.test(h)}
 ];
-/* "Bữa tối" và "Xếp các thứ" Shin đã thuộc (cô nhắn 10/12): bỏ khỏi thanh, code vẫn giữ */
+/* Bài các buổi trước (bữa tối, các thứ, sinh nhật, một ngày, các tháng, nói về con): bỏ khỏi thanh 13/12 cho gọn, code vẫn giữ */
 const OLDPARTS={toi:{id:"toi",ic:"🍽️",name:"Bữa tối",guide:"Chọn các món con ăn bữa tối, rồi nói to từng món và cả câu."},
-  xep:{id:"xep",ic:"🧩",name:"Xếp các thứ",guide:"Chạm lần lượt từ Monday đến Sunday."}};
+  xep:{id:"xep",ic:"🧩",name:"Xếp các thứ",guide:"Chạm lần lượt từ Monday đến Sunday."},
+  sn:{id:"sn",ic:"🎂",name:"Sinh nhật",guide:"Nói sinh nhật của mỗi người vào ngày nào, tháng nào. Chưa nhớ thì hỏi Ba Mẹ."},
+  ngay:{id:"ngay",ic:"⏰",name:"Một ngày",guide:"Kể một ngày của con. Chỗ ba chấm con nói giờ của con."},
+  xept:{id:"xept",ic:"🗓️",name:"Xếp tháng",guide:"Chạm lần lượt từ January đến December."},
+  veme:{id:"veme",ic:"🙋",name:"Nói về con",guide:"Bấm micro và nói câu về con. Điền chỗ ba chấm bằng câu trả lời của con."}};
 const PARTS=[
   {id:"hoc",ic:"📚",name:"Học từ",guide:"Bấm loa để nghe. Đọc to theo rồi bấm Tiếp."},
   {id:"fam",ic:"👨‍👩‍👧",name:"Gia đình",guide:"Nói về gia đình con. Chỗ ba chấm con tự chọn từ để nói."},
   {id:"anh",ic:"📸",name:"Ảnh gia đình",guide:"Cô chỉ vào ảnh và hỏi \"Who is this?\". Con trả lời người đó là ai."},
-  {id:"sn",ic:"🎂",name:"Sinh nhật",guide:"Nói sinh nhật của mỗi người vào ngày nào, tháng nào. Chưa nhớ thì hỏi Ba Mẹ."},
-  {id:"ngay",ic:"⏰",name:"Một ngày",guide:"Kể một ngày của con. Chỗ ba chấm con nói giờ của con."},
-  {id:"xept",ic:"🗓️",name:"Xếp tháng",guide:"Chạm lần lượt từ January đến December."},
   {id:"nghe",ic:"🎧",name:"Nghe, chọn hình",guide:"Nghe từ tiếng Anh, rồi chạm vào hình đúng."},
   {id:"doc",ic:"👀",name:"Nhìn, chọn chữ",guide:"Nhìn hình, chọn chữ tiếng Anh đúng."},
   {id:"cau",ic:"✏️",name:"Điền vào câu",guide:"Chọn từ đúng để điền vào chỗ trống."},
   {id:"noi",ic:"🎤",name:"Đọc to",guide:"Nghe mẫu, rồi bấm micro và đọc to."},
-  {id:"veme",ic:"🙋",name:"Nói về con",guide:"Bấm micro và nói câu về con. Điền chỗ ba chấm bằng câu trả lời của con."},
   {id:"hoi",ic:"💬",name:"Hỏi cô",guide:"Tập hỏi cô bằng tiếng Anh. Nghe mẫu, bấm micro và hỏi to."}
 ];
 const partInfo=id=>PARTS.find(p=>p.id===id)||OLDPARTS[id];
@@ -458,7 +458,7 @@ function finish(part,score,total,wrong,extra={}){
 let deck="fam";
 function partHoc(){
   const list=deck==="food"?byKind("food").filter(c=>c.dinner):deck==="q4"?byKind("month").slice(9):byKind(deck);let i=0;const seen=new Set();
-  const decks=el("div",{class:"decks"},...[["fam","Gia đình"],["adj","Tả người"],["routine","Một ngày"],["ord","Ngày 1st–31st"],["q4","Tháng 10–12"],["month","Các tháng"],["food","Bữa tối"],["day","Các thứ"]].map(([k,l])=>el("button",{class:"deck","aria-pressed":String(k===deck),onclick:()=>{deck=k;partHoc()}},l)));
+  const decks=el("div",{class:"decks"},...[["fam","Gia đình"],["adj","Tả người"]].map(([k,l])=>el("button",{class:"deck","aria-pressed":String(k===deck),onclick:()=>{deck=k;partHoc()}},l)));
   const show=()=>{const c=list[i];seen.add(i);
     $("#desk").replaceChildren(...head(i,list.length,"hoc"),decks,
       el("div",{class:"flash"},el("div",{class:"big"},art(c)),el("div",{class:"en"},c.en),el("div",{class:"vi"},c.vi),
@@ -472,7 +472,7 @@ function partHoc(){
 /* ===== 2 & 3. Trắc nghiệm ===== */
 /* Tuần 12/12: chủ yếu gia đình, tả người, một ngày, ngày tháng; thêm 1 tháng 10–12 và 1 thứ để ôn */
 const pick=(k,m)=>shuffle(byKind(k)).slice(0,m);
-function mixed(n){return shuffle([...pick("fam",3),...pick("adj",2),...pick("routine",2),...pick("ord",1),...shuffle(byKind("month").slice(9)).slice(0,1),...pick("day",1)]).slice(0,n)}
+function mixed(n){return shuffle([...pick("fam",7),...pick("adj",3)]).slice(0,n)}
 function partNghe(){
   const qs=mixed(10);let i=0,score=0;const wrong=[];
   const step=()=>{if(i>=qs.length){addStars(score);return finish("nghe",score,qs.length,wrong)}
@@ -534,7 +534,8 @@ function partToi(){
 
 /* ===== 5. Điền vào câu ===== */
 function partCau(){
-  const qs=shuffle([...shuffle(SENT.filter(x=>x.nw)).slice(0,4),...shuffle(SENT.filter(x=>!x.nw)).slice(0,2)]);let i=0,score=0;const wrong=[];
+  const FAMANS=["dad","kind","tall","sister","uncle","aunt","cousin","grandma","grandparents"];
+  const qs=shuffle(SENT.filter(x=>FAMANS.includes(x.ans))).slice(0,6);let i=0,score=0;const wrong=[];
   const step=()=>{if(i>=qs.length){addStars(score);return finish("cau",score,qs.length,wrong)}
     const s=qs[i];const opts=shuffle([s.ans,...shuffle(s.pool.filter(x=>x!==s.ans)).slice(0,3)]);let lock=false;const blank=el("span",{class:"blank"},"   ");
     const full=s.pre+s.ans+s.post;
@@ -638,10 +639,12 @@ function showChat(q,box){
       el("button",{class:"mini","aria-label":"Nghe câu đáp",onclick:()=>speak(q.replySay||q.reply.replace("…","May"))},"🔊")));
   speak(q.teacher);
 }
-function partNoi(){speakPart("noi",shuffle(SAY).slice(0,6))}
+const FAMKIND=new Set(["fam","adj"]);
+function partNoi(){speakPart("noi",shuffle(SAY.filter(x=>{const c=x.c();return c&&FAMKIND.has(c.kind)})).slice(0,6))}
 function partVeme(){speakPart("veme",ME)}
 function partSn(){speakPart("sn",BDAY)}
-function partHoi(){speakPart("hoi",ASK,{chat:true})}
+const ASKFAM=["How many people are in your family?","Do you have a brother or sister?","Who is this?","Do you have any cousins?","Is he your uncle?","And you?"];
+function partHoi(){speakPart("hoi",ASK.filter(q=>ASKFAM.includes(q.t)),{chat:true})}
 function partFam(){speakPart("fam",FAMSAY)}
 function partAnh(){speakPart("anh",PHOTOSAY)}
 function partNgay(){speakPart("ngay",DAYSAY)}
