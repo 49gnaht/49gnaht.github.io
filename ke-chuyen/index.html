@@ -54,6 +54,7 @@ h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
 .hide{position:absolute;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
 .rec{position:absolute;top:12px;right:12px;background:var(--coral);color:#fff;font:700 1rem var(--display);padding:4px 12px;border-radius:999px;font-variant-numeric:tabular-nums}
 .rec::before{content:"● "}
+.cuebar{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;font:700 1.1rem var(--display);color:var(--grape);min-height:2.6em;margin:0}
 .vol{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;font-weight:700;color:var(--muted)}
 .vol input{width:min(260px,60vw);accent-color:var(--pink)}
 .vol output{min-width:3.2em;font-variant-numeric:tabular-nums;color:var(--ink)}
@@ -80,7 +81,10 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 </div>
 <script>
 const SRC_VIDEO="co-be-ban-diem.mp4";
-const W=720,H=1080,VH=405; /* khung ghép: video 720x405 ở trên, camera 720x675 ở dưới */
+const W=720,H=1080,VH=405;
+const HELLO="Hello! My name is Mint. Today I will tell you a story: The Little Match Girl.";
+const BYE="The end. Thank you for watching!";
+const PREP_S=2,HELLO_S=6,BYE_S=4; /* khung ghép: video 720x405 ở trên, camera 720x675 ở dưới */
 
 /* ===== Tiện ích ===== */
 const $=s=>document.querySelector(s);
@@ -135,9 +139,9 @@ function roundRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+
 function viewRecord(){
   const canvas=el("canvas",{width:W,height:H,"aria-label":"Khung quay: video ở trên, Mint ở dưới"});
   const ctx=canvas.getContext("2d");
-  const countEl=el("div",{class:"count",hidden:true});
   const recEl=el("div",{class:"rec",hidden:true},"0:00");
-  const stage=el("div",{class:"stage"},canvas,countEl,recEl);
+  const stage=el("div",{class:"stage"},canvas,recEl);
+  const cueBar=el("div",{class:"cuebar","aria-live":"polite"});
   const story=el("video",{class:"hide",src:SRC_VIDEO,playsinline:true,preload:"auto"});
   const cam=el("video",{class:"hide",playsinline:true,muted:true,autoplay:true});cam.muted=true;
   const msg=el("p",{class:"msg"},"");
@@ -148,7 +152,7 @@ function viewRecord(){
     const i=el("input",{type:"range",min:"0",max:"100",value:String(Math.round(val*100)),"aria-label":label});
     i.addEventListener("input",()=>{const x=i.value/100;o.textContent=i.value+"%";store.set(key,x);on(x)});
     return el("label",{class:"vol"},label,i,o)};
-  let hearGain=null,mixGain=null,stream=null,raf=0,alive=true,rec=null,chunks=[],t0=0,recTick=0,state="idle";
+  let hearGain=null,mixGain=null,stream=null,raf=0,alive=true,rec=null,chunks=[],t0=0,recTick=0,state="idle",phase="",phaseT0=0,skipHello=null;
   const vols=el("div",{style:"display:grid;gap:6px"},
     slider("🔊 Tiếng gốc Mint nghe",hearVol,"hearVol",x=>{if(hearGain)hearGain.gain.value=x;else story.volume=x}),
     slider("🎞 Tiếng gốc trong video lưu",mixVol,"mixVol",x=>{if(mixGain)mixGain.gain.value=x}));
@@ -166,6 +170,7 @@ function viewRecord(){
       const vw=cam.videoWidth,vh=cam.videoHeight,s=Math.max(W/vw,ch/vh),sw=W/s,sh=ch/s,sx=(vw-sw)/2,sy=(vh-sh)/2;
       ctx.save();ctx.translate(W,VH);ctx.scale(-1,1);ctx.drawImage(cam,sx,sy,sw,sh,0,0,W,ch);ctx.restore();
     }else{ctx.fillStyle="#3a2f4d";ctx.fillRect(0,VH,W,ch);ctx.fillStyle="#fff";ctx.font="600 34px Fredoka, sans-serif";ctx.textAlign="center";ctx.fillText("📷 Camera của Mint",W/2,VH+ch/2)}
+    drawPhase();
     ctx.fillStyle="#ffffff";ctx.fillRect(0,VH-2,W,4);
     /* nhãn vàng góc dưới trái, giống ảnh mẫu */
     ctx.font="700 34px Fredoka, sans-serif";ctx.textAlign="left";
@@ -173,6 +178,35 @@ function viewRecord(){
     roundRect(ctx,18,H-96,tw+40,74,20);ctx.fillStyle="#ffd21f";ctx.fill();
     ctx.fillStyle="#1d1630";ctx.fillText(t1,38,H-46);
     raf=requestAnimationFrame(draw);
+  }
+
+  /* lớp phủ cho đoạn mở đầu và đoạn kết, vẽ trên khung truyện */
+  function lines(text,maxW){const out=[];let cur="";for(const w of text.split(" ")){const t=cur?cur+" "+w:w;if(ctx.measureText(t).width>maxW&&cur){out.push(cur);cur=w}else cur=t}if(cur)out.push(cur);return out}
+  function band(text){ /* dải tím có câu cho Mint đọc */
+    ctx.font="700 30px Fredoka, sans-serif";ctx.textAlign="center";const ls=lines(text,W-90),lh=40,bh=ls.length*lh+24,by=VH-bh-16;
+    roundRect(ctx,24,by,W-48,bh,18);ctx.fillStyle="rgba(122,92,240,.92)";ctx.fill();
+    ctx.fillStyle="#fff";ls.forEach((l,i)=>ctx.fillText(l,W/2,by+12+lh*(i+1)-10));return by}
+  function title(y){ctx.textAlign="center";ctx.fillStyle="#fff";ctx.shadowColor="rgba(0,0,0,.6)";ctx.shadowBlur=12;
+    ctx.font="700 54px Fredoka, sans-serif";ctx.fillText("The Little Match Girl",W/2,y);
+    ctx.font="600 30px Fredoka, sans-serif";ctx.fillStyle="#ffd21f";ctx.fillText("told by Mint",W/2,y+44);ctx.shadowBlur=0}
+  function drawPhase(){
+    if(!phase||phase==="story")return;
+    const t=(performance.now()-phaseT0)/1000;
+    ctx.fillStyle="rgba(20,12,40,.55)";ctx.fillRect(0,0,W,VH);
+    if(phase==="prep"){title(VH/2)}
+    else if(phase==="hello"){title(110);band(HELLO);
+      ctx.fillStyle="rgba(255,255,255,.35)";ctx.fillRect(0,VH-8,W,6);ctx.fillStyle="#ffd21f";ctx.fillRect(0,VH-8,W*Math.min(1,t/HELLO_S),6)}
+    else if(phase==="count"){const n=Math.max(1,3-Math.floor(t));ctx.textAlign="center";ctx.fillStyle="#fff";ctx.shadowColor="rgba(0,0,0,.6)";ctx.shadowBlur=16;
+      ctx.font="600 40px Fredoka, sans-serif";ctx.fillText("Ready?",W/2,110);ctx.font="700 180px Fredoka, sans-serif";ctx.fillText(String(n),W/2,300);ctx.shadowBlur=0}
+    else if(phase==="outro"){ctx.textAlign="center";ctx.fillStyle="#fff";ctx.shadowColor="rgba(0,0,0,.6)";ctx.shadowBlur=12;ctx.font="700 72px Fredoka, sans-serif";ctx.fillText("The End",W/2,140);ctx.shadowBlur=0;band(BYE)}
+  }
+  function setPhase(p){phase=p;phaseT0=performance.now();
+    if(p==="hello")cueBar.replaceChildren("👧 Mint đọc câu này: chào mọi người và nói tên truyện.",el("button",{class:"btn alt sm",onclick:()=>{if(skipHello)skipHello()}},"Bỏ qua →"));
+    else if(p==="prep")cueBar.replaceChildren("🎬 Máy đang quay… chuẩn bị nhé!");
+    else if(p==="count")cueBar.replaceChildren("Sắp vào truyện: 3, 2, 1…");
+    else if(p==="story")cueBar.replaceChildren("📖 Kể theo phụ đề nhé!");
+    else if(p==="outro")cueBar.replaceChildren("👧 Mint nói câu kết: “The end. Thank you for watching!”");
+    else cueBar.replaceChildren();
   }
 
   async function startCam(){
@@ -211,34 +245,44 @@ function viewRecord(){
     if(state!=="idle"||!stream)return;
     const mime=pickMime();
     if(mime===null||!canvas.captureStream){msg.textContent="Máy này chưa quay được trên web. Trên iPad hãy dùng Safari mới, trên máy tính dùng Chrome.";return}
-    state="count";recBtn.disabled=true;msg.textContent="";
+    state="starting";recBtn.disabled=true;msg.textContent="";
     try{audio=setupAudio();actx.resume().catch(()=>{})}catch(e){audio=null}
     story.pause();story.currentTime=0;
-    countEl.hidden=false;for(const n of ["3","2","1"]){if(!alive)return;countEl.textContent=n;await wait(900)}countEl.hidden=true;
-    if(!alive)return;
     const tracks=[...canvas.captureStream(30).getVideoTracks()];
     if(audio)tracks.push(...audio.dest.stream.getAudioTracks());else tracks.push(...stream.getAudioTracks());
     try{rec=new MediaRecorder(new MediaStream(tracks),mime?{mimeType:mime,videoBitsPerSecond:2500000,audioBitsPerSecond:128000}:{})}
     catch(e){try{rec=new MediaRecorder(new MediaStream(tracks))}catch(_){state="idle";recBtn.disabled=false;msg.textContent="Máy này chưa quay được trên web.";return}}
     chunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
     rec.onstop=finish;
-    rec.start(1000);state="rec";t0=performance.now();
-    recEl.hidden=false;recEl.textContent="0:00";recTick=setInterval(()=>{recEl.textContent=mmss((performance.now()-t0)/1000)+" / "+mmss(story.duration||0)},250);
+    /* máy ghi ngay từ lúc bấm, để micro kịp ổn định trong đoạn mở đầu */
+    setPhase("prep");rec.start(1000);state="rec";t0=performance.now();
+    recEl.hidden=false;recEl.textContent="0:00";recTick=setInterval(()=>{recEl.textContent=mmss((performance.now()-t0)/1000)},250);
     recBtn.textContent="⏹";recBtn.classList.add("stop");recBtn.setAttribute("aria-label","Dừng quay");recBtn.disabled=false;
+    const live=()=>alive&&state==="rec";
+    await wait(PREP_S*1000);if(!live())return;
+    setPhase("hello");
+    await new Promise(r=>{skipHello=r;setTimeout(r,HELLO_S*1000)});skipHello=null;if(!live())return;
+    setPhase("count");await wait(3000);if(!live())return;
+    setPhase("story");
     story.play().catch(()=>{msg.textContent="Video chưa chạy được, bấm ⏹ rồi quay lại nhé."});
   }
+  async function outro(){
+    if(state!=="rec"||phase!=="story")return;
+    setPhase("outro");await wait(BYE_S*1000);
+    if(phase==="outro")end();
+  }
   function end(){
-    if(state!=="rec")return;state="stopping";
+    if(state!=="rec")return;state="stopping";if(skipHello)skipHello();
     story.pause();clearInterval(recTick);recEl.hidden=true;recBtn.disabled=true;
     setTimeout(()=>{try{rec.stop()}catch(_){finish()}},300); /* chờ thêm chút để lấy nốt tiếng cuối */
   }
-  story.addEventListener("ended",end);
+  story.addEventListener("ended",outro);
   recBtn.addEventListener("click",()=>{if(state==="idle")begin();else if(state==="rec")end()});
 
   async function finish(){
     if(audio){audio.undo();audio=null}
     const type=(rec&&rec.mimeType)||(chunks[0]&&chunks[0].type)||"video/webm";
-    const blob=new Blob(chunks,{type});chunks=[];rec=null;state="idle";
+    const blob=new Blob(chunks,{type});chunks=[];rec=null;state="idle";setPhase("");
     recBtn.textContent="🔴";recBtn.classList.remove("stop");recBtn.setAttribute("aria-label","Bắt đầu quay");recBtn.disabled=false;
     if(!blob.size){msg.textContent="Chưa quay được gì. Thử lại nhé.";return}
     const d=new Date();
@@ -268,8 +312,8 @@ function viewRecord(){
   cleanup=stop;
 
   put(
-    el("p",{class:"tip"},"Bấm 🔴, đếm 3-2-1 là video chạy. Mint nhìn phụ đề và kể theo. Hết video máy tự dừng."),
-    stage,
+    el("p",{class:"tip"},"Bấm 🔴 là máy quay luôn: Mint chào mọi người, đếm 3-2-1 rồi truyện chạy. Hết truyện Mint nói câu kết, máy tự dừng."),
+    stage,cueBar,
     el("div",{class:"row"},recBtn,camBtn),
     msg,vols,
     el("p",{class:"tip"},"🎧 Đeo tai nghe để tiếng gốc không lẫn vào giọng Mint. Video chỉ lưu trên máy này, không gửi đi đâu."));
