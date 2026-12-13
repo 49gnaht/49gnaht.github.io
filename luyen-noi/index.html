@@ -191,7 +191,7 @@ body{margin:0}[hidden]{display:none!important}img{max-width:100%}
   <div class="top">
     <div>
       <h1>Shin ôn <span>tiếng Anh</span></h1>
-      <p class="sub">Family · Birthdays · My day. Mỗi ngày khoảng 10 phút.</p>
+      <p class="sub">Family photos · Birthdays · My day. Mỗi ngày khoảng 10 phút.</p>
     </div>
     <div class="stars" aria-label="Số sao hôm nay"><span class="s">★</span><span id="starCount">0</span></div>
   </div>
@@ -217,8 +217,9 @@ const FOODS=[
   ["🍦","ice cream","kem","ice cream",0],["🍞","bread","bánh mì","bread",0],["🥛","milk","sữa","",0],["🍰","cake","bánh ngọt","cake",0]
 ];
 /* Gia đình, tả người, một ngày của con: [emoji, từ, nghĩa] */
-const FAM=[["👨","father","bố (dad)"],["👩","mother","mẹ (mom)"],["👦","brother","anh, em trai"],["👧","sister","chị, em gái"],
-  ["👴","grandfather","ông (grandpa)"],["👵","grandmother","bà (grandma)"],["👶","baby","em bé"],["👨‍👩‍👧‍👦","family","gia đình"]];
+const FAM=[["👨","father","bố (dad)"],["👩","mother","mẹ (mom)"],["👦","brother","anh, em trai (older / younger brother)"],["👧","sister","chị, em gái"],
+  ["👴","grandfather","ông (grandpa)"],["👵","grandmother","bà (grandma)"],["👶","baby","em bé"],["👨‍👩‍👧‍👦","family","gia đình"],
+  ["🧔","uncle","bác, chú, cậu"],["👩‍🦱","aunt","cô, dì, bác gái"],["🧒","cousin","anh chị em họ"],["👴👵","grandparents","ông bà"],["👫","parents","bố mẹ"]];
 const ADJ=[["🦒","tall","cao"],["🐭","short","thấp"],["🤗","kind","hiền, tốt bụng"],["😂","funny","vui tính"],["😊","happy","vui"],
   ["💪","strong","khỏe"],["🧒","young","trẻ"],["🧓","old","già"],["🌸","beautiful","đẹp"],["🧠","smart","thông minh"]];
 const ROUTINE=[["⏰","wake up","thức dậy"],["🪥","brush my teeth","đánh răng"],["🥣","eat breakfast","ăn sáng"],["🏫","go to school","đi học"],
@@ -267,6 +268,11 @@ const SENT=[
   {nw:1,pic:()=>art(C("brush my teeth")),pre:"I ",ans:"brush",post:" my teeth.",pool:["brush","eat","go","wake"],vi:"Con đánh răng."},
   {nw:1,pic:()=>art(C("wake up")),pre:"I wake ",ans:"up",post:" at six o'clock.",pool:["up","down","in","on"],vi:"Con thức dậy lúc 6 giờ."},
   {nw:1,pic:()=>art(C("go to bed")),pre:"I go to ",ans:"bed",post:" at nine o'clock.",pool:["bed","rice","May","dad"],vi:"Con đi ngủ lúc 9 giờ."},
+  {nw:1,pic:()=>art(C("uncle")),pre:"My dad's brother is my ",ans:"uncle",post:".",pool:["uncle","aunt","cousin","sister"],vi:"Anh/em trai của bố là bác/chú của con."},
+  {nw:1,pic:()=>art(C("aunt")),pre:"My mom's sister is my ",ans:"aunt",post:".",pool:["aunt","uncle","cousin","grandma"],vi:"Chị/em gái của mẹ là dì của con."},
+  {nw:1,pic:()=>art(C("cousin")),pre:"My uncle's son is my ",ans:"cousin",post:".",pool:["cousin","uncle","brother","dad"],vi:"Con trai của bác/chú là anh/em họ của con."},
+  {nw:1,pic:()=>art(C("grandmother")),pre:"My dad's mom is my ",ans:"grandma",post:".",pool:["grandma","aunt","mom","sister"],vi:"Mẹ của bố là bà nội của con."},
+  {nw:1,pic:()=>art(C("grandparents")),pre:"My grandpa and grandma are my ",ans:"grandparents",post:".",pool:["grandparents","parents","cousins","uncles"],vi:"Ông và bà là ông bà của con."},
   {nw:1,pic:()=>art(C("3rd")),pre:"My birthday is ",ans:"on",post:" May 3rd.",pool:["on","in","at","to"],vi:"Có ngày thì dùng \"on\": sinh nhật vào ngày 3 tháng 5."},
   {nw:1,pic:()=>art(M(12)),pre:"Christmas is on December ",ans:"25th",post:".",pool:["25th","5th","15th","12th"],vi:"Giáng sinh là ngày 25 tháng 12."},
   {nw:1,pic:()=>art(M(1)),pre:"New Year's Day is on January ",ans:"1st",post:".",pool:["1st","2nd","3rd","10th"],vi:"Năm mới là ngày 1 tháng 1."}
@@ -280,6 +286,7 @@ const SAY=[
   {t:"Today is "+TODAY.en+".",c:()=>TODAY},
   {t:"father",c:()=>C("father")},{t:"mother",c:()=>C("mother")},{t:"grandmother",c:()=>C("grandmother")},{t:"grandfather",c:()=>C("grandfather")},
   {t:"brother",c:()=>C("brother")},{t:"This is my family.",c:()=>C("family")},{t:"She is kind.",c:()=>C("kind")},{t:"He is funny.",c:()=>C("funny")},
+  {t:"uncle",c:()=>C("uncle")},{t:"aunt",c:()=>C("aunt")},{t:"cousin",c:()=>C("cousin")},{t:"grandparents",c:()=>C("grandparents")},{t:"This is my uncle.",c:()=>C("uncle")},
   {t:"I brush my teeth.",c:()=>C("brush my teeth")},{t:"I go to school.",c:()=>C("go to school")},{t:"I eat breakfast.",c:()=>C("eat breakfast")},
   {t:"third",model:"May third",c:()=>C("3rd"),check:h=>/3|third/i.test(h)},{t:"Christmas is on December 25th.",c:()=>M(12),check:h=>matches(h,"christmas")&&/25|twenty/i.test(h)}
 ];
@@ -289,6 +296,7 @@ const OLDPARTS={toi:{id:"toi",ic:"🍽️",name:"Bữa tối",guide:"Chọn các
 const PARTS=[
   {id:"hoc",ic:"📚",name:"Học từ",guide:"Bấm loa để nghe. Đọc to theo rồi bấm Tiếp."},
   {id:"fam",ic:"👨‍👩‍👧",name:"Gia đình",guide:"Nói về gia đình con. Chỗ ba chấm con tự chọn từ để nói."},
+  {id:"anh",ic:"📸",name:"Ảnh gia đình",guide:"Cô chỉ vào ảnh và hỏi \"Who is this?\". Con trả lời người đó là ai."},
   {id:"sn",ic:"🎂",name:"Sinh nhật",guide:"Nói sinh nhật của mỗi người vào ngày nào, tháng nào. Chưa nhớ thì hỏi Ba Mẹ."},
   {id:"ngay",ic:"⏰",name:"Một ngày",guide:"Kể một ngày của con. Chỗ ba chấm con nói giờ của con."},
   {id:"xept",ic:"🗓️",name:"Xếp tháng",guide:"Chạm lần lượt từ January đến December."},
@@ -343,6 +351,22 @@ const FAMSAY=[
   {t:"My grandma is kind.",vi:"Bà con hiền.",c:()=>C("grandmother"),check:h=>/grand ?ma|grandmother|granny/i.test(h)&&hasAny(h,ADJWORDS)},
   {t:"I love my family.",vi:"Con yêu gia đình con.",c:()=>el("div",{class:"emo"},"❤️")}
 ];
+/* Ảnh gia đình: cô chỉ ảnh hỏi "Who is this?", con trả lời. Trang không ghi tên người thân. */
+const UNCLEW=["uncle","uncles"];
+const PHOTOSAY=[
+  {t:"This is my grandpa.",vi:"Cô hỏi: Who is this? Con trả lời: Đây là ông con.",c:()=>C("grandfather"),check:h=>/grand ?pa|grandfather/i.test(h)},
+  {t:"This is my grandma.",vi:"Đây là bà con.",c:()=>C("grandmother"),check:h=>/grand ?ma|grandmother|granny/i.test(h)},
+  {t:"These are my grandparents.",vi:"Đây là ông bà con.",c:()=>C("grandparents"),check:h=>matches(h,"grandparents")},
+  {t:"They are my dad's parents.",vi:"Ông bà là bố mẹ của bố con (ông bà nội).",c:()=>C("parents"),check:h=>matches(h,"parents")&&hasAny(h,WHO.dad)},
+  {t:"This is my mom and dad on their wedding day.",vi:"Đây là bố mẹ con trong ngày cưới.",c:()=>el("div",{class:"emo"},"👰🤵"),check:h=>hasAny(h,WHO.mom)&&hasAny(h,WHO.dad)&&matches(h,"wedding")},
+  {t:"This is my uncle.",vi:"Đây là bác (hoặc chú) của con.",c:()=>C("uncle"),check:h=>hasAny(h,UNCLEW)},
+  {t:"He is my dad's older brother.",vi:"Bác là anh trai của bố.",c:()=>C("uncle"),check:h=>hasAny(h,WHO.dad)&&matches(h,"older brother")},
+  {t:"He is my dad's younger brother.",vi:"Chú là em trai của bố.",c:()=>C("uncle"),check:h=>hasAny(h,WHO.dad)&&matches(h,"younger brother")},
+  {t:"This is my aunt.",vi:"Đây là cô (hoặc dì) của con.",c:()=>C("aunt"),check:h=>/\b(aunt|auntie|aunty)\b/i.test(h)},
+  {t:"This is my cousin.",vi:"Đây là anh/chị/em họ của con.",c:()=>C("cousin"),check:h=>matches(h,"cousin")},
+  {t:"My grandpa is …",model:"My grandpa is kind.",vi:"Ông con … (kind, funny, strong, old…)",c:()=>C("grandfather"),check:h=>/grand ?pa|grandfather/i.test(h)&&hasAny(h,ADJWORDS)},
+  {t:"My uncle is …",model:"My uncle is funny.",vi:"Bác/chú con … (tall, funny, kind…)",c:()=>C("uncle"),check:h=>hasAny(h,UNCLEW)&&hasAny(h,ADJWORDS)}
+];
 /* Một ngày của con: giờ con tự nói */
 const DAYSAY=[
   {t:"I wake up at …",model:"I wake up at six o'clock.",vi:"Con thức dậy lúc … giờ",c:()=>C("wake up"),check:h=>matches(h,"wake up")&&NUMW.test(h)},
@@ -358,6 +382,9 @@ const DAYSAY=[
 const ASK=[
   {t:"How many people are in your family?",vi:"Nhà cô có mấy người?",teacher:"There are five people in my family.",reply:"There are four people in my family.",replyVi:"Nhà con có bốn người."},
   {t:"Do you have a brother or sister?",vi:"Cô có anh chị em không?",teacher:"Yes, I have a sister.",reply:"I have a little sister too!",replyVi:"Con cũng có một em gái!"},
+  {t:"Who is this?",vi:"Đây là ai ạ? (chỉ vào ảnh của cô)",teacher:"This is my grandma.",reply:"She is beautiful!",replyVi:"Bà đẹp quá!"},
+  {t:"Do you have any cousins?",vi:"Cô có anh chị em họ không?",teacher:"Yes, I have many cousins.",reply:"Me too! I have cousins too.",replyVi:"Con cũng có anh chị em họ!"},
+  {t:"Is he your uncle?",vi:"Đó có phải chú/bác của cô không?",teacher:"Yes, he is my uncle.",reply:"My uncle is tall.",replyVi:"Bác/chú của con cao lắm."},
   {t:"What time do you wake up?",vi:"Cô dậy lúc mấy giờ?",teacher:"I wake up at six o'clock.",reply:"I wake up at … o'clock.",replySay:"I wake up at six o'clock.",replyVi:"Con dậy lúc … giờ."},
   {t:"When is your birthday?",vi:"Sinh nhật cô vào tháng mấy?",teacher:"My birthday is in May.",reply:"Cool! My birthday is in …",replyVi:"Hay quá! Sinh nhật con vào tháng …"},
   {t:"What is your favorite month?",vi:"Cô thích tháng nào nhất?",teacher:"I like December. It's Christmas!",reply:"Me too! I like December.",replyVi:"Con cũng vậy! Con thích tháng 12."},
@@ -616,11 +643,12 @@ function partVeme(){speakPart("veme",ME)}
 function partSn(){speakPart("sn",BDAY)}
 function partHoi(){speakPart("hoi",ASK,{chat:true})}
 function partFam(){speakPart("fam",FAMSAY)}
+function partAnh(){speakPart("anh",PHOTOSAY)}
 function partNgay(){speakPart("ngay",DAYSAY)}
 
 function start(part,announce){
   if(micHandler&&dict){micHandler=null;dict.stop().catch(()=>{})}
-  ({hoc:partHoc,fam:partFam,ngay:partNgay,toi:partToi,sn:partSn,xept:partXept,nghe:partNghe,doc:partDoc,xep:partXep,cau:partCau,noi:partNoi,veme:partVeme,hoi:partHoi})[part]();
+  ({hoc:partHoc,fam:partFam,anh:partAnh,ngay:partNgay,toi:partToi,sn:partSn,xept:partXept,nghe:partNghe,doc:partDoc,xep:partXep,cau:partCau,noi:partNoi,veme:partVeme,hoi:partHoi})[part]();
   if(announce&&(part==="doc"||part==="xep"||part==="xept"||part==="cau"||part==="toi"))speak(partInfo(part).guide,{lang:"vi"});
 }
 
