@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>Vy kể chuyện</title>
+<title>Vy luyện tập</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap">
 <style>
 :root{
@@ -27,6 +27,12 @@ h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
 .top h1{font-size:clamp(1.7rem,4.5vw,2.4rem)}
 .top h1 span{color:var(--pink)}
 .sub{color:var(--muted);margin:2px 0 0;font-weight:600}
+.lessons{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.lesson{font:inherit;color:var(--ink);background:var(--card);border:3px solid var(--line);border-radius:20px;padding:10px 14px;cursor:pointer;display:flex;align-items:center;gap:12px;text-align:left;box-shadow:var(--shadow)}
+.lesson .ic{font-size:2.2rem;line-height:1}
+.lesson b{font:600 1.1rem var(--display);display:block}
+.lesson small{color:var(--muted);font-weight:700;font-size:.85rem}
+.lesson[aria-pressed="true"]{border-color:var(--grape);background:var(--sky-soft)}
 .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .tab{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px;cursor:pointer;display:grid;justify-items:center;gap:2px;box-shadow:var(--shadow)}
 .tab .ic{font-size:2rem;line-height:1.1}
@@ -73,17 +79,26 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 <body>
 <div class="wrap">
   <header class="top">
-    <h1>📖 Vy <span>kể chuyện</span></h1>
-    <p class="sub">The Little Match Girl · Cô bé bán diêm</p>
+    <h1 id="h1"></h1>
+    <p class="sub" id="sub"></p>
   </header>
+  <nav class="lessons" id="lessons" aria-label="Chọn bài luyện tập"></nav>
   <nav class="tabs" id="tabs"></nav>
   <main class="desk" id="desk"></main>
 </div>
 <script>
-const SRC_VIDEO="co-be-ban-diem.mp4";
+/* ===== Các bài luyện tập: thêm bài mới thì thêm một dòng ở đây ===== */
+const LESSONS=[
+  {id:"co-be-ban-diem",ic:"📖",name:"Cô bé bán diêm",en:"The Little Match Girl",video:"co-be-ban-diem.mp4",
+   verb:"kể",tag:"Vy kể chuyện",by:"told by Vy",end:"The End",
+   hello:"Hello everyone! My name is Vy. Today, I want to tell you a story: The Little Match Girl.",
+   bye:"The end. Thank you for watching!",file:"Vy-ke-chuyen"},
+  {id:"hello-vietnam",ic:"🎤",name:"Hello Vietnam",en:"Hello Vietnam",video:"hello-vietnam.mp4",
+   verb:"hát",tag:"Vy hát",by:"sung by Vy",end:"Thank you!",
+   hello:"Hello everyone! My name is Vy. Today, I want to sing a song: Hello Vietnam.",
+   bye:"Thank you for listening!",file:"Vy-hat-Hello-Vietnam"}];
+let L=LESSONS[0];
 const W=720,H=1080,VH=405;
-const HELLO="Hello everyone! My name is Vy. Today, I want to tell you a story: The Little Match Girl.";
-const BYE="The end. Thank you for watching!";
 const PREP_S=2,HELLO_S=20,BYE_S=4; /* khung ghép: video 720x405 ở trên, camera 720x675 ở dưới */
 
 /* ===== Tiện ích ===== */
@@ -108,21 +123,27 @@ const DB={db:null,
 /* ===== Thanh chọn phần ===== */
 const TABS=[
   {id:"xem",ic:"👀",t:"Xem trước",s:"Nghe và đọc theo"},
-  {id:"quay",ic:"🎬",t:"Quay",s:"Vy kể theo video"},
+  {id:"quay",ic:"🎬",t:"Quay",s:"Vy làm theo video"},
   {id:"kho",ic:"📼",t:"Video của Vy",s:"Xem lại, lưu về máy"}];
 let cur="xem",cleanup=null;
 function renderTabs(){$("#tabs").replaceChildren(...TABS.map(t=>el("button",{class:"tab","aria-pressed":String(t.id===cur),onclick:()=>go(t.id)},
   el("span",{class:"ic","aria-hidden":"true"},t.ic),el("b",{},t.t),el("small",{},t.s))))}
+function renderLessons(){
+  $("#h1").replaceChildren(L.ic+" Vy ",el("span",{},L.verb==="hát"?"hát":"kể chuyện"));
+  $("#sub").textContent=L.en===L.name?L.name:L.en+" · "+L.name;
+  $("#lessons").replaceChildren(...LESSONS.map(x=>el("button",{class:"lesson","aria-pressed":String(x.id===L.id),onclick:()=>pick(x.id)},
+    el("span",{class:"ic","aria-hidden":"true"},x.ic),el("span",{},el("b",{},x.name),el("small",{},x.verb==="hát"?"Bài hát":"Kể chuyện")))))}
+function pick(id){L=LESSONS.find(x=>x.id===id)||LESSONS[0];store.set("lesson",L.id);renderLessons();go(cur==="quay"?"xem":cur)}
 function go(id){if(cleanup){try{cleanup()}catch(_){}cleanup=null}cur=id;renderTabs();({xem:viewWatch,quay:viewRecord,kho:viewLibrary})[id]()}
 
 /* ===== 👀 Xem trước ===== */
 function viewWatch(){
-  const v=el("video",{class:"vid",src:SRC_VIDEO,controls:true,playsinline:true,preload:"metadata"});
+  const v=el("video",{class:"vid",src:L.video,controls:true,playsinline:true,preload:"metadata"});
   v.volume=store.get("watchVol",1);
   const speeds=[[0.75,"🐢 Chậm"],[1,"Vừa"]];
   const sp=el("div",{class:"row"},...speeds.map(([r,t])=>el("button",{class:"btn alt sm","aria-pressed":String(r===1),onclick:e=>{v.playbackRate=r;sp.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed","false"));e.currentTarget.setAttribute("aria-pressed","true")}},t)));
   v.addEventListener("volumechange",()=>store.set("watchVol",v.volume));
-  put(el("p",{class:"tip"},"Vy xem và nghe trước vài lần, nói nhỏ theo phụ đề tiếng Anh. Quen rồi thì sang 🎬 Quay."),v,sp);
+  put(el("p",{class:"tip"},L.verb==="hát"?"Vy xem và nghe trước vài lần, hát nhỏ theo lời bài hát. Thuộc rồi thì sang 🎬 Quay.":"Vy xem và nghe trước vài lần, nói nhỏ theo phụ đề tiếng Anh. Quen rồi thì sang 🎬 Quay."),v,sp);
   cleanup=()=>v.pause();
 }
 
@@ -142,7 +163,7 @@ function viewRecord(){
   const recEl=el("div",{class:"rec",hidden:true},"0:00");
   const stage=el("div",{class:"stage"},canvas,recEl);
   const cueBar=el("div",{class:"cuebar","aria-live":"polite"});
-  const story=el("video",{class:"hide",src:SRC_VIDEO,playsinline:true,preload:"auto"});
+  const story=el("video",{class:"hide",src:L.video,playsinline:true,preload:"auto"});
   const cam=el("video",{class:"hide",playsinline:true,muted:true,autoplay:true});cam.muted=true;
   const msg=el("p",{class:"msg"},"");
   const recBtn=el("button",{class:"round","aria-label":"Bắt đầu quay",disabled:true},"🔴");
@@ -174,7 +195,7 @@ function viewRecord(){
     ctx.fillStyle="#ffffff";ctx.fillRect(0,VH-2,W,4);
     /* nhãn vàng góc dưới trái, giống ảnh mẫu */
     ctx.font="700 34px Fredoka, sans-serif";ctx.textAlign="left";
-    const t1="Vy kể chuyện",tw=ctx.measureText(t1).width;
+    const t1=L.tag,tw=ctx.measureText(t1).width;
     roundRect(ctx,18,H-96,tw+40,74,20);ctx.fillStyle="#ffd21f";ctx.fill();
     ctx.fillStyle="#1d1630";ctx.fillText(t1,38,H-46);
     raf=requestAnimationFrame(draw);
@@ -187,25 +208,25 @@ function viewRecord(){
     roundRect(ctx,24,by,W-48,bh,18);ctx.fillStyle="rgba(122,92,240,.92)";ctx.fill();
     ctx.fillStyle="#fff";ls.forEach((l,i)=>ctx.fillText(l,W/2,by+12+lh*(i+1)-10));return by}
   function title(y){ctx.textAlign="center";ctx.fillStyle="#fff";ctx.shadowColor="rgba(0,0,0,.6)";ctx.shadowBlur=12;
-    ctx.font="700 54px Fredoka, sans-serif";ctx.fillText("The Little Match Girl",W/2,y);
-    ctx.font="600 30px Fredoka, sans-serif";ctx.fillStyle="#ffd21f";ctx.fillText("told by Vy",W/2,y+44);ctx.shadowBlur=0}
+    ctx.font="700 54px Fredoka, sans-serif";ctx.fillText(L.en,W/2,y);
+    ctx.font="600 30px Fredoka, sans-serif";ctx.fillStyle="#ffd21f";ctx.fillText(L.by,W/2,y+44);ctx.shadowBlur=0}
   function drawPhase(){
     if(!phase||phase==="story")return;
     const t=(performance.now()-phaseT0)/1000;
     ctx.fillStyle="rgba(20,12,40,.55)";ctx.fillRect(0,0,W,VH);
     if(phase==="prep"){title(VH/2)}
-    else if(phase==="hello"){title(70);band(HELLO);
+    else if(phase==="hello"){title(70);band(L.hello);
       ctx.fillStyle="rgba(255,255,255,.35)";ctx.fillRect(0,VH-8,W,6);ctx.fillStyle="#ffd21f";ctx.fillRect(0,VH-8,W*Math.min(1,t/HELLO_S),6)}
     else if(phase==="count"){const n=Math.max(1,3-Math.floor(t));ctx.textAlign="center";ctx.fillStyle="#fff";ctx.shadowColor="rgba(0,0,0,.6)";ctx.shadowBlur=16;
       ctx.font="600 40px Fredoka, sans-serif";ctx.fillText("Ready?",W/2,110);ctx.font="700 180px Fredoka, sans-serif";ctx.fillText(String(n),W/2,300);ctx.shadowBlur=0}
-    else if(phase==="outro"){ctx.textAlign="center";ctx.fillStyle="#fff";ctx.shadowColor="rgba(0,0,0,.6)";ctx.shadowBlur=12;ctx.font="700 72px Fredoka, sans-serif";ctx.fillText("The End",W/2,140);ctx.shadowBlur=0;band(BYE)}
+    else if(phase==="outro"){ctx.textAlign="center";ctx.fillStyle="#fff";ctx.shadowColor="rgba(0,0,0,.6)";ctx.shadowBlur=12;ctx.font="700 72px Fredoka, sans-serif";ctx.fillText(L.end,W/2,140);ctx.shadowBlur=0;band(L.bye)}
   }
   function setPhase(p){phase=p;phaseT0=performance.now();
-    if(p==="hello")cueBar.replaceChildren("👧 Vy đọc câu này: chào mọi người và nói tên truyện.",el("button",{class:"btn",onclick:()=>{if(skipHello)skipHello()}},"✓ Vy nói xong"));
+    if(p==="hello")cueBar.replaceChildren(L.verb==="hát"?"👧 Vy đọc câu này: chào mọi người và nói tên bài hát.":"👧 Vy đọc câu này: chào mọi người và nói tên truyện.",el("button",{class:"btn",onclick:()=>{if(skipHello)skipHello()}},"✓ Vy nói xong"));
     else if(p==="prep")cueBar.replaceChildren("🎬 Máy đang quay… chuẩn bị nhé!");
-    else if(p==="count")cueBar.replaceChildren("Sắp vào truyện: 3, 2, 1…");
-    else if(p==="story")cueBar.replaceChildren("📖 Kể theo phụ đề nhé!");
-    else if(p==="outro")cueBar.replaceChildren("👧 Vy nói câu kết: “The end. Thank you for watching!”");
+    else if(p==="count")cueBar.replaceChildren(L.verb==="hát"?"Sắp vào bài hát: 3, 2, 1…":"Sắp vào truyện: 3, 2, 1…");
+    else if(p==="story")cueBar.replaceChildren(L.verb==="hát"?"🎤 Hát theo lời nhé!":"📖 Kể theo phụ đề nhé!");
+    else if(p==="outro")cueBar.replaceChildren("👧 Vy nói câu kết: “"+L.bye+"”");
     else cueBar.replaceChildren();
   }
 
@@ -286,7 +307,7 @@ function viewRecord(){
     recBtn.textContent="🔴";recBtn.classList.remove("stop");recBtn.setAttribute("aria-label","Bắt đầu quay");recBtn.disabled=false;
     if(!blob.size){msg.textContent="Chưa quay được gì. Thử lại nhé.";return}
     const d=new Date();
-    const clip={id:String(d.getTime()),at:d.getTime(),secs:(performance.now()-t0)/1000,type:blob.type,blob};
+    const clip={id:String(d.getTime()),lesson:L.id,at:d.getTime(),secs:(performance.now()-t0)/1000,type:blob.type,blob};
     let saved=true;try{await DB.add(clip)}catch(_){saved=false}
     showResult(clip,saved);
   }
@@ -295,7 +316,7 @@ function viewRecord(){
     stop();
     const url=URL.createObjectURL(clip.blob);
     put(el("div",{class:"result"},
-      el("h2",{},"🎉 Quay xong rồi! Vy kể hay quá!"),
+      el("h2",{},L.verb==="hát"?"🎉 Quay xong rồi! Vy hát hay quá!":"🎉 Quay xong rồi! Vy kể hay quá!"),
       el("video",{src:url,controls:true,playsinline:true}),
       saved?el("p",{class:"tip"},"Video đã nằm trong 📼 Video của Vy trên máy này."):el("p",{class:"msg"},"Máy không cất được video, nhớ bấm 💾 Lưu về máy ngay nhé."),
       el("div",{class:"row"},saveBtn(clip),el("button",{class:"btn alt",onclick:()=>go("quay")},"🔁 Quay lại"),el("button",{class:"btn alt",onclick:()=>go("kho")},"📼 Xem các video"))));
@@ -312,7 +333,7 @@ function viewRecord(){
   cleanup=stop;
 
   put(
-    el("p",{class:"tip"},"Bấm 🔴 là máy quay luôn: Vy chào mọi người, đếm 3-2-1 rồi truyện chạy. Hết truyện Vy nói câu kết, máy tự dừng."),
+    el("p",{class:"tip"},L.verb==="hát"?"Bấm 🔴 là máy quay luôn: Vy chào mọi người, đếm 3-2-1 rồi nhạc chạy. Hết bài Vy nói câu kết, máy tự dừng.":"Bấm 🔴 là máy quay luôn: Vy chào mọi người, đếm 3-2-1 rồi truyện chạy. Hết truyện Vy nói câu kết, máy tự dừng."),
     stage,cueBar,
     el("div",{class:"row"},recBtn,camBtn),
     msg,vols,
@@ -321,12 +342,13 @@ function viewRecord(){
 }
 
 /* ===== 💾 Lưu về máy ===== */
-function fileName(c){return "Vy-ke-chuyen-"+stamp(new Date(c.at))+(String(c.type).includes("mp4")?".mp4":".webm")}
+const lessonOf=c=>LESSONS.find(x=>x.id===(c.lesson||"co-be-ban-diem"))||LESSONS[0];
+function fileName(c){return lessonOf(c).file+"-"+stamp(new Date(c.at))+(String(c.type).includes("mp4")?".mp4":".webm")}
 function saveBtn(c){
   return el("button",{class:"btn good",onclick:async()=>{
     const name=fileName(c);
     try{const f=new File([c.blob],name,{type:c.type});
-      if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"Vy kể chuyện"});return}}
+      if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:lessonOf(c).tag});return}}
     catch(e){if(e&&e.name==="AbortError")return}
     const url=URL.createObjectURL(c.blob);const a=el("a",{href:url,download:name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
   }},"💾 Lưu về máy");
@@ -336,10 +358,10 @@ function saveBtn(c){
 async function viewLibrary(){
   let clips=[];try{clips=await DB.all()}catch(_){}
   if(cur!=="kho")return;
-  clips.sort((a,b)=>b.at-a.at);
+  clips=clips.filter(c=>lessonOf(c).id===L.id).sort((a,b)=>b.at-a.at);
   const urls=[];
-  if(!clips.length){put(el("p",{class:"empty"},"Chưa có video nào. Sang 🎬 Quay để Vy kể chuyện nhé!"));return}
-  put(el("p",{class:"tip"},"Các video Vy đã quay, chỉ nằm trên máy này. Bấm 💾 để lưu vào Ảnh hoặc thư mục Tải về."),
+  if(!clips.length){put(el("p",{class:"empty"},"Chưa có video "+L.name+" nào. Sang 🎬 Quay để Vy "+(L.verb==="hát"?"hát":"kể chuyện")+" nhé!"));return}
+  put(el("p",{class:"tip"},"Các video "+L.name+" Vy đã quay, chỉ nằm trên máy này. Bấm 💾 để lưu vào Ảnh hoặc thư mục Tải về."),
     el("div",{class:"list"},...clips.map((c,i)=>{
       const box=el("div",{class:"row"});
       const item=el("div",{class:"item"},
@@ -353,7 +375,8 @@ async function viewLibrary(){
   cleanup=()=>urls.forEach(u=>URL.revokeObjectURL(u));
 }
 
-go("xem");
+L=LESSONS.find(x=>x.id===store.get("lesson"))||LESSONS[0];
+renderLessons();go("xem");
 </script>
 </body>
 </html>
