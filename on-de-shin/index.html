@@ -179,6 +179,31 @@ const PIC={
   s+=dimH(ox+3*k,ox+21*k,oy-14,"18 cm",-10)+dimV(ox+21*k+12,oy,oy+10*k,"10 cm")+dimV(ox-10,oy,oy+2*k,"2 cm",-6,"end")+dimH(ox+18*k,ox+21*k,oy+12*k+14,"3 cm",14);
   return S(370,215,s)},
  h8:()=>{const k=45,ox=10,oy=10;let s=AR+R(ox,oy,3*k,k)+R(ox+3*k,oy,k,k);for(let i=0;i<4;i++)s+=R(ox+i*k,oy+k,k,k);s+=dimH(ox+2*k,ox+3*k,oy+2*k+16,"3 cm",14);return S(200,135,s)},
+ /* ---- Đề 3 ---- */
+ oranges:()=>{let s="";[[40,40],[90,30],[55,85],[105,80]].forEach(([x,y])=>s+=T(x,y,"🍊",{fs:46}));s+=T(185,60,"× 3 =",{fs:40})+T(250,60,"Bao nhiêu quả",{fs:24,a:"start"})+T(425,60,"🍊",{fs:38,a:"start"})+T(475,60,"?",{fs:40,a:"start"});return S(505,120,s)},
+ lion:()=>{let s=`<ellipse cx="150" cy="120" rx="95" ry="45" fill="#f3ead8" stroke="#b9a98a" stroke-width="2"/><circle cx="235" cy="75" r="48" fill="#ecd9b0" stroke="#b9a98a" stroke-width="2"/><circle cx="240" cy="78" r="30" fill="#f6ecd6" stroke="#b9a98a" stroke-width="2"/>`;
+  for(const x of [85,120,185,215])s+=`<rect x="${x}" y="150" width="16" height="45" rx="6" fill="#f3ead8" stroke="#b9a98a" stroke-width="2"/>`;
+  s+=`<path d="M58 110 Q20 90 30 60" stroke="#b9a98a" stroke-width="5" fill="none"/>`;
+  for(const[x,y]of[[245,62],[260,88],[232,100],[205,90],[180,108],[150,118],[115,112],[95,135],[200,140]])s+=`<circle cx="${x}" cy="${y}" r="6" fill="#111"/>`;
+  return S(300,205,s)},
+ fan:()=>{let s=`<polygon points="20,20 300,20 160,170" fill="#fff" stroke="#1f2a44" stroke-width="3"/>`;for(const x of [95,160,230])s+=L(x,20,160,170,{sw:3});
+  [[70,"1"],[130,"2"],[190,"3"],[250,"4"]].forEach(([x,t])=>s+=T(x,38,t,{fs:16}));return S(320,180,s)},
+ scarf:()=>`${S(360,140,`<polygon points="20,25 340,25 180,125" fill="#d33b2c" stroke="#8f1d14" stroke-width="2"/>`+T(180,12,"10 dm",{fs:16})+T(78,92,"6 dm",{fs:16})+T(282,92,"6 dm",{fs:16}))}`,
+ menu:()=>{const it=[["🍦",10,"Kem vani"],["🧋",25,"Trà sữa trân châu|ngũ cốc đường đen"],["🍹",25,"Hồng trà|chanh vàng"],["🧋",28,"Trà sữa Mochi|thạch quế hoa"],["🥤",25,"Cafe kem trân châu|đường đen"],["☕",20,"Cafe sữa|Mochi"],["🧋",25,"Trà sữa trân châu|đường đen"],["🍹",25,"Hồng trà dâu tằm|thạch quế hoa"]];let s="";
+  it.forEach(([e,p,n],i)=>{const x=8+(i%4)*150,y=8+Math.floor(i/4)*150;s+=R(x,y,140,140,{f:"#fff",rx:12,sw:2,s:"#d9e4f2"})+T(x+45,y+45,e,{fs:44})+T(x+110,y+40,p,{fs:30,c:"#e04848"});n.split("|").forEach((l,j)=>s+=T(x+70,y+98+j*17,l,{fs:13}))});
+  return S(616,316,s)},
+ rook:()=>S(212,172,grid(5,4,40,{fill:(r,c)=>(r+c)%2?"#1f6b45":"#fff",sw:2})+T(66,68,"♜",{fs:32})),
+ donut:()=>S(150,150,R(10,10,130,130,{f:"#c9945c",rx:10})+[[45,45],[105,45],[45,105],[105,105]].map(([x,y])=>R(x-28,y-28,56,56,{f:"#f4e3c8",rx:6,sw:2})+T(x,y+2,"🍩",{fs:38})).join("")),
+ ink:()=>{const c=50;let s=`<polygon points="82,50 120,28 160,38 212,25 232,62 222,100 238,132 212,165 170,178 120,165 80,168 78,125 88,98 70,70" fill="#5b8fd6" stroke="#5b8fd6" stroke-width="14" stroke-linejoin="round"/>`;
+  for(let i=0;i<=6;i++)s+=L(i*c,0,i*c,4*c,{sw:3,s:"#1d3f8a"});for(let j=0;j<=4;j++)s+=L(0,j*c,6*c,j*c,{sw:3,s:"#1d3f8a"});return S(300,200,s)},
+ fold:()=>{let s=AR+R(20,20,150,190,{f:"#f6ecd2"})+L(170,10,170,220,{dash:"7 5",s:"#e04848",sw:3})+T(170,232,"nếp gấp",{fs:14,c:"#e04848"});
+  s+=R(126,95,44,44,{f:"#ffffff",dash:"6 4",sw:2})+dimH(126,170,85,"2 cm",-10)+dimV(116,95,139,"2 cm",-6,"end")+T(150,170,"✂️",{fs:22});
+  s+=T(285,90,"Gấp đôi tờ giấy,",{fs:15})+T(285,112,"cắt hình vuông",{fs:15})+T(285,134,"cạnh 2 cm ở nếp gấp",{fs:15});return S(380,245,s)},
+ family:()=>{const p=[["👦","Nam",11,46],["👧","Mai",8,40],["👧","Lan",14,52],["👩","Mẹ",36,66],["👨","Bố",40,70]];let s="";
+  p.forEach(([e,n,a,f],i)=>{const x=55+i*105;s+=T(x,130-f/2,e,{fs:f})+T(x,40,a+" tuổi",{fs:16,c:"#e04848"})+T(x,160,n,{fs:16})});return S(540,175,s)},
+ road:()=>{const P=[[40,160],[200,70],[290,150],[500,45]];let s=`<polyline points="${P.map(p=>p.join(",")).join(" ")}" fill="none" stroke="#1f2a44" stroke-width="5" stroke-linejoin="round"/>`;
+  s+=T(40,135,"🏠",{fs:30})+T(40,185,"Nhà Tùng",{fs:14})+T(200,42,"⚽",{fs:26})+T(200,18,"Sân bóng",{fs:14})+T(290,178,"📚",{fs:26})+T(290,202,"Thư viện",{fs:14})+T(500,22,"🏫",{fs:30})+T(500,72,"Trường học",{fs:14});
+  s+=T(105,100,"3 km",{fs:16,c:"#2b6fe0"})+T(260,95,"2 km",{fs:16,c:"#2b6fe0"})+T(395,80,"4 km",{fs:16,c:"#2b6fe0"});return S(560,215,s)},
 };
 
 /* ===================== Đề và đáp án =====================
@@ -220,6 +245,40 @@ d1:{ic:"📝",title:"Đề 1 – Thi chuyên đề lần 2",short:"Đề 1",desc
  {n:"Tự luận 3",t:"Có <b>15 bạn</b> đứng thành một hàng ngang.<br>Lượt 1: bắt đầu từ bạn ngoài cùng <b>bên trái</b>, các bạn lần lượt hô <b>1, 2, 1, 2, …</b><br>Lượt 2: bắt đầu từ bạn ngoài cùng <b>bên phải</b>, các bạn lần lượt hô <b>1, 2, 3, 1, 2, 3, …</b><br>a) Có bao nhiêu bạn hô số 1 ở lượt 1?<br>b) Có bao nhiêu bạn hô số 2 ở <b>cả hai</b> lượt?",pic:"kids15",
   parts:[N("a) Số bạn hô 1 ở lượt 1",8,"bạn"),N("b) Số bạn hô 2 ở cả hai lượt",3,"bạn")],
   sol:["Đánh số các bạn từ trái sang phải: 1, 2, 3, …, 15.","a) Lượt 1, các bạn số lẻ hô 1: 1, 3, 5, 7, 9, 11, 13, 15 → 8 bạn.","b) Lượt 1, các bạn hô 2: 2, 4, 6, 8, 10, 12, 14.","Lượt 2 (đếm từ bên phải), các bạn hô 2: 14, 11, 8, 5, 2.","Hô 2 cả hai lượt: bạn số 2, 8, 14 → 3 bạn."]},
+]},
+d3:{ic:"🦁",title:"Đề 3 – Thi chuyên đề lần 3",short:"Đề 3",desc:"12 câu trắc nghiệm + 3 bài tự luận",qs:[
+ {n:"Câu 1",t:"Hình có 4 quả cam. Lấy 4 quả cam nhân 3 thì được bao nhiêu quả cam?",pic:"oranges",parts:[N("Có",12,"quả")],
+  sol:["Có 4 quả cam, nhân 3: 4 × 3 = 12 (quả)."]},
+ {n:"Câu 2",t:"Mỗi chấm đen ở hình bên là một ngôi sao của chòm sao <b>Sư Tử</b> (Leo). Chòm sao Sư Tử có bao nhiêu ngôi sao?",pic:"lion",parts:[N("Có",9,"ngôi sao")],
+  sol:["Đếm các chấm đen trên hình: có 9 chấm.","Chòm sao Sư Tử có 9 ngôi sao."]},
+ {n:"Câu 3",t:"Hình bên có bao nhiêu hình tam giác?",pic:"fan",parts:[N("Có",10,"hình tam giác")],
+  sol:["Tam giác 1 phần: 4 (phần 1, 2, 3, 4).","Tam giác ghép 2 phần: 3 (1+2, 2+3, 3+4).","Tam giác ghép 3 phần: 2 (1+2+3, 2+3+4).","Tam giác to cả 4 phần: 1.","Tất cả: 4 + 3 + 2 + 1 = 10 hình tam giác."]},
+ {n:"Câu 4",t:"Hình bên là chiếc khăn quàng đỏ khi mở ra. Tính <b>chu vi</b> chiếc khăn quàng đỏ.",pic:"scarf",parts:[N("Chu vi",22,"dm")],
+  sol:["Chu vi là tổng độ dài các cạnh.","10 + 6 + 6 = 22 (dm)."]},
+ {n:"Câu 5",t:"Sáng chủ nhật, Phúc được bố mẹ đưa đi uống trà sữa. Phúc chọn <b>trà sữa trân châu ngũ cốc đường đen</b>, mẹ chọn <b>hồng trà chanh vàng</b>, bố chọn <b>cafe sữa Mochi</b> (giá tính bằng nghìn đồng). Bố đưa cô bán hàng <b>100 nghìn đồng</b>. Cô phải trả lại bao nhiêu tiền?",pic:"menu",parts:[N("Cô trả lại",30,"nghìn đồng")],
+  sol:["Trà sữa trân châu ngũ cốc đường đen: 25. Hồng trà chanh vàng: 25. Cafe sữa Mochi: 20.","Nhà Phúc phải trả: 25 + 25 + 20 = 70 (nghìn đồng).","Cô trả lại: 100 − 70 = 30 (nghìn đồng)."]},
+ {n:"Câu 6",t:"Có bao nhiêu hình vuông <b>chứa quân xe</b> ♜?",pic:"rook",parts:[N("Có",11,"hình vuông")],
+  sol:["Hình vuông 1 ô chứa quân xe: 1.","Hình vuông 2×2 chứa quân xe: 4.","Hình vuông 3×3 chứa quân xe: 4.","Hình vuông 4×4 chứa quân xe: 2.","Tất cả: 1 + 4 + 4 + 2 = 11 hình vuông."]},
+ {n:"Câu 7",t:"Hai năm sau khi lên ngôi, vua Lý Thái Tổ xây xong Hoàng thành Thăng Long. Mười bảy năm sau khi xây xong, ông qua đời ở tuổi <b>54</b>. Hỏi ông lên ngôi vua năm bao nhiêu tuổi?",parts:[N("Ông lên ngôi năm",35,"tuổi")],
+  sol:["Lúc xây xong Hoàng thành, ông: 54 − 17 = 37 (tuổi).","Lúc lên ngôi, ông: 37 − 2 = 35 (tuổi).","(Viết gọn: 54 − 17 − 2 = 35.)"]},
+ {n:"Câu 8",t:"Mẹ Minh mua <b>8 hộp bánh</b>, mỗi hộp có <b>4 chiếc</b> như hình. Mẹ biếu ông <b>2 hộp</b>. Các hộp còn lại, mẹ lấy ở mỗi hộp <b>1 chiếc</b> cho nhà Minh ăn. Hỏi mẹ Minh còn lại bao nhiêu chiếc bánh?",pic:"donut",parts:[N("Còn lại",18,"chiếc")],
+  sol:["Sau khi biếu ông, mẹ còn: 8 − 2 = 6 (hộp).","Mỗi hộp lấy 1 chiếc, còn: 4 − 1 = 3 (chiếc).","Mẹ còn lại: 3 × 6 = 18 (chiếc)."]},
+ {n:"Câu 9",t:"Nam làm đổ mực lên tờ giấy kẻ ô vuông như hình. Có bao nhiêu hình vuông nằm <b>hoàn toàn bên trong</b> vết mực?",pic:"ink",parts:[N("Có",5,"hình vuông")],
+  sol:["Các ô bị mực che kín hết: 4 ô (2 ô hàng 2 và 2 ô hàng 3, ở giữa).","Các ô ở rìa vết mực đều còn lộ một góc trắng, nên không tính.","4 ô đó ghép thành thêm 1 hình vuông to.","Tất cả: 4 + 1 = 5 hình vuông."]},
+ {n:"Câu 10",t:"Lan đang đi từ tầng 1 lên tầng 2 thì thấy: phía sau có <b>7 bậc</b>, và để lên tầng 2 cũng cần <b>7 bậc nữa</b>. Hỏi để lên đến <b>tầng 4</b> thì Lan cần đi qua bao nhiêu bậc thang nữa?",parts:[N("Lan cần đi",37,"bậc")],
+  sol:["Phía sau Lan có 7 bậc, Lan đang đứng trên 1 bậc, phía trước còn 7 bậc. Vậy mỗi tầng có: 7 + 1 + 7 = 15 (bậc).","Lên tầng 2: còn 7 bậc. Lên tầng 3: thêm 15 bậc. Lên tầng 4: thêm 15 bậc.","Lan cần đi: 7 + 15 + 15 = 37 (bậc)."]},
+ {n:"Câu 11",t:"Bạn Đức gấp đôi một tờ giấy, rồi cắt ở <b>ngay nếp gấp</b> một hình vuông cạnh <b>2 cm</b>. Tính chu vi phần bị cắt khi mở tờ giấy ra.",pic:"fold",parts:[N("Chu vi",12,"cm")],
+  sol:["Mở tờ giấy ra, phần bị cắt gồm 2 hình vuông cạnh 2 cm nằm sát nhau, thành hình chữ nhật dài 4 cm, rộng 2 cm.","Đi quanh phần bị cắt có 6 đoạn, mỗi đoạn 2 cm.","Chu vi: 2 + 2 + 2 + 2 + 2 + 2 = 12 (cm)."]},
+ {n:"Câu 12",t:"Gia đình bạn Lan có 5 người, tuổi hiện nay như hình. Hỏi <b>mấy năm nữa</b> thì tổng số tuổi của bố và mẹ <b>hơn</b> tổng số tuổi của 3 con là <b>20 tuổi</b>?",pic:"family",parts:[N("Sau",23,"năm")],
+  sol:["Bố và mẹ: 36 + 40 = 76 (tuổi). Ba con: 11 + 8 + 14 = 33 (tuổi).","Bây giờ bố mẹ hơn ba con: 76 − 33 = 43 (tuổi).","Mỗi năm, bố mẹ thêm 2 tuổi (mỗi người 1), ba con thêm 3 tuổi. Vậy mỗi năm phần hơn bớt đi 1 tuổi.","Phần hơn cần bớt: 43 − 20 = 23 (tuổi), nên cần 23 năm nữa.","Thử lại: sau 23 năm, bố mẹ: 76 + 23 + 23 = 122 tuổi; ba con: 33 + 23 + 23 + 23 = 102 tuổi; 122 − 102 = 20 ✓."]},
+ {n:"Tự luận 1",t:"Hiện nay em <b>8 tuổi</b>, chị <b>12 tuổi</b>. Hỏi <b>5 năm nữa</b> tổng số tuổi của hai chị em là bao nhiêu?",parts:[N("Tổng số tuổi",30,"tuổi")],
+  sol:["Tổng số tuổi bây giờ: 8 + 12 = 20 (tuổi).","5 năm nữa, mỗi người thêm 5 tuổi: 20 + 5 + 5 = 30 (tuổi)."]},
+ {n:"Tự luận 2",t:"Con đường Tùng đi đến trường là đường gấp khúc như hình.<br>a) Tính quãng đường từ nhà Tùng đến trường.<br>b) Một ngày, Tùng đi từ nhà đến trường. Sau đó đến sân bóng tập bóng đá, tập xong lên thư viện đọc sách rồi về nhà. Hôm đó Tùng đi tất cả bao nhiêu ki-lô-mét?",pic:"road",
+  parts:[N("a) Từ nhà đến trường",9,"km"),N("b) Cả ngày Tùng đi",22,"km")],
+  sol:["a) Nhà → trường: 3 + 2 + 4 = 9 (km).","b) Trường → sân bóng (qua thư viện): 4 + 2 = 6 (km).","Sân bóng → thư viện: 2 km. Thư viện → nhà (qua sân bóng): 2 + 3 = 5 (km).","Cả ngày: 9 + 6 + 2 + 5 = 22 (km)."]},
+ {n:"Tự luận 3",t:"Trường tiểu học Hạnh Phúc có phong trào “Kế hoạch nhỏ” thu gom giấy vụn. Hai bạn Trí và Đức thu gom được tổng cộng <b>36 kg</b> giấy. Nếu Đức thu gom <b>thêm 10 kg</b> và Trí <b>bớt đi 6 kg</b> thì số giấy của hai bạn bằng nhau. Hỏi mỗi bạn thu gom được bao nhiêu ki-lô-gam giấy?",
+  parts:[N("Trí",26,"kg"),N("Đức",10,"kg")],
+  sol:["Khi số giấy bằng nhau, tổng là: 36 + 10 − 6 = 40 (kg).","40 = 20 + 20, nên lúc đó mỗi bạn có 20 kg.","Trí thu gom: 20 + 6 = 26 (kg).","Đức thu gom: 20 − 10 = 10 (kg).","Thử lại: 26 + 10 = 36 ✓."]},
 ]},
 d2:{ic:"🔷",title:"Đề 2 – Hình học (bài trên lớp)",short:"Đề 2 trên lớp",desc:"Đếm hình vuông, tính chu vi: 12 bài",qs:[
  {n:"Bài 1",t:"Hình dưới đây có tất cả bao nhiêu hình vuông?",pic:"sq4",parts:[N("Có tất cả",30,"hình vuông")],
