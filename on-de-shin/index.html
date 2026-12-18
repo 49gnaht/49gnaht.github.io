@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Shin ôn đề Toán 2</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap">
+<style>
+:root{
+  --bg:#f2f8ff; --bg2:#fff6e5; --card:#ffffff; --ink:#1f2a44; --muted:#5f6b85; --line:#d9e4f2;
+  --blue:#2b6fe0; --blue-soft:#dfeaff; --sun:#ffb627; --sun-soft:#fff0cc; --orange:#f07b22; --orange-soft:#ffe8d6;
+  --mint:#14966e; --mint-soft:#d8f3e9; --coral:#e04848; --coral-soft:#ffe1df;
+  --display:"Fredoka","Nunito",system-ui,sans-serif; --body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --shadow:0 5px 0 rgba(31,42,68,.09);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:radial-gradient(circle at 90% 0%,var(--bg2) 0,transparent 45%),var(--bg);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.5}
+[hidden]{display:none!important}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.15;text-wrap:balance}
+.wrap{max-width:900px;margin:0 auto;padding:14px max(14px,env(safe-area-inset-left,0px)) 40px;display:grid;gap:14px}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.top h1{font-size:clamp(1.5rem,5vw,2.1rem)} .top h1 span{color:var(--orange)}
+.pill{font:600 1rem var(--display);padding:8px 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;box-shadow:var(--shadow)}
+.timer{font:700 1.1rem var(--display);background:var(--card);border:2px solid var(--line);border-radius:999px;padding:6px 14px;font-variant-numeric:tabular-nums}
+.desk{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:clamp(14px,3.5vw,26px);display:grid;gap:14px;box-shadow:var(--shadow);align-content:start}
+/* chọn đề */
+.sets{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.set{font:inherit;text-align:left;color:var(--ink);background:var(--bg);border:3px solid var(--line);border-radius:20px;padding:16px;cursor:pointer;display:grid;gap:6px;box-shadow:var(--shadow)}
+.set .ic{font-size:2.4rem;line-height:1}
+.set h3{font-size:1.3rem}
+.set small{color:var(--muted);font-weight:700}
+.set .last{font:600 .95rem var(--display);color:var(--mint)}
+.set.cont{border-color:var(--orange)}
+/* làm bài */
+.bar{display:flex;align-items:center;gap:10px}
+.prog{flex:1;height:12px;background:var(--line);border-radius:999px;overflow:hidden}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--sun),var(--orange));transition:width .3s}
+.nums{display:flex;flex-wrap:wrap;gap:6px}
+.nb{font:700 .95rem var(--display);min-width:40px;height:36px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer;padding:0 6px}
+.nb.done{background:var(--blue-soft);border-color:var(--blue);color:var(--blue)}
+.nb.on{outline:3px solid var(--orange);outline-offset:1px}
+.qh{display:flex;gap:10px;align-items:baseline}
+.qh .tag{font:700 1rem var(--display);background:var(--orange);color:#fff;border-radius:10px;padding:3px 10px;white-space:nowrap}
+.qt{margin:0;font:600 clamp(1.1rem,3.2vw,1.3rem)/1.45 var(--display)}
+.qt b{color:var(--blue)}
+.qt ul{margin:4px 0;padding-left:22px}
+.pic{display:grid;place-items:center;padding:10px;background:var(--bg);border-radius:18px;overflow-x:auto}
+.pic svg{width:100%;height:auto;max-height:340px}
+.parts{display:grid;gap:12px}
+.part{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;font:600 1.15rem var(--display);background:var(--sun-soft);border-radius:16px;padding:10px 14px}
+.part .lab{color:var(--ink)}
+.part input{font:700 1.7rem var(--display);width:120px;height:56px;text-align:center;border:3px dashed var(--orange);border-radius:14px;color:var(--blue);background:var(--card)}
+.part input:focus{outline:none;border-style:solid;box-shadow:0 0 0 3px var(--orange-soft)}
+.opt{font:700 1.15rem var(--display);padding:8px 16px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;box-shadow:var(--shadow)}
+.opt.sel{border-color:var(--blue);background:var(--blue-soft);color:var(--blue)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+.btn{font:600 1.1rem var(--display);padding:12px 20px;border-radius:16px;border:0;background:var(--blue);color:#fff;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.btn.alt{background:var(--card);color:var(--blue);border:2px solid var(--blue)}
+.btn.or{background:var(--orange)}
+.btn[disabled]{opacity:.35;cursor:default}
+.modal{position:fixed;inset:0;background:rgba(31,42,68,.45);display:grid;place-items:center;padding:16px;z-index:9}
+.modal .box{background:var(--card);border-radius:22px;padding:22px;max-width:440px;display:grid;gap:14px;text-align:center}
+/* kết quả */
+.res{display:grid;gap:12px}
+.rhead{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;background:linear-gradient(120deg,var(--sun-soft),var(--orange-soft));border-radius:18px;padding:12px 16px}
+.rhead h2{font-size:1.45rem}
+.rhead .meta{color:var(--muted);font-weight:700;font-size:.95rem}
+.score{font:700 2.6rem/1 var(--display);color:var(--orange);text-align:right}
+.score small{display:block;font-size:1rem;color:var(--ink)}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:6px}
+.ri{display:flex;gap:6px;align-items:center;border-radius:10px;padding:4px 8px;font-size:.92rem;line-height:1.25;border:2px solid}
+.ri.ok{background:var(--mint-soft);border-color:#a8e0cb}
+.ri.no{background:var(--coral-soft);border-color:#f5b5b0}
+.ri b{font-family:var(--display);white-space:nowrap}
+.ri .mk{font-weight:800}
+.ri.ok .mk{color:var(--mint)} .ri.no .mk{color:var(--coral)}
+.ri .det{color:var(--ink)}
+.sols{display:grid;gap:10px}
+.sol{background:var(--bg);border-radius:16px;padding:12px 16px;border-left:6px solid var(--coral)}
+.sol.ok{border-left-color:var(--mint)}
+.sol h3{font-size:1.1rem;margin-bottom:4px}
+.sol ol{margin:4px 0 0;padding-left:22px}
+.sol .q{color:var(--muted);font-size:.95rem;margin:0}
+table.hist{width:100%;border-collapse:collapse;font-size:.95rem}
+table.hist td,table.hist th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+@media print{.noprint{display:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>Shin ôn <span>đề Toán 2</span></h1>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span class="timer" id="timer" hidden>⏱ 0:00</span>
+      <button class="pill noprint" id="homeBtn">🏠 Chọn đề</button>
+    </div>
+  </div>
+  <section class="desk" id="desk" aria-live="polite"></section>
+</div>
+
+<script>
+/* ===================== Tiện ích ===================== */
+const $=s=>document.querySelector(s);
+function el(tag,props={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(props)){if(v==null)continue;if(k==="class")e.className=v;else if(k==="html")e.innerHTML=v;else if(k.startsWith("on"))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v)}for(const k of kids)if(k!=null&&k!==false)e.append(k);return e}
+const S=(w,h,body)=>`<svg viewBox="0 -6 ${w} ${h+6}" xmlns="http://www.w3.org/2000/svg" font-family="Fredoka,Nunito,sans-serif" font-weight="600">${body}</svg>`;
+const T=(x,y,s,o={})=>`<text x="${x}" y="${y}" text-anchor="${o.a||"middle"}" font-size="${o.fs||16}" fill="${o.c||"#1f2a44"}" dominant-baseline="middle">${s}</text>`;
+const R=(x,y,w,h,o={})=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${o.f||"#fff"}" stroke="${o.s||"#1f2a44"}" stroke-width="${o.sw||3}" ${o.rx?`rx="${o.rx}"`:""} ${o.dash?`stroke-dasharray="${o.dash}"`:""}/>`;
+const L=(x1,y1,x2,y2,o={})=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${o.s||"#1f2a44"}" stroke-width="${o.sw||2}" ${o.dash?`stroke-dasharray="${o.dash}"`:""}/>`;
+const AR=`<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2b6fe0"/></marker></defs>`;
+/* đường đo có mũi tên hai đầu + nhãn */
+const dimH=(x1,x2,y,t,dy=-11)=>`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#2b6fe0" stroke-width="2" marker-start="url(#ah)" marker-end="url(#ah)"/>`+T((x1+x2)/2,y+dy,t,{c:"#2b6fe0",fs:15});
+const dimV=(x,y1,y2,t,dx=8,a="start")=>`<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="#2b6fe0" stroke-width="2" marker-start="url(#ah)" marker-end="url(#ah)"/>`+T(x+dx,(y1+y2)/2,t,{c:"#2b6fe0",fs:15,a});
+/* lưới ô vuông: holes = [{r,c,w,h}] ô gộp thành một miếng */
+function grid(cols,rows,cell,o={}){
+  const ox=o.ox||6,oy=o.oy||6,holes=o.holes||[];let s="";
+  const inHole=(r,c)=>holes.some(h=>r>=h.r&&r<h.r+h.h&&c>=h.c&&c<h.c+h.w);
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){if(inHole(r,c))continue;const f=o.fill?o.fill(r,c):"#fff";s+=R(ox+c*cell,oy+r*cell,cell,cell,{f,sw:o.sw||3})}
+  for(const h of holes)s+=R(ox+h.c*cell,oy+h.r*cell,h.w*cell,h.h*cell,{f:o.holeFill||"#fff",sw:o.sw||3});
+  return s;
+}
+const fmtT=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
+const norm=v=>String(v??"").trim().toLowerCase().normalize("NFC");
+const numOf=v=>{const m=String(v??"").replace(/\s/g,"").match(/\d+/);return m?+m[0]:null};
+
+/* ===================== Hình vẽ ===================== */
+const PIC={
+ chain:()=>{let s="";const v=["12","14","16","18","","","?"];s+=L(5,40,705,40,{s:"#c27a2c",sw:4});v.forEach((t,i)=>{const x=20+i*98;s+=R(x,15,70,50,{f:"#fff7ea",s:"#c27a2c",rx:10});s+=T(x+35,41,t,{fs:24,c:t==="?"?"#e04848":"#1f2a44"})});return S(710,80,s)},
+ cards:()=>{const c=[[30,95,-14,"31","#d8f3e9"],[100,70,-10,"42","#fff0cc"],[180,35,12,"95","#ffe1df"],[260,55,8,"67","#dfeaff"],[170,110,6,"18","#efe2ff"]];let s="";for(const[x,y,a,t,f]of c)s+=`<g transform="rotate(${a} ${x+30} ${y+20})">${R(x,y,60,40,{f,rx:6,sw:2})}${T(x+30,y+21,t,{fs:22})}</g>`;s+=T(400,95,"🐭",{fs:70})+T(470,60,"💨",{fs:34});return S(500,170,s)},
+ scales:()=>{const sc=(x,w,lab)=>`${T(x+60,55,"🐱",{fs:56})}${T(x+150,55,"🐶",{fs:56})}${R(x+w.dx,62,44,30,{f:"#d0d6e2",rx:6,sw:2})}${T(x+w.dx+22,78,w.t,{fs:14})}${R(x,100,210,20,{f:"#9fc3f5",rx:6,sw:2})}${R(x+45,125,120,40,{f:"#dfeaff",rx:8,sw:2})}${T(x+105,146,lab,{fs:22,c:lab.startsWith("?")?"#e04848":"#1f2a44"})}`;return S(520,175,sc(20,{dx:38,t:"5 kg"},"74 kg")+sc(290,{dx:128,t:"17 kg"},"? kg"))},
+ wheel:()=>{const cx=150,cy=150,R1=130,R2=80,cols=["#ffe1df","#fff0cc","#d8f3e9","#dfeaff","#efe2ff","#ffe8d6"];let s="";const lab={0:"7",2:"3",7:"?"};
+  for(let i=0;i<12;i++){const a1=(i*30-90)*Math.PI/180,a2=((i+1)*30-90)*Math.PI/180,p=(r,a)=>`${cx+r*Math.cos(a)} ${cy+r*Math.sin(a)}`;
+   s+=`<path d="M${p(R1,a1)} A${R1} ${R1} 0 0 1 ${p(R1,a2)} L${p(R2,a2)} A${R2} ${R2} 0 0 0 ${p(R2,a1)}Z" fill="${cols[i%6]}" stroke="#1f2a44" stroke-width="2"/>`;
+   if(lab[i]){const am=((i+.5)*30-90)*Math.PI/180;s+=T(cx+105*Math.cos(am),cy+105*Math.sin(am)+1,lab[i],{fs:28,c:lab[i]==="?"?"#e04848":"#1f2a44"})}}
+  return S(300,300,s)},
+ heights:()=>{const kid=(x,top,foot,col,name)=>`<circle cx="${x+18}" cy="${top+14}" r="14" fill="#ffd8b5" stroke="#1f2a44" stroke-width="2"/><rect x="${x+3}" y="${top+30}" width="30" height="${foot-top-30}" rx="8" fill="${col}" stroke="#1f2a44" stroke-width="2"/>`+T(x+18,232,name,{fs:16});
+  const box=(x,h,lab)=>R(x,210-h,46,h,{f:"#e6b27a",sw:2})+dimV(x-8,210-h,210,lab,-6,"end");
+  /* 7 px = 1 cm. Nam cao 105, Hùng cao 140, Minh cao 126 */
+  let s=AR+L(10,210,600,210,{sw:3});
+  // Hình trái: Nam đứng trên hộp 8 cm, Hùng đứng dưới đất
+  s+=box(60,56,"8 cm")+kid(65,49,154,"#ffb627","Nam")+kid(170,70,210,"#2b6fe0","Hùng");
+  s+=L(55,49,255,49,{dash:"5 4"})+L(160,70,255,70,{dash:"5 4"})+dimV(248,49,70,"3 cm");
+  // Hình phải: Hùng đứng trên hộp 5 cm, Minh đứng dưới đất
+  s+=L(320,20,320,225,{s:"#9aa6bd",dash:"3 5"});
+  s+=box(380,35,"5 cm")+kid(385,35,175,"#2b6fe0","Hùng")+kid(490,84,210,"#ff7aa8","Minh");
+  s+=L(375,35,580,35,{dash:"5 4"})+L(480,84,580,84,{dash:"5 4"})+dimV(573,35,84,"7 cm");
+  return S(630,245,s)},
+ kids15:()=>{let s="";for(let i=0;i<15;i++){s+=T(25+i*44,40,"🧒",{fs:34})}s+=T(25,80,"trái",{fs:14,c:"#5f6b85"})+T(641,80,"phải",{fs:14,c:"#5f6b85"});return S(670,95,s)},
+ sq4:()=>S(172,172,grid(4,4,40)),
+ field:()=>S(212,172,grid(4,3,50,{fill:()=>"#d6f08a"})+T(30,25,"🌱",{fs:14})),
+ g3:()=>S(172,172,grid(4,4,40,{holes:[{r:2,c:2,w:2,h:2}]})),
+ g4:()=>S(212,212,grid(5,5,40,{holes:[{r:2,c:1,w:3,h:2}]})),
+ rubik:()=>S(420,190,grid(2,2,60,{ox:20,oy:40,fill:()=>"#f23b3b"})+T(80,180,"Mặt rubik 2×2",{fs:16})+grid(3,3,50,{ox:220,oy:15,fill:()=>"#2b6fe0"})+T(295,180,"Mặt rubik 3×3",{fs:16})),
+ dog:()=>S(172,172,grid(4,4,40)+T(26,27,"🐶",{fs:26})),
+ b7:()=>{let s=AR+grid(2,2,60,{ox:10,oy:10});s+=dimV(140,70,130,"1 cm");return S(200,140,s)},
+ b8:()=>{let s=R(20,20,160,160)+L(100,10,100,190,{dash:"8 6",s:"#e04848",sw:3})+T(100,8,"✂️",{fs:16});s+=T(260,100,"Chu vi tấm bìa:",{fs:16})+T(260,124,"16 cm",{fs:22,c:"#2b6fe0"});return S(340,200,s)},
+ b9:()=>{const k=25;let s=AR+R(20,30,6*k,6*k,{f:"#cfe3ff"})+R(20+3*k,30+3*k,6*k,6*k,{f:"#fff1b8"})+R(20+3*k,30+3*k,3*k,3*k,{f:"#ffc4d6"});
+  s+=dimH(20,20+6*k,20,"6 cm",-11)+dimH(20+3*k,20+9*k,30+9*k+14,"6 cm",14)+dimH(20+3*k,20+6*k,30+3*k+18,"3 cm",13);
+  s+=T(370,80,"Nam: chu vi hình mới bằng",{fs:15,a:"start"})+T(370,100,"tổng chu vi hai tấm bìa",{fs:15,a:"start"})+T(370,120,"ban đầu, là 48 cm",{fs:15,a:"start",c:"#e04848"});
+  s+=T(370,170,"Bình: chu vi hình mới",{fs:15,a:"start"})+T(370,192,"là 36 cm",{fs:15,a:"start",c:"#e04848"});
+  return S(620,300,s)},
+ b10:()=>{const k=12,b=230,x0=40;let s=AR;s+=R(x0,b-5*k,5*k,5*k,{f:"#b7e88a"})+R(x0+5*k,b-12*k,12*k,12*k,{f:"#a9dcf7"})+R(x0+17*k,b-8*k,8*k,8*k,{f:"#fff1a6"});
+  s+=T(x0+11*k,b-12*k+16,"12 cm",{fs:15})+T(x0+25*k-26,b-4*k,"8 cm",{fs:15})+dimH(x0,x0+25*k,b+18,"25 cm",14)+T(x0-18,b-8,"🐜",{fs:24});
+  s+=`<path d="M${x0+6} ${b-5*k-12} L${x0+5*k-6} ${b-5*k-12}" stroke="#e04848" stroke-width="2.5" marker-end="url(#ah)"/>`;
+  return S(400,275,s)},
+ b11:()=>{const k=40;let s="";for(let i=0;i<4;i++)s+=R(20+i*k,10+i*k,k,k);for(let i=0;i<4;i++)s+=R(300,10+i*k,k,k);s+=T(100,190,"Hình 1",{fs:17})+T(320,190,"Hình 2",{fs:17});s+=T(400,40,"Mỗi miếng:",{fs:14,a:"start"})+T(400,60,"cạnh 1 dm",{fs:14,a:"start",c:"#2b6fe0"});return S(500,205,s)},
+ b12:()=>{const k=10,ox=80,oy=40;let s=AR+R(ox,oy,15*k,12*k,{f:"#cfe9ff"})+R(ox+11*k,oy+6*k,15*k,12*k,{f:"#fff1b8"})+R(ox+11*k,oy+6*k,4*k,6*k,{f:"#ffb3c8"});
+  s+=dimH(ox,ox+15*k,oy-14,"15 cm",-10)+dimV(ox-14,oy,oy+12*k,"12 cm",-6,"end")+dimV(ox+15*k+12,oy,oy+6*k,"6 cm")+dimH(ox,ox+11*k,oy+12*k+14,"11 cm",14);
+  return S(410,270,s)},
+ h2:()=>{let s=AR+grid(4,3,45);s+=dimH(6,51,158,"1 cm",14);return S(195,190,s)},
+ h3:()=>S(212,212,grid(5,5,40,{holes:[{r:1,c:2,w:3,h:2}]})),
+ chess:()=>S(212,212,grid(5,5,40,{fill:(r,c)=>(r+c)%2?"#222":"#fff",sw:2})+T(106,108,"♞",{fs:34,c:"#c2410c"})),
+ h5:()=>{let s=AR+grid(2,2,60,{ox:10,oy:10});s+=dimV(140,70,130,"5 cm");return S(200,140,s)},
+ h6:()=>{const k=12,ox=20,oy=10;let s=AR+R(ox,oy,15*k,15*k)+R(ox,oy,5*k,5*k,{f:"#ffe08a"})+R(ox+5*k,oy+5*k,10*k,10*k,{f:"#b8dcfb"});
+  s+=dimH(ox,ox+15*k,oy+15*k+16,"15 cm",14)+dimV(ox+15*k+12,oy+5*k,oy+15*k,"10 cm");return S(290,230,s)},
+ h7:()=>{const k=11,ox=70,oy=40;let s=AR+R(ox+3*k,oy,18*k,10*k,{f:"#ddd2ff"})+R(ox,oy+2*k,18*k,10*k,{f:"#ffd3a8"})+R(ox+3*k,oy+2*k,15*k,8*k,{f:"#c19be0"});
+  s+=dimH(ox+3*k,ox+21*k,oy-14,"18 cm",-10)+dimV(ox+21*k+12,oy,oy+10*k,"10 cm")+dimV(ox-10,oy,oy+2*k,"2 cm",-6,"end")+dimH(ox+18*k,ox+21*k,oy+12*k+14,"3 cm",14);
+  return S(370,215,s)},
+ h8:()=>{const k=45,ox=10,oy=10;let s=AR+R(ox,oy,3*k,k)+R(ox+3*k,oy,k,k);for(let i=0;i<4;i++)s+=R(ox+i*k,oy+k,k,k);s+=dimH(ox+2*k,ox+3*k,oy+2*k+16,"3 cm",14);return S(200,135,s)},
+};
+
+/* ===================== Đề và đáp án =====================
+ parts: {k:"num",lab,unit,ans} | {k:"pick",lab,opts,ans}  — mỗi ô 1 điểm */
+const N=(lab,ans,unit="",pre="")=>({k:"num",lab,ans,unit,pre});
+const P=(lab,opts,ans)=>({k:"pick",lab,opts,ans});
+const SETS={
+d1:{ic:"📝",title:"Đề 1 – Thi chuyên đề lần 2",short:"Đề 1",desc:"12 câu trắc nghiệm + 3 bài tự luận",qs:[
+ {n:"Câu 1",t:"Điền số thích hợp vào dấu <b>?</b>",pic:"chain",parts:[N("Số ở dấu ? là",24)],
+  sol:["Mỗi số hơn số trước 2: 12, 14, 16, 18.","Các số tiếp theo: 18 + 2 = 20, 20 + 2 = 22, 22 + 2 = 24.","Số ở dấu ? là 24."]},
+ {n:"Câu 2",t:"Chú Chuột làm rơi các tấm thẻ như hình. <b>Hiệu</b> giữa số lớn nhất và số nhỏ nhất trên các tấm thẻ là bao nhiêu?",pic:"cards",parts:[N("Hiệu là",77)],
+  sol:["Số lớn nhất là 95. Số nhỏ nhất là 18.","Hiệu: 95 − 18 = 77."]},
+ {n:"Câu 3",t:"Tổng của hai số là <b>77</b>. Nếu bớt số hạng thứ nhất đi <b>19</b> đơn vị và giữ nguyên số hạng thứ hai thì tổng hai số khi đó là bao nhiêu?",parts:[N("Tổng mới là",58)],
+  sol:["Một số hạng bớt đi 19 thì tổng cũng bớt đi 19.","Tổng mới: 77 − 19 = 58."]},
+ {n:"Câu 4",t:"Trong lịch sử Việt Nam, nhà Hồ là triều đại tồn tại ngắn nhất, chỉ khoảng <b>7 năm</b>. Nhà Ngô tồn tại lâu hơn nhà Hồ <b>19 năm</b>. Hỏi nhà Ngô đã tồn tại bao nhiêu năm?",parts:[N("Nhà Ngô tồn tại",26,"năm")],
+  sol:["Nhà Ngô tồn tại: 7 + 19 = 26 (năm)."]},
+ {n:"Câu 5",t:"Cân bên trái chỉ <b>74 kg</b>. Tìm số chỉ của cân bên phải.<br><small>(Cân trái: mèo, chó và quả cân 5 kg. Cân phải: mèo, chó và quả cân 17 kg.)</small>",pic:"scales",parts:[N("Cân bên phải chỉ",86,"kg")],
+  sol:["Mèo và chó nặng: 74 − 5 = 69 (kg).","Cân bên phải: 69 + 17 = 86 (kg).","(Viết gọn: 74 − 5 + 17 = 86 kg.)"]},
+ {n:"Câu 6",t:"Hiệu hai số là <b>69</b>. Nếu <b>tăng số trừ</b> thêm 18 đơn vị và giữ nguyên số bị trừ thì hiệu mới bằng bao nhiêu?",parts:[N("Hiệu mới là",51)],
+  sol:["Số trừ tăng thêm 18 tức là phải trừ đi thêm 18 nữa, nên hiệu bớt đi 18.","Hiệu mới: 69 − 18 = 51."]},
+ {n:"Câu 7",t:"Ở Hà Nội, đường Vành đai 3 dài <b>65 km</b>. Vành đai 2 <b>ngắn hơn</b> Vành đai 3 là <b>21 km</b>, nhưng <b>dài hơn</b> Vành đai 1 là <b>29 km</b>. Hỏi Vành đai 1 dài bao nhiêu ki-lô-mét?",parts:[N("Vành đai 1 dài",15,"km")],
+  sol:["Vành đai 2 dài: 65 − 21 = 44 (km).","Vành đai 1 dài: 44 − 29 = 15 (km)."]},
+ {n:"Câu 8",t:"Lúc đầu, số sóc <b>nhiều hơn</b> số gấu <b>17 con</b>. Harry Potter biến <b>5 con sóc thành gấu</b>. Hỏi lúc này số sóc nhiều hơn số gấu bao nhiêu con?",parts:[N("Sóc nhiều hơn gấu",7,"con")],
+  sol:["Sóc bớt đi 5 con: sóc chỉ còn nhiều hơn gấu 17 − 5 = 12 con.","Gấu lại có thêm 5 con: 12 − 5 = 7.","Lúc này sóc nhiều hơn gấu 7 con. (Viết gọn: 17 − 5 − 5 = 7.)"]},
+ {n:"Câu 9",t:"Tìm số ở dấu <b>?</b> sao cho <b>tổng ba ô liền nhau</b> luôn bằng <b>14</b>.",pic:"wheel",parts:[N("Số ở dấu ? là",4)],
+  sol:["Ô nằm giữa 7 và 3: 14 − 7 − 3 = 4.","Tổng ba ô liền nhau luôn là 14 nên các số lặp lại theo vòng: 7, 4, 3, 7, 4, 3, …","Đếm theo chiều kim đồng hồ từ ô số 7: 7, 4, 3, 7, 4, 3, 7, 4 → ô ? là 4."]},
+ {n:"Câu 10",t:"Bốn bạn cùng ăn kem. Minh ăn nhiều kem hơn Nam. Tuấn ăn nhiều kem hơn Hải nhưng ăn ít kem hơn Nam. Hỏi <b>ai ăn kem ít nhất</b>?",parts:[P("Bạn ăn ít nhất là",["Minh","Nam","Tuấn","Hải"],"Hải")],
+  sol:["Minh nhiều hơn Nam.","Nam nhiều hơn Tuấn (vì Tuấn ăn ít hơn Nam).","Tuấn nhiều hơn Hải.","Xếp từ nhiều đến ít: Minh, Nam, Tuấn, Hải → Hải ăn ít nhất."]},
+ {n:"Câu 11",t:"Dựa vào hình, em hãy cho biết <b>Nam hay Minh cao hơn</b>? Cao hơn bao nhiêu xăng-ti-mét?",pic:"heights",parts:[P("Bạn cao hơn là",["Nam","Minh"],"Minh"),N("Cao hơn",3,"cm")],
+  sol:["Hình trái: Nam đứng trên hộp 8 cm mà chỉ cao hơn Hùng 3 cm, nên Hùng cao hơn Nam: 8 − 3 = 5 (cm).","Hình phải: Hùng đứng trên hộp 5 cm thì cao hơn Minh 7 cm, nên Hùng cao hơn Minh: 7 − 5 = 2 (cm).","Hùng hơn Nam 5 cm, hơn Minh 2 cm, nên Minh cao hơn Nam: 5 − 2 = 3 (cm)."]},
+ {n:"Câu 12",t:"Trong một cuộc chạy đua, Gấu bắt đầu chạy <b>trước Hổ 5 phút</b>, nhưng bắt đầu <b>sau Khỉ 3 phút</b>. Gấu dừng chạy <b>sớm hơn Khỉ 2 phút</b> và <b>sớm hơn Hổ 5 phút</b>. Hỏi thời gian chạy của Khỉ dài hơn thời gian chạy của Hổ bao nhiêu phút?",parts:[N("Khỉ chạy lâu hơn Hổ",5,"phút")],
+  sol:["Khỉ bắt đầu trước Hổ: 3 + 5 = 8 (phút).","Khỉ dừng sớm hơn Hổ: 5 − 2 = 3 (phút).","Khỉ bắt đầu sớm hơn Hổ 8 phút nên chạy lâu hơn 8 phút, nhưng lại dừng sớm hơn 3 phút nên bớt đi 3 phút.","Khỉ chạy lâu hơn Hổ: 8 − 3 = 5 (phút)."]},
+ {n:"Tự luận 1",t:"Trong một ngày Minh uống 2 lon nước:<ul><li>1 lon Coca-Cola có <b>35 gam</b> đường.</li><li>1 lon Fanta cam có ít đường hơn lon Coca-Cola <b>20 gam</b>.</li></ul>a) 1 lon Fanta cam có bao nhiêu gam đường?<br>b) Tổ chức Y tế Thế giới (WHO) khuyên mỗi người chỉ nên ăn khoảng <b>25 gam</b> đường mỗi ngày. Hỏi Minh đã uống <b>vượt</b> mức đường khuyên dùng bao nhiêu gam?",
+  parts:[N("a) Lon Fanta có",15,"gam"),N("b) Minh uống vượt",25,"gam")],
+  sol:["a) Lon Fanta có: 35 − 20 = 15 (gam).","b) Minh uống tất cả: 35 + 15 = 50 (gam).","Minh uống vượt: 50 − 25 = 25 (gam)."]},
+ {n:"Tự luận 2",t:"Đội A chuyển <b>8 công nhân nữ</b> và một số công nhân nam sang đội B. Biết số công nhân nữ được chuyển <b>nhiều hơn</b> số công nhân nam <b>3 người</b>.<br>a) Có tất cả bao nhiêu công nhân được chuyển sang đội B?<br>b) Lúc đầu, đội A nhiều hơn đội B <b>30 người</b>. Hỏi sau khi chuyển, đội A nhiều hơn đội B bao nhiêu công nhân?",
+  parts:[N("a) Số công nhân được chuyển",13,"người"),N("b) Đội A nhiều hơn đội B",4,"người")],
+  sol:["a) Số công nhân nam được chuyển: 8 − 3 = 5 (người).","Tất cả được chuyển: 8 + 5 = 13 (người).","b) Đội A bớt đi 13 người nên chỉ còn nhiều hơn 30 − 13 = 17 người.","Đội B lại có thêm 13 người: 17 − 13 = 4 (người). (Viết gọn: 30 − 13 − 13 = 4.)"]},
+ {n:"Tự luận 3",t:"Có <b>15 bạn</b> đứng thành một hàng ngang.<br>Lượt 1: bắt đầu từ bạn ngoài cùng <b>bên trái</b>, các bạn lần lượt hô <b>1, 2, 1, 2, …</b><br>Lượt 2: bắt đầu từ bạn ngoài cùng <b>bên phải</b>, các bạn lần lượt hô <b>1, 2, 3, 1, 2, 3, …</b><br>a) Có bao nhiêu bạn hô số 1 ở lượt 1?<br>b) Có bao nhiêu bạn hô số 2 ở <b>cả hai</b> lượt?",pic:"kids15",
+  parts:[N("a) Số bạn hô 1 ở lượt 1",8,"bạn"),N("b) Số bạn hô 2 ở cả hai lượt",3,"bạn")],
+  sol:["Đánh số các bạn từ trái sang phải: 1, 2, 3, …, 15.","a) Lượt 1, các bạn số lẻ hô 1: 1, 3, 5, 7, 9, 11, 13, 15 → 8 bạn.","b) Lượt 1, các bạn hô 2: 2, 4, 6, 8, 10, 12, 14.","Lượt 2 (đếm từ bên phải), các bạn hô 2: 14, 11, 8, 5, 2.","Hô 2 cả hai lượt: bạn số 2, 8, 14 → 3 bạn."]},
+]},
+d2:{ic:"🔷",title:"Đề 2 – Hình học (bài trên lớp)",short:"Đề 2 trên lớp",desc:"Đếm hình vuông, tính chu vi: 12 bài",qs:[
+ {n:"Bài 1",t:"Hình dưới đây có tất cả bao nhiêu hình vuông?",pic:"sq4",parts:[N("Có tất cả",30,"hình vuông")],
+  sol:["Hình vuông 1 ô: 16. Hình vuông 4 ô (2×2): 9. Hình vuông 9 ô (3×3): 4. Hình vuông to nhất (4×4): 1.","Tất cả: 16 + 9 + 4 + 1 = 30 hình vuông."]},
+ {n:"Bài 2",t:"Thửa ruộng dưới đây có tất cả bao nhiêu hình vuông?",pic:"field",parts:[N("Có tất cả",20,"hình vuông")],
+  sol:["Hình vuông 1 ô: 12.","Hình vuông 4 ô (2×2): 6.","Hình vuông 9 ô (3×3): 2.","Tất cả: 12 + 6 + 2 = 20 hình vuông."]},
+ {n:"Bài 3",t:"Hình dưới đây có tất cả bao nhiêu hình vuông?",pic:"g3",parts:[N("Có tất cả",20,"hình vuông")],
+  sol:["Hình vuông nhỏ (1 ô): 12. Ô to ở góc dưới bên phải cũng là 1 hình vuông.","Hình vuông 2×2 ghép từ 4 ô nhỏ: 5.","Hình vuông 3×3: 1. Cả hình to: 1.","Tất cả: 12 + 1 + 5 + 1 + 1 = 20 hình vuông."]},
+ {n:"Bài 4",t:"Hình dưới đây có bao nhiêu hình vuông?",pic:"g4",parts:[N("Có tất cả",30,"hình vuông")],
+  sol:["Hình vuông 1 ô: 19 (miếng trống ở giữa là hình chữ nhật, không tính).","Hình vuông 2×2: 4 (đều ở hai hàng trên cùng).","Hình vuông 3×3: 2 (đều ôm miếng trống). Hình vuông 4×4: 4. Cả hình to (5×5): 1.","Tất cả: 19 + 4 + 2 + 4 + 1 = 30 hình vuông."]},
+ {n:"Bài 5",t:"Hình dưới đây là một mặt của khối rubik 2×2 và một mặt của khối rubik 3×3. Hỏi <b>hai mặt</b> đó có tất cả bao nhiêu hình vuông?",pic:"rubik",parts:[N("Có tất cả",19,"hình vuông")],
+  sol:["Mặt rubik 2×2: 4 + 1 = 5 hình vuông.","Mặt rubik 3×3: 9 + 4 + 1 = 14 hình vuông.","Tất cả: 5 + 14 = 19 hình vuông."]},
+ {n:"Bài 6",t:"Có bao nhiêu hình vuông <b>chứa chú chó</b>?",pic:"dog",parts:[N("Có",4,"hình vuông")],
+  sol:["Chú chó ở ô góc trên bên trái. Mỗi cỡ chỉ có 1 hình vuông chứa ô đó:","1 ô, 2×2, 3×3, 4×4 → 1 + 1 + 1 + 1 = 4 hình vuông."]},
+ {n:"Bài 7",t:"Cho hình dưới đây (mỗi ô vuông nhỏ có cạnh 1 cm).<br>a) Hình có bao nhiêu hình vuông?<br>b) Tính chu vi của mỗi hình vuông đó.",pic:"b7",
+  parts:[N("a) Có",5,"hình vuông"),N("b) Chu vi mỗi hình vuông nhỏ",4,"cm"),N("Chu vi hình vuông to",8,"cm")],
+  sol:["a) 4 hình vuông nhỏ + 1 hình vuông to = 5 hình vuông.","b) Hình vuông nhỏ cạnh 1 cm: 1 + 1 + 1 + 1 = 4 (cm).","Hình vuông to cạnh 2 cm: 2 + 2 + 2 + 2 = 8 (cm)."]},
+ {n:"Bài 8",t:"Lan có một tấm bìa hình vuông, chu vi <b>16 cm</b>. Lan cắt theo đường nét đứt để được <b>hai tấm bìa hình chữ nhật bằng nhau</b>. Tính chu vi mỗi tấm hình chữ nhật.",pic:"b8",parts:[N("Chu vi mỗi tấm",12,"cm")],
+  sol:["16 = 4 + 4 + 4 + 4, nên cạnh hình vuông là 4 cm.","Mỗi tấm hình chữ nhật dài 4 cm, rộng 2 cm (vì 4 = 2 + 2).","Chu vi: 4 + 2 + 4 + 2 = 12 (cm)."]},
+ {n:"Bài 9",t:"Nam có hai tấm bìa hình vuông bằng nhau, cạnh <b>6 cm</b>. Nam đặt chồng lên nhau một phần như hình (phần chồng là hình vuông cạnh 3 cm).<br>Nam nói chu vi hình mới là <b>48 cm</b>. Bình nói là <b>36 cm</b>. Theo em, bạn nào đúng?",pic:"b9",parts:[P("Bạn nói đúng là",["Nam","Bình"],"Bình")],
+  sol:["Đi vòng quanh đường viền ngoài của hình mới:","6 + 6 + 3 + 3 + 6 + 6 + 3 + 3 = 36 (cm).","Phần cạnh nằm bên trong không tính, nên chu vi không phải 48 cm. Bình đúng."]},
+ {n:"Bài 10",t:"Hình dưới gồm <b>3 hình vuông</b> xếp sát nhau.<br>a) Tính cạnh hình vuông nhỏ nhất.<br>b) Chú kiến bò một vòng quanh hình. Tính quãng đường kiến đi.",pic:"b10",
+  parts:[N("a) Cạnh hình vuông nhỏ nhất",5,"cm"),N("b) Kiến đi",74,"cm")],
+  sol:["a) Hình vuông to cạnh 12 cm, hình vuông vàng cạnh 8 cm. Cạnh nhỏ nhất: 25 − 12 − 8 = 5 (cm).","b) Kiến đi từ góc dưới bên trái: lên 5, sang 5, lên 7 (12 − 5), sang 12, xuống 4 (12 − 8), sang 8, xuống 8, rồi đi hết đáy 25.","Cộng lại: 5 + 5 + 7 + 12 + 4 + 8 + 8 + 25 = 74 (cm)."]},
+ {n:"Bài 11",t:"Người ta dùng 4 miếng bìa hình vuông, mỗi miếng cạnh <b>1 dm</b>, để ghép thành hai hình như hình vẽ.<br>a) Tính độ dài đường viền quanh mỗi hình.<br>b) Muốn dán ruy băng quanh mép mỗi hình thì hình nào cần nhiều ruy băng hơn? Nhiều hơn bao nhiêu <b>xăng-ti-mét</b>?",pic:"b11",
+  parts:[N("a) Hình 1",16,"dm"),N("Hình 2",10,"dm"),P("b) Cần nhiều hơn là",["Hình 1","Hình 2"],"Hình 1"),N("Nhiều hơn",60,"cm")],
+  sol:["a) Hình 1: 4 miếng chỉ chạm nhau ở góc, đủ 16 cạnh → 16 dm.","Hình 2: 4 miếng xếp chồng, đường viền có 10 cạnh → 10 dm.","b) Hình 1 cần nhiều hơn: 16 − 10 = 6 (dm).","6 dm = 60 cm. Hình 1 cần nhiều hơn 60 cm."]},
+ {n:"Bài 12",t:"Minh ghép hai tấm bìa hình chữ nhật giống hệt nhau, mỗi tấm dài <b>15 cm</b>, rộng <b>12 cm</b>, chồng lên nhau như hình. Minh có sợi dây dài <b>80 cm</b>. Sợi dây có đủ quấn đúng một vòng quanh mép ngoài của hình ghép không?",pic:"b12",
+  parts:[N("Đường viền ngoài dài",88,"cm"),P("Sợi dây",["Đủ","Không đủ"],"Không đủ")],
+  sol:["Đẩy các cạnh ra ngoài, đường viền dài bằng chu vi một hình chữ nhật to:","dài 11 + 15 = 26 cm, rộng 6 + 12 = 18 cm.","Chu vi: 26 + 18 + 26 + 18 = 88 (cm).","88 cm nhiều hơn 80 cm nên sợi dây không đủ (thiếu 8 cm)."]},
+]},
+d2h:{ic:"🏠",title:"Đề 2 – Hình học (bài về nhà)",short:"Đề 2 về nhà",desc:"8 bài về nhà",qs:[
+ {n:"Bài 1",t:"Hình dưới đây có <b>tất cả</b> bao nhiêu hình vuông?",pic:"sq4",parts:[N("Có tất cả",30,"hình vuông")],
+  sol:["1 ô: 16. 2×2: 9. 3×3: 4. 4×4: 1.","Tất cả: 16 + 9 + 4 + 1 = 30 hình vuông."]},
+ {n:"Bài 2",t:"Tính chu vi hình chữ nhật lớn, biết mỗi hình vuông nhỏ có cạnh <b>1 cm</b>.",pic:"h2",parts:[N("Chu vi",14,"cm")],
+  sol:["Chiều dài: 4 ô → 4 cm. Chiều rộng: 3 ô → 3 cm.","Chu vi: 4 + 3 + 4 + 3 = 14 (cm)."]},
+ {n:"Bài 3",t:"Hình bên có tất cả bao nhiêu hình vuông?",pic:"h3",parts:[N("Có tất cả",31,"hình vuông")],
+  sol:["Miếng trống to là hình chữ nhật, không phải hình vuông.","Hình vuông 1 ô: 19.","Hình vuông 2×2: 7 (4 hình ở hai hàng dưới cùng; 3 hình ở hai cột bên trái, bắt đầu từ hàng 1, hàng 2 và hàng 3).","Hình vuông 3×3: 2 (đều ôm miếng trống, ở bên phải). Hình vuông 4×4: 2. Cả hình 5×5: 1.","Tất cả: 19 + 7 + 2 + 2 + 1 = 31 hình vuông."]},
+ {n:"Bài 4",t:"Hình bên là một góc bàn cờ vua. Hỏi có tất cả bao nhiêu hình vuông <b>không chứa</b> quân mã?",pic:"chess",parts:[N("Có",36,"hình vuông")],
+  sol:["Bàn cờ 5×5 có: 25 + 16 + 9 + 4 + 1 = 55 hình vuông.","Quân mã ở ô chính giữa. Hình vuông chứa quân mã: 1 ô: 1; 2×2: 4; 3×3: 9; 4×4: 4; 5×5: 1 → 19 hình.","Không chứa quân mã: 55 − 19 = 36 hình vuông."]},
+ {n:"Bài 5",t:"Cho hình dưới đây (mỗi hình vuông nhỏ cạnh 5 cm).<br>a) Hình có bao nhiêu hình vuông?<br>b) Tính chu vi hình vuông to nhất.",pic:"h5",
+  parts:[N("a) Có",5,"hình vuông"),N("b) Chu vi hình vuông to nhất",40,"cm")],
+  sol:["a) 4 hình vuông nhỏ + 1 hình vuông to = 5.","b) Cạnh hình vuông to: 5 + 5 = 10 (cm).","Chu vi: 10 + 10 + 10 + 10 = 40 (cm)."]},
+ {n:"Bài 6",t:"Bạn Khoa xếp 2 hình vuông nhỏ (màu vàng và màu xanh) vừa khít vào trong hình vuông to như hình. Tính chu vi hình vuông <b>nhỏ nhất</b>.",pic:"h6",parts:[N("Chu vi",20,"cm")],
+  sol:["Hình vuông to cạnh 15 cm, hình vuông xanh cạnh 10 cm.","Cạnh hình vuông vàng (nhỏ nhất): 15 − 10 = 5 (cm).","Chu vi: 5 + 5 + 5 + 5 = 20 (cm)."]},
+ {n:"Bài 7",t:"Hải ghép hai tấm bìa hình chữ nhật giống hệt nhau, mỗi tấm dài <b>18 cm</b>, rộng <b>10 cm</b>, chồng lên nhau như hình. Tính chu vi hình ghép.",pic:"h7",parts:[N("Chu vi",66,"cm")],
+  sol:["Đẩy các cạnh ra ngoài, đường viền dài bằng chu vi một hình chữ nhật to:","dài 18 + 3 = 21 cm, rộng 10 + 2 = 12 cm.","Chu vi: 21 + 12 + 21 + 12 = 66 (cm)."]},
+ {n:"Bài 8",t:"Hình bên được tạo bởi 1 hình chữ nhật và 5 hình vuông bằng nhau, cạnh <b>3 cm</b>. Tính chu vi <b>cả hình chữ nhật lớn</b> bao ngoài.",pic:"h8",parts:[N("Chu vi",36,"cm")],
+  sol:["Hàng dưới có 4 hình vuông: chiều dài 3 + 3 + 3 + 3 = 12 (cm).","Chiều rộng gồm 2 hàng: 3 + 3 = 6 (cm).","Chu vi: 12 + 6 + 12 + 6 = 36 (cm)."]},
+]},
+};
+
+/* ===================== Chấm ===================== */
+function isRight(p,v){if(p.k==="num")return numOf(v)===p.ans;return norm(v)===norm(p.ans)}
+function grade(setKey,answers){const qs=SETS[setKey].qs;let got=0,tot=0;const rows=[];
+  qs.forEach((q,i)=>q.parts.forEach((p,j)=>{tot++;const v=(answers[i]||[])[j];const ok=isRight(p,v);if(ok)got++;rows.push({qi:i,pi:j,ok,v})}));
+  return{got,tot,rows}}
+
+/* ===================== Lưu trên máy ===================== */
+const KEY="on-de-shin-v1";
+let store={};try{store=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
+store.hist=store.hist||[];
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+
+/* ===================== Màn chọn đề ===================== */
+let run=null,tick=null;
+function stopTimer(){clearInterval(tick);tick=null;$("#timer").hidden=true}
+function home(){stopTimer();run=null;const d=$("#desk");
+  const cards=Object.entries(SETS).map(([k,s])=>{const last=[...store.hist].reverse().find(h=>h.k===k);const cont=store.cur&&store.cur.k===k;
+    return el("button",{class:"set"+(cont?" cont":""),onclick:()=>start(k)},el("span",{class:"ic"},s.ic),el("h3",{},s.title),el("small",{},s.desc),
+      cont?el("span",{class:"last",style:"color:var(--orange)"},"▶ Đang làm dở, bấm để làm tiếp"):null,
+      last?el("span",{class:"last"},`Lần trước: ${last.got}/${last.tot} điểm · ${new Date(last.at).toLocaleDateString("vi-VN")}`):null)});
+  const hist=store.hist.length?el("details",{},el("summary",{style:"cursor:pointer;font:600 1rem var(--display)"},"📋 Các lần đã làm (lưu trên máy này)"),
+    el("table",{class:"hist"},el("tbody",{},...[...store.hist].reverse().slice(0,30).map(h=>el("tr",{},el("td",{},new Date(h.at).toLocaleString("vi-VN",{dateStyle:"short",timeStyle:"short"})),el("td",{},SETS[h.k]?.short||h.k),el("td",{},`${h.got}/${h.tot}`),el("td",{},fmtT(h.sec))))))):null;
+  d.replaceChildren(el("h2",{},"Chào Shin! Hôm nay con chọn đề nào?"),el("p",{style:"margin:0;color:var(--muted)"},"Làm hết các câu rồi bấm Nộp bài. Máy sẽ chấm và cho con xem kết quả để chụp gửi bố mẹ."),el("div",{class:"sets"},...cards),hist)}
+
+/* ===================== Làm bài ===================== */
+function start(k){const s=SETS[k];
+  if(store.cur&&store.cur.k===k)run=store.cur;else run={k,i:0,ans:s.qs.map(q=>q.parts.map(()=>"")),sec:0,at:Date.now()};
+  store.cur=run;persist();
+  $("#timer").hidden=false;clearInterval(tick);tick=setInterval(()=>{if(!run)return;run.sec++;$("#timer").textContent="⏱ "+fmtT(run.sec);if(run.sec%5===0)persist()},1000);
+  $("#timer").textContent="⏱ "+fmtT(run.sec);show()}
+const filled=(i)=>run.ans[i].every(v=>String(v).trim()!=="");
+function show(){const s=SETS[run.k],q=s.qs[run.i],d=$("#desk");
+  const nDone=s.qs.filter((_,i)=>filled(i)).length;
+  const nums=el("div",{class:"nums"},...s.qs.map((qq,i)=>el("button",{class:"nb"+(filled(i)?" done":"")+(i===run.i?" on":""),onclick:()=>{run.i=i;persist();show()},"aria-label":qq.n},qq.n.replace("Câu ","").replace("Bài ","").replace("Tự luận ","TL"))));
+  const parts=el("div",{class:"parts"},...q.parts.map((p,j)=>{
+    if(p.k==="num"){const inp=el("input",{type:"text",inputmode:"numeric",autocomplete:"off","aria-label":p.lab,value:run.ans[run.i][j]});
+      inp.addEventListener("input",()=>{inp.value=inp.value.replace(/[^0-9]/g,"").slice(0,4);run.ans[run.i][j]=inp.value;persist();refreshNums()});
+      return el("div",{class:"part"},el("span",{class:"lab"},p.lab+":"),inp,p.unit?el("span",{},p.unit):null)}
+    const box=el("div",{class:"part"},el("span",{class:"lab"},p.lab+":"));
+    p.opts.forEach(o=>box.append(el("button",{class:"opt"+(run.ans[run.i][j]===o?" sel":""),onclick:()=>{run.ans[run.i][j]=o;persist();show()}},o)));return box}));
+  const last=run.i===s.qs.length-1;
+  d.replaceChildren(
+    el("div",{class:"bar"},el("div",{class:"prog"},el("i",{style:`width:${nDone/s.qs.length*100}%`})),el("b",{style:"font-family:var(--display);color:var(--muted)"},`${nDone}/${s.qs.length}`)),
+    nums,
+    el("div",{class:"qh"},el("span",{class:"tag"},q.n),el("p",{class:"qt",html:q.t})),
+    q.pic?el("div",{class:"pic",html:PIC[q.pic]()}):null,
+    parts,
+    el("div",{class:"acts"},
+      el("button",{class:"btn alt",onclick:()=>{run.i--;persist();show()},...(run.i===0?{disabled:""}:{})},"← Câu trước"),
+      el("button",{class:"btn or",onclick:askSubmit},"📮 Nộp bài"),
+      el("button",{class:"btn alt",onclick:()=>{run.i++;persist();show()},...(last?{disabled:""}:{})},"Câu sau →")));
+  function refreshNums(){const b=nums.children[run.i];b.classList.toggle("done",filled(run.i));const n=s.qs.filter((_,i)=>filled(i)).length;d.querySelector(".prog i").style.width=`${n/s.qs.length*100}%`;d.querySelector(".bar b").textContent=`${n}/${s.qs.length}`}
+}
+function askSubmit(){const s=SETS[run.k];const empty=s.qs.map((q,i)=>filled(i)?null:q.n).filter(Boolean);
+  if(!empty.length)return submit();
+  const m=el("div",{class:"modal"},el("div",{class:"box"},el("h2",{},"Còn câu chưa làm"),el("p",{style:"margin:0"},`Con còn để trống: ${empty.join(", ")}.`),
+    el("div",{class:"acts",style:"justify-content:center"},el("button",{class:"btn alt",onclick:()=>{m.remove();const i=s.qs.findIndex((_,i)=>!filled(i));run.i=i;show()}},"Làm tiếp"),el("button",{class:"btn or",onclick:()=>{m.remove();submit()}},"Vẫn nộp bài"))));
+  document.body.append(m)}
+function submit(){const r=grade(run.k,run.ans);const rec={k:run.k,got:r.got,tot:r.tot,sec:run.sec,at:Date.now(),ans:run.ans};
+  store.hist.push(rec);store.hist=store.hist.slice(-60);delete store.cur;persist();stopTimer();const k=run.k;run=null;result(k,rec)}
+
+/* ===================== Kết quả ===================== */
+function ansText(p,v){if(String(v??"").trim()==="")return"(bỏ trống)";return p.k==="num"?`${v}${p.unit?" "+p.unit:""}`:v}
+function result(k,rec){const s=SETS[k],r=grade(k,rec.ans),d=$("#desk");window.scrollTo(0,0);
+  const pct=r.got/r.tot,stars=pct===1?"⭐⭐⭐":pct>=.8?"⭐⭐":pct>=.5?"⭐":"💪";
+  const cheer=pct===1?"Tuyệt vời! Đúng hết!":pct>=.8?"Giỏi lắm!":pct>=.5?"Khá tốt, xem lại câu sai nhé!":"Cố lên, làm lại nhé!";
+  const items=r.rows.map(x=>{const q=s.qs[x.qi],p=q.parts[x.pi];const tag=q.n.replace("Tự luận ","TL ")+(q.parts.length>1?` (${x.pi+1})`:"");
+    return el("div",{class:"ri "+(x.ok?"ok":"no")},el("span",{class:"mk"},x.ok?"✓":"✗"),el("b",{},tag),
+      el("span",{class:"det"},x.ok?ansText(p,x.v):`${ansText(p,x.v)} → đúng: ${ansText(p,p.ans)}`))});
+  const wrongQ=s.qs.map((q,i)=>i).filter(i=>r.rows.some(x=>x.qi===i&&!x.ok));
+  const solBox=el("div",{class:"sols",hidden:""});
+  const fillSols=(list)=>solBox.replaceChildren(...list.map(i=>{const q=s.qs[i];const ok=!wrongQ.includes(i);
+    return el("div",{class:"sol"+(ok?" ok":"")},el("h3",{},(ok?"✓ ":"✗ ")+q.n),el("p",{class:"q",html:q.t}),q.pic?el("div",{class:"pic",html:PIC[q.pic]()}):null,
+      el("ol",{},...q.sol.map(t=>el("li",{},t))),el("p",{style:"margin:4px 0 0;font-weight:800;color:var(--mint)"},"Đáp số: "+q.parts.map(p=>ansText(p,p.ans)).join(" · ")))}));
+  const btnWrong=wrongQ.length?el("button",{class:"btn",onclick:()=>{fillSols(wrongQ);solBox.hidden=false;solBox.scrollIntoView({behavior:"smooth"})}},`📖 Xem lời giải câu sai (${wrongQ.length})`):null;
+  const btnAll=el("button",{class:"btn alt",onclick:()=>{fillSols(s.qs.map((_,i)=>i));solBox.hidden=false;solBox.scrollIntoView({behavior:"smooth"})}},"📚 Xem lời giải tất cả");
+  const dt=new Date(rec.at);
+  d.replaceChildren(el("div",{class:"res"},
+    el("div",{class:"rhead"},el("div",{},el("h2",{},`Shin – ${s.title}`),el("div",{class:"meta"},`📅 ${dt.toLocaleDateString("vi-VN")} lúc ${dt.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})} · ⏱ làm trong ${fmtT(rec.sec)}`),el("div",{style:"font:600 1.15rem var(--display)"},`${stars} ${cheer}`)),
+      el("div",{class:"score"},`${r.got}/${r.tot}`,el("small",{},"điểm"))),
+    el("div",{class:"rgrid"},...items),
+    el("div",{class:"acts noprint",style:"justify-content:center"},btnWrong,btnAll,el("button",{class:"btn or",onclick:()=>start(k)},"🔁 Làm lại"),el("button",{class:"btn alt",onclick:home},"🏠 Chọn đề khác")),
+    solBox))}
+
+$("#homeBtn").onclick=home;
+home();
+</script>
+</body>
+</html>
