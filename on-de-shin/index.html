@@ -69,7 +69,9 @@ h1,h2,h3{font-family:var(--display);margin:0;line-height:1.15;text-wrap:balance}
 .rhead .meta{color:var(--muted);font-weight:700;font-size:.95rem}
 .score{font:700 2.6rem/1 var(--display);color:var(--orange);text-align:right}
 .score small{display:block;font-size:1rem;color:var(--ink)}
-.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:6px}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:5px;grid-auto-flow:row dense}
+.ri{font-size:.88rem}
+.ri.pt.no{grid-column:span 2}
 .ri{display:flex;gap:6px;align-items:center;border-radius:10px;padding:4px 8px;font-size:.92rem;line-height:1.25;border:2px solid}
 .ri.ok{background:var(--mint-soft);border-color:#a8e0cb}
 .ri.no{background:var(--coral-soft);border-color:#f5b5b0}
@@ -85,6 +87,23 @@ h1,h2,h3{font-family:var(--display);margin:0;line-height:1.15;text-wrap:balance}
 .sol .q{color:var(--muted);font-size:.95rem;margin:0}
 table.hist{width:100%;border-collapse:collapse;font-size:.95rem}
 table.hist td,table.hist th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+.setbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.setbtns .btn{font-size:1rem;padding:9px 14px}
+.set{cursor:default}
+.modebar{font:600 1rem var(--display);color:var(--muted)}
+.steps{display:grid;gap:8px;background:var(--blue-soft);border-radius:16px;padding:10px 14px}
+.sth{font:600 1.05rem var(--display);color:var(--blue)}
+.eqrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font:700 1.4rem var(--display)}
+.eqrow .eqn{font-size:1rem;color:var(--muted);width:22px}
+.eqrow input.sm{font:700 1.4rem var(--display);width:78px;height:48px;text-align:center;border:3px dashed var(--blue);border-radius:12px;color:var(--blue);background:var(--card)}
+.eqrow input.sm:focus{outline:none;border-style:solid}
+.ops{display:inline-flex;gap:3px}
+.op{font:700 1.3rem var(--display);width:40px;height:44px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.op.sel{background:var(--blue);border-color:var(--blue);color:#fff}
+.rhead .mode{font:700 1rem var(--display);border-radius:999px;padding:2px 12px;display:inline-block;margin:2px 0}
+.rhead .mode.goc{background:#fff;color:var(--orange)} .rhead .mode.doi{background:var(--blue);color:#fff}
+.score2{font:700 1.8rem/1 var(--display);color:var(--blue);margin-top:6px}
+.ri.pt{border-style:dashed}
 button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 @media print{.noprint{display:none!important}}
 </style>
@@ -121,298 +140,485 @@ function grid(cols,rows,cell,o={}){
   for(const h of holes)s+=R(ox+h.c*cell,oy+h.r*cell,h.w*cell,h.h*cell,{f:o.holeFill||"#fff",sw:o.sw||3});
   return s;
 }
+const fill=(d,...k)=>d.replaceChildren(...k.filter(x=>x!=null&&x!==false));
 const fmtT=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
 const norm=v=>String(v??"").trim().toLowerCase().normalize("NFC");
 const numOf=v=>{const m=String(v??"").replace(/\s/g,"").match(/\d+/);return m?+m[0]:null};
 
-/* ===================== Hình vẽ ===================== */
+/* ===================== Ngẫu nhiên có hạt giống ===================== */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function mkR(seed){const r=mulberry32(seed);const ri=(a,b)=>a+Math.floor(r()*(b-a+1));const pick=a=>a[Math.floor(r()*a.length)];
+  const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};return{r,ri,pick,shuf}}
+let FALLBACK=0;
+/* R=null → số gốc; ngược lại bốc số tới khi hợp lệ và khác số gốc */
+function draw(R,orig,make,ok=()=>true){if(!R)return orig;for(let i=0;i<800;i++){const p=make(R);if(ok(p)&&JSON.stringify(p)!==JSON.stringify(orig))return p}FALLBACK++;return orig}
+const ev=(a,op,b)=>op==="+"?a+b:op==="−"?a-b:op==="×"?a*b:NaN;
+const E=(a,op,b)=>[a,op,b,ev(a,op,b)];
+const eqText=s=>`${s[0]} ${s[1]} ${s[2]} = ${s[3]}`;
+
+/* ===================== Đếm hình vuông theo cạnh ===================== */
+function countSq(cols,rows,holes=[],inc=null){
+  const inH=(r,c)=>holes.findIndex(h=>r>=h.r&&r<h.r+h.h&&c>=h.c&&c<h.c+h.w);
+  const hd=(r,c)=>{const a=inH(r-1,c),b=inH(r,c);return!(a>=0&&a===b)};
+  const vd=(r,c)=>{const a=inH(r,c-1),b=inH(r,c);return!(a>=0&&a===b)};
+  const by={};
+  for(let k=1;k<=Math.min(cols,rows);k++)for(let r=0;r+k<=rows;r++)for(let c=0;c+k<=cols;c++){
+    let ok=true;for(let i=0;i<k&&ok;i++)ok=hd(r,c+i)&&hd(r+k,c+i)&&vd(r+i,c)&&vd(r+i,c+k);
+    if(ok&&inc&&!(inc.r>=r&&inc.r<r+k&&inc.c>=c&&inc.c<c+k))ok=false;
+    if(ok)by[k]=(by[k]||0)+1}
+  return by}
+function sqLines(by,what="Hình vuông"){const ks=Object.keys(by).map(Number).sort((a,b)=>a-b);const tot=ks.reduce((s,k)=>s+by[k],0);
+  const lines=ks.map(k=>`${what} ${k===1?"1 ô":k+"×"+k}: ${by[k]}.`);
+  lines.push(ks.length>1?`Tất cả: ${ks.map(k=>by[k]).join(" + ")} = ${tot} hình vuông.`:`Tất cả: ${tot} hình vuông.`);return{tot,lines}}
+const holeNote=h=>h.w===h.h?`Miếng to ${h.w}×${h.h} cũng là 1 hình vuông.`:`Miếng to ${h.w}×${h.h} là hình chữ nhật, không phải hình vuông.`;
+
+/* ===================== Hình vẽ (nhận tham số) ===================== */
 const PIC={
- chain:()=>{let s="";const v=["12","14","16","18","","","?"];s+=L(5,40,705,40,{s:"#c27a2c",sw:4});v.forEach((t,i)=>{const x=20+i*98;s+=R(x,15,70,50,{f:"#fff7ea",s:"#c27a2c",rx:10});s+=T(x+35,41,t,{fs:24,c:t==="?"?"#e04848":"#1f2a44"})});return S(710,80,s)},
- cards:()=>{const c=[[30,95,-14,"31","#d8f3e9"],[100,70,-10,"42","#fff0cc"],[180,35,12,"95","#ffe1df"],[260,55,8,"67","#dfeaff"],[170,110,6,"18","#efe2ff"]];let s="";for(const[x,y,a,t,f]of c)s+=`<g transform="rotate(${a} ${x+30} ${y+20})">${R(x,y,60,40,{f,rx:6,sw:2})}${T(x+30,y+21,t,{fs:22})}</g>`;s+=T(400,95,"🐭",{fs:70})+T(470,60,"💨",{fs:34});return S(500,170,s)},
- scales:()=>{const sc=(x,w,lab)=>`${T(x+60,55,"🐱",{fs:56})}${T(x+150,55,"🐶",{fs:56})}${R(x+w.dx,62,44,30,{f:"#d0d6e2",rx:6,sw:2})}${T(x+w.dx+22,78,w.t,{fs:14})}${R(x,100,210,20,{f:"#9fc3f5",rx:6,sw:2})}${R(x+45,125,120,40,{f:"#dfeaff",rx:8,sw:2})}${T(x+105,146,lab,{fs:22,c:lab.startsWith("?")?"#e04848":"#1f2a44"})}`;return S(520,175,sc(20,{dx:38,t:"5 kg"},"74 kg")+sc(290,{dx:128,t:"17 kg"},"? kg"))},
- wheel:()=>{const cx=150,cy=150,R1=130,R2=80,cols=["#ffe1df","#fff0cc","#d8f3e9","#dfeaff","#efe2ff","#ffe8d6"];let s="";const lab={0:"7",2:"3",7:"?"};
-  for(let i=0;i<12;i++){const a1=(i*30-90)*Math.PI/180,a2=((i+1)*30-90)*Math.PI/180,p=(r,a)=>`${cx+r*Math.cos(a)} ${cy+r*Math.sin(a)}`;
+ chain:(v)=>{let s=L(5,40,705,40,{s:"#c27a2c",sw:4});v.forEach((t,i)=>{const x=20+i*98;s+=R(x,15,70,50,{f:"#fff7ea",s:"#c27a2c",rx:10});s+=T(x+35,41,t,{fs:24,c:t==="?"?"#e04848":"#1f2a44"})});return S(710,80,s)},
+ cards:(v)=>{const pos=[[30,95,-14,"#d8f3e9"],[100,70,-10,"#fff0cc"],[180,35,12,"#ffe1df"],[260,55,8,"#dfeaff"],[170,110,6,"#efe2ff"]];let s="";
+  pos.forEach(([x,y,a,f],i)=>s+=`<g transform="rotate(${a} ${x+30} ${y+20})">${R(x,y,60,40,{f,rx:6,sw:2})}${T(x+30,y+21,v[i],{fs:22})}</g>`);s+=T(400,95,"🐭",{fs:70})+T(470,60,"💨",{fs:34});return S(500,170,s)},
+ scales:(L0,w1,w2)=>{const sc=(x,dx,t,lab)=>`${T(x+60,55,"🐱",{fs:56})}${T(x+150,55,"🐶",{fs:56})}${R(x+dx,62,44,30,{f:"#d0d6e2",rx:6,sw:2})}${T(x+dx+22,78,t,{fs:14})}${R(x,100,210,20,{f:"#9fc3f5",rx:6,sw:2})}${R(x+45,125,120,40,{f:"#dfeaff",rx:8,sw:2})}${T(x+105,146,lab,{fs:22,c:lab.startsWith("?")?"#e04848":"#1f2a44"})}`;
+  return S(520,175,sc(20,38,w1+" kg",L0+" kg")+sc(290,128,w2+" kg","? kg"))},
+ wheel:(lab)=>{const cx=150,cy=150,R1=130,R2=80,cols=["#ffe1df","#fff0cc","#d8f3e9","#dfeaff","#efe2ff","#ffe8d6"];let s="";
+  for(let i=0;i<12;i++){const a1=(i*30-90)*Math.PI/180,a2=((i+1)*30-90)*Math.PI/180,p=(r,a)=>`${(cx+r*Math.cos(a)).toFixed(1)} ${(cy+r*Math.sin(a)).toFixed(1)}`;
    s+=`<path d="M${p(R1,a1)} A${R1} ${R1} 0 0 1 ${p(R1,a2)} L${p(R2,a2)} A${R2} ${R2} 0 0 0 ${p(R2,a1)}Z" fill="${cols[i%6]}" stroke="#1f2a44" stroke-width="2"/>`;
-   if(lab[i]){const am=((i+.5)*30-90)*Math.PI/180;s+=T(cx+105*Math.cos(am),cy+105*Math.sin(am)+1,lab[i],{fs:28,c:lab[i]==="?"?"#e04848":"#1f2a44"})}}
+   if(lab[i]!=null){const am=((i+.5)*30-90)*Math.PI/180;s+=T((cx+105*Math.cos(am)).toFixed(1),(cy+105*Math.sin(am)+1).toFixed(1),lab[i],{fs:28,c:lab[i]==="?"?"#e04848":"#1f2a44"})}}
   return S(300,300,s)},
- heights:()=>{const kid=(x,top,foot,col,name)=>`<circle cx="${x+18}" cy="${top+14}" r="14" fill="#ffd8b5" stroke="#1f2a44" stroke-width="2"/><rect x="${x+3}" y="${top+30}" width="30" height="${foot-top-30}" rx="8" fill="${col}" stroke="#1f2a44" stroke-width="2"/>`+T(x+18,232,name,{fs:16});
-  const box=(x,h,lab)=>R(x,210-h,46,h,{f:"#e6b27a",sw:2})+dimV(x-8,210-h,210,lab,-6,"end");
-  /* 7 px = 1 cm. Nam cao 105, Hùng cao 140, Minh cao 126 */
-  let s=AR+L(10,210,600,210,{sw:3});
-  // Hình trái: Nam đứng trên hộp 8 cm, Hùng đứng dưới đất
-  s+=box(60,56,"8 cm")+kid(65,49,154,"#ffb627","Nam")+kid(170,70,210,"#2b6fe0","Hùng");
-  s+=L(55,49,255,49,{dash:"5 4"})+L(160,70,255,70,{dash:"5 4"})+dimV(248,49,70,"3 cm");
-  // Hình phải: Hùng đứng trên hộp 5 cm, Minh đứng dưới đất
-  s+=L(320,20,320,225,{s:"#9aa6bd",dash:"3 5"});
-  s+=box(380,35,"5 cm")+kid(385,35,175,"#2b6fe0","Hùng")+kid(490,84,210,"#ff7aa8","Minh");
-  s+=L(375,35,580,35,{dash:"5 4"})+L(480,84,580,84,{dash:"5 4"})+dimV(573,35,84,"7 cm");
-  return S(630,245,s)},
- kids15:()=>{let s="";for(let i=0;i<15;i++){s+=T(25+i*44,40,"🧒",{fs:34})}s+=T(25,80,"trái",{fs:14,c:"#5f6b85"})+T(641,80,"phải",{fs:14,c:"#5f6b85"});return S(670,95,s)},
- sq4:()=>S(172,172,grid(4,4,40)),
- field:()=>S(212,172,grid(4,3,50,{fill:()=>"#d6f08a"})+T(30,25,"🌱",{fs:14})),
- g3:()=>S(172,172,grid(4,4,40,{holes:[{r:2,c:2,w:2,h:2}]})),
- g4:()=>S(212,212,grid(5,5,40,{holes:[{r:2,c:1,w:3,h:2}]})),
- rubik:()=>S(420,190,grid(2,2,60,{ox:20,oy:40,fill:()=>"#f23b3b"})+T(80,180,"Mặt rubik 2×2",{fs:16})+grid(3,3,50,{ox:220,oy:15,fill:()=>"#2b6fe0"})+T(295,180,"Mặt rubik 3×3",{fs:16})),
- dog:()=>S(172,172,grid(4,4,40)+T(26,27,"🐶",{fs:26})),
- b7:()=>{let s=AR+grid(2,2,60,{ox:10,oy:10});s+=dimV(140,70,130,"1 cm");return S(200,140,s)},
- b8:()=>{let s=R(20,20,160,160)+L(100,10,100,190,{dash:"8 6",s:"#e04848",sw:3})+T(100,8,"✂️",{fs:16});s+=T(260,100,"Chu vi tấm bìa:",{fs:16})+T(260,124,"16 cm",{fs:22,c:"#2b6fe0"});return S(340,200,s)},
- b9:()=>{const k=25;let s=AR+R(20,30,6*k,6*k,{f:"#cfe3ff"})+R(20+3*k,30+3*k,6*k,6*k,{f:"#fff1b8"})+R(20+3*k,30+3*k,3*k,3*k,{f:"#ffc4d6"});
-  s+=dimH(20,20+6*k,20,"6 cm",-11)+dimH(20+3*k,20+9*k,30+9*k+14,"6 cm",14)+dimH(20+3*k,20+6*k,30+3*k+18,"3 cm",13);
-  s+=T(370,80,"Nam: chu vi hình mới bằng",{fs:15,a:"start"})+T(370,100,"tổng chu vi hai tấm bìa",{fs:15,a:"start"})+T(370,120,"ban đầu, là 48 cm",{fs:15,a:"start",c:"#e04848"});
-  s+=T(370,170,"Bình: chu vi hình mới",{fs:15,a:"start"})+T(370,192,"là 36 cm",{fs:15,a:"start",c:"#e04848"});
-  return S(620,300,s)},
- b10:()=>{const k=12,b=230,x0=40;let s=AR;s+=R(x0,b-5*k,5*k,5*k,{f:"#b7e88a"})+R(x0+5*k,b-12*k,12*k,12*k,{f:"#a9dcf7"})+R(x0+17*k,b-8*k,8*k,8*k,{f:"#fff1a6"});
-  s+=T(x0+11*k,b-12*k+16,"12 cm",{fs:15})+T(x0+25*k-26,b-4*k,"8 cm",{fs:15})+dimH(x0,x0+25*k,b+18,"25 cm",14)+T(x0-18,b-8,"🐜",{fs:24});
-  s+=`<path d="M${x0+6} ${b-5*k-12} L${x0+5*k-6} ${b-5*k-12}" stroke="#e04848" stroke-width="2.5" marker-end="url(#ah)"/>`;
-  return S(400,275,s)},
- b11:()=>{const k=40;let s="";for(let i=0;i<4;i++)s+=R(20+i*k,10+i*k,k,k);for(let i=0;i<4;i++)s+=R(300,10+i*k,k,k);s+=T(100,190,"Hình 1",{fs:17})+T(320,190,"Hình 2",{fs:17});s+=T(400,40,"Mỗi miếng:",{fs:14,a:"start"})+T(400,60,"cạnh 1 dm",{fs:14,a:"start",c:"#2b6fe0"});return S(500,205,s)},
- b12:()=>{const k=10,ox=80,oy=40;let s=AR+R(ox,oy,15*k,12*k,{f:"#cfe9ff"})+R(ox+11*k,oy+6*k,15*k,12*k,{f:"#fff1b8"})+R(ox+11*k,oy+6*k,4*k,6*k,{f:"#ffb3c8"});
-  s+=dimH(ox,ox+15*k,oy-14,"15 cm",-10)+dimV(ox-14,oy,oy+12*k,"12 cm",-6,"end")+dimV(ox+15*k+12,oy,oy+6*k,"6 cm")+dimH(ox,ox+11*k,oy+12*k+14,"11 cm",14);
-  return S(410,270,s)},
- h2:()=>{let s=AR+grid(4,3,45);s+=dimH(6,51,158,"1 cm",14);return S(195,190,s)},
- h3:()=>S(212,212,grid(5,5,40,{holes:[{r:1,c:2,w:3,h:2}]})),
- chess:()=>S(212,212,grid(5,5,40,{fill:(r,c)=>(r+c)%2?"#222":"#fff",sw:2})+T(106,108,"♞",{fs:34,c:"#c2410c"})),
- h5:()=>{let s=AR+grid(2,2,60,{ox:10,oy:10});s+=dimV(140,70,130,"5 cm");return S(200,140,s)},
- h6:()=>{const k=12,ox=20,oy=10;let s=AR+R(ox,oy,15*k,15*k)+R(ox,oy,5*k,5*k,{f:"#ffe08a"})+R(ox+5*k,oy+5*k,10*k,10*k,{f:"#b8dcfb"});
-  s+=dimH(ox,ox+15*k,oy+15*k+16,"15 cm",14)+dimV(ox+15*k+12,oy+5*k,oy+15*k,"10 cm");return S(290,230,s)},
- h7:()=>{const k=11,ox=70,oy=40;let s=AR+R(ox+3*k,oy,18*k,10*k,{f:"#ddd2ff"})+R(ox,oy+2*k,18*k,10*k,{f:"#ffd3a8"})+R(ox+3*k,oy+2*k,15*k,8*k,{f:"#c19be0"});
-  s+=dimH(ox+3*k,ox+21*k,oy-14,"18 cm",-10)+dimV(ox+21*k+12,oy,oy+10*k,"10 cm")+dimV(ox-10,oy,oy+2*k,"2 cm",-6,"end")+dimH(ox+18*k,ox+21*k,oy+12*k+14,"3 cm",14);
-  return S(370,215,s)},
- h8:()=>{const k=45,ox=10,oy=10;let s=AR+R(ox,oy,3*k,k)+R(ox+3*k,oy,k,k);for(let i=0;i<4;i++)s+=R(ox+i*k,oy+k,k,k);s+=dimH(ox+2*k,ox+3*k,oy+2*k+16,"3 cm",14);return S(200,135,s)},
- /* ---- Đề 3 ---- */
- oranges:()=>{let s="";[[40,40],[90,30],[55,85],[105,80]].forEach(([x,y])=>s+=T(x,y,"🍊",{fs:46}));s+=T(185,60,"× 3 =",{fs:40})+T(250,60,"Bao nhiêu quả",{fs:24,a:"start"})+T(425,60,"🍊",{fs:38,a:"start"})+T(475,60,"?",{fs:40,a:"start"});return S(505,120,s)},
- lion:()=>{let s=`<ellipse cx="150" cy="120" rx="95" ry="45" fill="#f3ead8" stroke="#b9a98a" stroke-width="2"/><circle cx="235" cy="75" r="48" fill="#ecd9b0" stroke="#b9a98a" stroke-width="2"/><circle cx="240" cy="78" r="30" fill="#f6ecd6" stroke="#b9a98a" stroke-width="2"/>`;
+ heights:(b1,d1,b2,d2)=>{const k=7,nam=95,hung=nam+k*(b1-d1),minh=hung-k*(d2-b2);
+  const F=20+Math.max(k*b1+nam,hung,k*b2+hung,minh);
+  const kid=(x,top,foot,col,name)=>`<circle cx="${x+18}" cy="${top+14}" r="14" fill="#ffd8b5" stroke="#1f2a44" stroke-width="2"/><rect x="${x+3}" y="${top+30}" width="30" height="${foot-top-30}" rx="8" fill="${col}" stroke="#1f2a44" stroke-width="2"/>`+T(x+18,F+22,name,{fs:16});
+  const box=(x,h,lab)=>R(x,F-h,46,h,{f:"#e6b27a",sw:2})+dimV(x-8,F-h,F,lab,-6,"end");
+  const tN=F-k*b1-nam,tH=F-hung,tH2=F-k*b2-hung,tM=F-minh;
+  let s=AR+L(10,F,600,F,{sw:3});
+  s+=box(60,k*b1,b1+" cm")+kid(65,tN,F-k*b1,"#ffb627","Nam")+kid(170,tH,F,"#2b6fe0","Hùng");
+  s+=L(55,tN,255,tN,{dash:"5 4"})+L(160,tH,255,tH,{dash:"5 4"})+dimV(248,tN,tH,d1+" cm");
+  s+=L(320,10,320,F+15,{s:"#9aa6bd",dash:"3 5"});
+  s+=box(380,k*b2,b2+" cm")+kid(385,tH2,F-k*b2,"#2b6fe0","Hùng")+kid(490,tM,F,"#ff7aa8","Minh");
+  s+=L(375,tH2,580,tH2,{dash:"5 4"})+L(480,tM,580,tM,{dash:"5 4"})+dimV(573,tH2,tM,d2+" cm");
+  return S(630,F+35,s)},
+ kids:(n)=>{let s="";const w=Math.max(670,n*44+30);for(let i=0;i<n;i++)s+=T(25+i*44,40,"🧒",{fs:34})+T(25+i*44,72,i+1,{fs:11,c:"#5f6b85"});s+=T(25,90,"trái",{fs:14,c:"#5f6b85"})+T(25+(n-1)*44,90,"phải",{fs:14,c:"#5f6b85"});return S(w,100,s)},
+ grid:(c,r,holes=[],extra="")=>{const cell=c>4||r>4?36:40;return S(c*cell+12,r*cell+12,grid(c,r,cell,{holes})+extra)},
+ field:(c,r)=>S(c*45+12,r*45+12,grid(c,r,45,{fill:()=>"#d6f08a"})+T(24,24,"🌱",{fs:14})),
+ rubik:(a,b)=>{const W=150;const ca=W/a,cb=W/b;return S(420,200,grid(a,a,ca,{ox:20,oy:15,fill:()=>"#f23b3b"})+T(95,185,`Mặt rubik ${a}×${a}`,{fs:16})+grid(b,b,cb,{ox:240,oy:15,fill:()=>"#2b6fe0"})+T(315,185,`Mặt rubik ${b}×${b}`,{fs:16}))},
+ mark:(n,pos,emo,o={})=>{const cell=40;return S(n.c*cell+12,n.r*cell+12,grid(n.c,n.r,cell,{fill:o.fill,sw:o.sw})+T(6+pos.c*cell+20,6+pos.r*cell+22,emo,{fs:o.fs||26,c:o.c}))},
+ sqGrid:(g,s)=>{const cell=120/g;let t=AR+grid(g,g,cell,{ox:10,oy:10});t+=dimV(10+g*cell+12,10+(g-1)*cell,10+g*cell,s+" cm");return S(200,140,t)},
+ b8:(P)=>S(340,200,R(20,20,160,160)+L(100,10,100,190,{dash:"8 6",s:"#e04848",sw:3})+T(100,8,"✂️",{fs:16})+T(260,100,"Chu vi tấm bìa:",{fs:16})+T(260,124,P+" cm",{fs:22,c:"#2b6fe0"})),
+ b9:(s,o,n1,c1,n2,c2)=>{const k=Math.floor(150/s);let t=AR+R(20,30,s*k,s*k,{f:"#cfe3ff"})+R(20+(s-o)*k,30+(s-o)*k,s*k,s*k,{f:"#fff1b8"})+R(20+(s-o)*k,30+(s-o)*k,o*k,o*k,{f:"#ffc4d6"});
+  t+=dimH(20,20+s*k,20,s+" cm",-11)+dimH(20+(s-o)*k,20+(2*s-o)*k,30+(2*s-o)*k+14,s+" cm",14)+dimH(20+(s-o)*k,20+s*k,30+(s-o)*k+18,o+" cm",13);
+  const X=400;t+=T(X,80,`${n1}: chu vi hình mới`,{fs:15,a:"start"})+T(X,100,`là ${c1} cm`,{fs:15,a:"start",c:"#e04848"})+T(X,160,`${n2}: chu vi hình mới`,{fs:15,a:"start"})+T(X,180,`là ${c2} cm`,{fs:15,a:"start",c:"#e04848"});
+  return S(600,30+(2*s-o)*k+40,t)},
+ b10:(x,B,m)=>{const T0=x+B+m,k=Math.min(12,300/T0),b=B*k+40,x0=40;let s=AR;s+=R(x0,b-x*k,x*k,x*k,{f:"#b7e88a"})+R(x0+x*k,b-B*k,B*k,B*k,{f:"#a9dcf7"})+R(x0+(x+B)*k,b-m*k,m*k,m*k,{f:"#fff1a6"});
+  s+=T(x0+(x+B/2)*k,b-B*k+16,B+" cm",{fs:15})+T(x0+(x+B+m/2)*k,b-m*k/2,m+" cm",{fs:15})+dimH(x0,x0+T0*k,b+18,T0+" cm",14)+T(x0-18,b-8,"🐜",{fs:24});
+  return S(x0+T0*k+30,b+45,s)},
+ b11:(n)=>{const k=Math.min(40,160/n);let s="";for(let i=0;i<n;i++)s+=R(20+i*k,10+i*k,k,k);const X=20+n*k+70;for(let i=0;i<n;i++)s+=R(X,10+i*k,k,k);
+  s+=T(20+n*k/2,n*k+35,"Hình 1",{fs:17})+T(X+k/2,n*k+35,"Hình 2",{fs:17})+T(X+k+30,40,"Mỗi miếng:",{fs:14,a:"start"})+T(X+k+30,60,"cạnh 1 dm",{fs:14,a:"start",c:"#2b6fe0"});return S(X+k+130,n*k+50,s)},
+ overlap:(L0,W,dx,dy,labels)=>{const k=Math.min(10,300/(L0+dx),220/(W+dy)),ox=80,oy=40;
+  let s=AR;
+  if(labels==="b12"){s+=R(ox,oy,L0*k,W*k,{f:"#cfe9ff"})+R(ox+dx*k,oy+dy*k,L0*k,W*k,{f:"#fff1b8"})+R(ox+dx*k,oy+dy*k,(L0-dx)*k,(W-dy)*k,{f:"#ffb3c8"});
+   s+=dimH(ox,ox+L0*k,oy-14,L0+" cm",-10)+dimV(ox-14,oy,oy+W*k,W+" cm",-6,"end")+dimV(ox+L0*k+12,oy,oy+dy*k,dy+" cm")+dimH(ox,ox+dx*k,oy+W*k+14,dx+" cm",14)}
+  else{s+=R(ox+dx*k,oy,L0*k,W*k,{f:"#ddd2ff"})+R(ox,oy+dy*k,L0*k,W*k,{f:"#ffd3a8"})+R(ox+dx*k,oy+dy*k,(L0-dx)*k,(W-dy)*k,{f:"#c19be0"});
+   s+=dimH(ox+dx*k,ox+(L0+dx)*k,oy-14,L0+" cm",-10)+dimV(ox+(L0+dx)*k+12,oy,oy+W*k,W+" cm")+dimV(ox-10,oy,oy+dy*k,dy+" cm",-6,"end")+dimH(ox+L0*k,ox+(L0+dx)*k,oy+(W+dy)*k+14,dx+" cm",14)}
+  return S(ox+(L0+dx)*k+80,oy+(W+dy)*k+45,s)},
+ h2:(c,r)=>{const k=Math.min(45,300/c);let s=AR+grid(c,r,k);s+=dimH(6,6+k,6+r*k+16,"1 cm",14);return S(c*k+20,r*k+45,s)},
+ h6:(B,b)=>{const k=180/B,ox=20,oy=10,y=B-b;let s=AR+R(ox,oy,B*k,B*k)+R(ox,oy,y*k,y*k,{f:"#ffe08a"})+R(ox+y*k,oy+y*k,b*k,b*k,{f:"#b8dcfb"});
+  s+=dimH(ox,ox+B*k,oy+B*k+16,B+" cm",14)+dimV(ox+B*k+12,oy+y*k,oy+B*k,b+" cm");return S(290,230,s)},
+ h8:(n,a)=>{const k=Math.min(45,220/n),ox=10,oy=10;let s=AR+R(ox,oy,(n-1)*k,k)+R(ox+(n-1)*k,oy,k,k);for(let i=0;i<n;i++)s+=R(ox+i*k,oy+k,k,k);s+=dimH(ox+(n-2)*k,ox+(n-1)*k,oy+2*k+16,a+" cm",14);return S(n*k+30,2*k+50,s)},
+ /* Đề 3 */
+ oranges:(n,m)=>{const P=[[40,40],[90,30],[55,85],[105,80],[150,45]];let s="";for(let i=0;i<n;i++)s+=T(P[i][0],P[i][1],"🍊",{fs:46});const X=n>4?210:185;
+  s+=T(X,60,`× ${m} =`,{fs:40})+T(X+65,60,"Bao nhiêu quả",{fs:24,a:"start"})+T(X+240,60,"🍊",{fs:38,a:"start"})+T(X+290,60,"?",{fs:40,a:"start"});return S(X+320,120,s)},
+ lion:(dots)=>{let s=`<ellipse cx="150" cy="120" rx="95" ry="45" fill="#f3ead8" stroke="#b9a98a" stroke-width="2"/><circle cx="235" cy="75" r="48" fill="#ecd9b0" stroke="#b9a98a" stroke-width="2"/><circle cx="240" cy="78" r="30" fill="#f6ecd6" stroke="#b9a98a" stroke-width="2"/>`;
   for(const x of [85,120,185,215])s+=`<rect x="${x}" y="150" width="16" height="45" rx="6" fill="#f3ead8" stroke="#b9a98a" stroke-width="2"/>`;
-  s+=`<path d="M58 110 Q20 90 30 60" stroke="#b9a98a" stroke-width="5" fill="none"/>`;
-  for(const[x,y]of[[245,62],[260,88],[232,100],[205,90],[180,108],[150,118],[115,112],[95,135],[200,140]])s+=`<circle cx="${x}" cy="${y}" r="6" fill="#111"/>`;
-  return S(300,205,s)},
- fan:()=>{let s=`<polygon points="20,20 300,20 160,170" fill="#fff" stroke="#1f2a44" stroke-width="3"/>`;for(const x of [95,160,230])s+=L(x,20,160,170,{sw:3});
-  [[70,"1"],[130,"2"],[190,"3"],[250,"4"]].forEach(([x,t])=>s+=T(x,38,t,{fs:16}));return S(320,180,s)},
- scarf:()=>`${S(360,140,`<polygon points="20,25 340,25 180,125" fill="#d33b2c" stroke="#8f1d14" stroke-width="2"/>`+T(180,12,"10 dm",{fs:16})+T(78,92,"6 dm",{fs:16})+T(282,92,"6 dm",{fs:16}))}`,
- menu:()=>{const it=[["🍦",10,"Kem vani"],["🧋",25,"Trà sữa trân châu|ngũ cốc đường đen"],["🍹",25,"Hồng trà|chanh vàng"],["🧋",28,"Trà sữa Mochi|thạch quế hoa"],["🥤",25,"Cafe kem trân châu|đường đen"],["☕",20,"Cafe sữa|Mochi"],["🧋",25,"Trà sữa trân châu|đường đen"],["🍹",25,"Hồng trà dâu tằm|thạch quế hoa"]];let s="";
-  it.forEach(([e,p,n],i)=>{const x=8+(i%4)*150,y=8+Math.floor(i/4)*150;s+=R(x,y,140,140,{f:"#fff",rx:12,sw:2,s:"#d9e4f2"})+T(x+45,y+45,e,{fs:44})+T(x+110,y+40,p,{fs:30,c:"#e04848"});n.split("|").forEach((l,j)=>s+=T(x+70,y+98+j*17,l,{fs:13}))});
-  return S(616,316,s)},
- rook:()=>S(212,172,grid(5,4,40,{fill:(r,c)=>(r+c)%2?"#1f6b45":"#fff",sw:2})+T(66,68,"♜",{fs:32})),
- donut:()=>S(150,150,R(10,10,130,130,{f:"#c9945c",rx:10})+[[45,45],[105,45],[45,105],[105,105]].map(([x,y])=>R(x-28,y-28,56,56,{f:"#f4e3c8",rx:6,sw:2})+T(x,y+2,"🍩",{fs:38})).join("")),
- ink:()=>{const c=50;let s=`<polygon points="82,50 120,28 160,38 212,25 232,62 222,100 238,132 212,165 170,178 120,165 80,168 78,125 88,98 70,70" fill="#5b8fd6" stroke="#5b8fd6" stroke-width="14" stroke-linejoin="round"/>`;
-  for(let i=0;i<=6;i++)s+=L(i*c,0,i*c,4*c,{sw:3,s:"#1d3f8a"});for(let j=0;j<=4;j++)s+=L(0,j*c,6*c,j*c,{sw:3,s:"#1d3f8a"});return S(300,200,s)},
- fold:()=>{let s=AR+R(20,20,150,190,{f:"#f6ecd2"})+L(170,10,170,220,{dash:"7 5",s:"#e04848",sw:3})+T(170,232,"nếp gấp",{fs:14,c:"#e04848"});
-  s+=R(126,95,44,44,{f:"#ffffff",dash:"6 4",sw:2})+dimH(126,170,85,"2 cm",-10)+dimV(116,95,139,"2 cm",-6,"end")+T(150,170,"✂️",{fs:22});
-  s+=T(285,90,"Gấp đôi tờ giấy,",{fs:15})+T(285,112,"cắt hình vuông",{fs:15})+T(285,134,"cạnh 2 cm ở nếp gấp",{fs:15});return S(380,245,s)},
- family:()=>{const p=[["👦","Nam",11,46],["👧","Mai",8,40],["👧","Lan",14,52],["👩","Mẹ",36,66],["👨","Bố",40,70]];let s="";
-  p.forEach(([e,n,a,f],i)=>{const x=55+i*105;s+=T(x,130-f/2,e,{fs:f})+T(x,40,a+" tuổi",{fs:16,c:"#e04848"})+T(x,160,n,{fs:16})});return S(540,175,s)},
- road:()=>{const P=[[40,160],[200,70],[290,150],[500,45]];let s=`<polyline points="${P.map(p=>p.join(",")).join(" ")}" fill="none" stroke="#1f2a44" stroke-width="5" stroke-linejoin="round"/>`;
+  s+=`<path d="M58 110 Q20 90 30 60" stroke="#b9a98a" stroke-width="5" fill="none"/>`;for(const[x,y]of dots)s+=`<circle cx="${x}" cy="${y}" r="6" fill="#111"/>`;return S(300,205,s)},
+ fan:(p)=>{let s=`<polygon points="20,20 300,20 160,170" fill="#fff" stroke="#1f2a44" stroke-width="3"/>`;const w=280/p;for(let i=1;i<p;i++)s+=L(20+i*w,20,160,170,{sw:3});for(let i=0;i<p;i++)s+=T(20+(i+.5)*w,38,i+1,{fs:16});return S(320,180,s)},
+ scarf:(a,b)=>S(360,140,`<polygon points="20,25 340,25 180,125" fill="#d33b2c" stroke="#8f1d14" stroke-width="2"/>`+T(180,12,a+" dm",{fs:16})+T(78,92,b+" dm",{fs:16})+T(282,92,b+" dm",{fs:16})),
+ menu:(items)=>{let s="";items.forEach(([e,p,n],i)=>{const x=8+(i%4)*150,y=8+Math.floor(i/4)*150;s+=R(x,y,140,140,{f:"#fff",rx:12,sw:2,s:"#d9e4f2"})+T(x+45,y+45,e,{fs:44})+T(x+110,y+40,p,{fs:30,c:"#e04848"});n.split("|").forEach((l,j)=>s+=T(x+70,y+98+j*17,l,{fs:13}))});return S(616,316,s)},
+ donut:(k)=>{const g=k<=4?2:3,c=Math.ceil(k/g),cw=60;let s=R(10,10,c*cw+10,g*cw+10,{f:"#c9945c",rx:10});let i=0;for(let r=0;r<g;r++)for(let cc=0;cc<c;cc++){if(i++>=k)break;const x=15+cc*cw,y=15+r*cw;s+=R(x,y,cw-5,cw-5,{f:"#f4e3c8",rx:6,sw:2})+T(x+27,y+29,"🍩",{fs:36})}return S(c*cw+30,g*cw+30,s)},
+ ink:(pts,cols,rows)=>{const c=50;let s=`<polygon points="${pts.map(p=>p.join(",")).join(" ")}" fill="#5b8fd6" stroke="#5b8fd6" stroke-width="14" stroke-linejoin="round"/>`;
+  for(let i=0;i<=cols;i++)s+=L(i*c,0,i*c,rows*c,{sw:3,s:"#1d3f8a"});for(let j=0;j<=rows;j++)s+=L(0,j*c,cols*c,j*c,{sw:3,s:"#1d3f8a"});return S(cols*c,rows*c,s)},
+ fold:(a)=>{let s=AR+R(20,20,150,190,{f:"#f6ecd2"})+L(170,10,170,220,{dash:"7 5",s:"#e04848",sw:3})+T(170,232,"nếp gấp",{fs:14,c:"#e04848"});
+  s+=R(126,95,44,44,{f:"#ffffff",dash:"6 4",sw:2})+dimH(126,170,85,a+" cm",-10)+dimV(116,95,139,a+" cm",-6,"end")+T(150,170,"✂️",{fs:22});
+  s+=T(285,90,"Gấp đôi tờ giấy,",{fs:15})+T(285,112,"cắt hình vuông",{fs:15})+T(285,134,`cạnh ${a} cm ở nếp gấp`,{fs:15});return S(380,245,s)},
+ family:(ages)=>{const p=[["👦","Nam",46],["👧","Mai",40],["👧","Lan",52],["👩","Mẹ",66],["👨","Bố",70]];let s="";p.forEach(([e,n,f],i)=>{const x=55+i*105;s+=T(x,130-f/2,e,{fs:f})+T(x,40,ages[i]+" tuổi",{fs:16,c:"#e04848"})+T(x,160,n,{fs:16})});return S(540,175,s)},
+ road:(a,b,c)=>{const P=[[40,160],[200,70],[290,150],[500,45]];let s=`<polyline points="${P.map(p=>p.join(",")).join(" ")}" fill="none" stroke="#1f2a44" stroke-width="5" stroke-linejoin="round"/>`;
   s+=T(40,135,"🏠",{fs:30})+T(40,185,"Nhà Tùng",{fs:14})+T(200,42,"⚽",{fs:26})+T(200,18,"Sân bóng",{fs:14})+T(290,178,"📚",{fs:26})+T(290,202,"Thư viện",{fs:14})+T(500,22,"🏫",{fs:30})+T(500,72,"Trường học",{fs:14});
-  s+=T(105,100,"3 km",{fs:16,c:"#2b6fe0"})+T(260,95,"2 km",{fs:16,c:"#2b6fe0"})+T(395,80,"4 km",{fs:16,c:"#2b6fe0"});return S(560,215,s)},
+  s+=T(105,100,a+" km",{fs:16,c:"#2b6fe0"})+T(260,95,b+" km",{fs:16,c:"#2b6fe0"})+T(395,80,c+" km",{fs:16,c:"#2b6fe0"});return S(560,215,s)},
 };
 
-/* ===================== Đề và đáp án =====================
- parts: {k:"num",lab,unit,ans} | {k:"pick",lab,opts,ans}  — mỗi ô 1 điểm */
-const N=(lab,ans,unit="",pre="")=>({k:"num",lab,ans,unit,pre});
+/* ===================== Đề =====================
+ Mỗi câu: {n, gen(R)} → {t, pic, parts, sol, nums, steps}
+ parts: {k:"num",lab,unit,ans} | {k:"pick",lab,opts,ans} — mỗi ô 1 điểm
+ steps: các bước phép tính mẫu; nums: số được dùng trong phép tính */
+const N=(lab,ans,unit="")=>({k:"num",lab,ans,unit});
 const P=(lab,opts,ans)=>({k:"pick",lab,opts,ans});
+const Qo=(o)=>Object.assign({pic:"",nums:[],imp:[],steps:[]},o);
+const NAMES=["Minh","Nam","Tuấn","Hải","Lan","Mai","Hoa","Bình","Khoa","Linh"];
+/* lưới có một miếng gộp, khác hình gốc */
+function holeGrid(R,orig,sizes,shapes){return draw(R,orig,R=>{const n=R.pick(sizes);const [w,h]=R.pick(shapes);return{c:n,r:n,h:{r:R.ri(0,n-h),c:R.ri(0,n-w),w,h}}})}
+
 const SETS={
 d1:{ic:"📝",title:"Đề 1 – Thi chuyên đề lần 2",short:"Đề 1",desc:"12 câu trắc nghiệm + 3 bài tự luận",qs:[
- {n:"Câu 1",t:"Điền số thích hợp vào dấu <b>?</b>",pic:"chain",parts:[N("Số ở dấu ? là",24)],
-  sol:["Mỗi số hơn số trước 2: 12, 14, 16, 18.","Các số tiếp theo: 18 + 2 = 20, 20 + 2 = 22, 22 + 2 = 24.","Số ở dấu ? là 24."]},
- {n:"Câu 2",t:"Chú Chuột làm rơi các tấm thẻ như hình. <b>Hiệu</b> giữa số lớn nhất và số nhỏ nhất trên các tấm thẻ là bao nhiêu?",pic:"cards",parts:[N("Hiệu là",77)],
-  sol:["Số lớn nhất là 95. Số nhỏ nhất là 18.","Hiệu: 95 − 18 = 77."]},
- {n:"Câu 3",t:"Tổng của hai số là <b>77</b>. Nếu bớt số hạng thứ nhất đi <b>19</b> đơn vị và giữ nguyên số hạng thứ hai thì tổng hai số khi đó là bao nhiêu?",parts:[N("Tổng mới là",58)],
-  sol:["Một số hạng bớt đi 19 thì tổng cũng bớt đi 19.","Tổng mới: 77 − 19 = 58."]},
- {n:"Câu 4",t:"Trong lịch sử Việt Nam, nhà Hồ là triều đại tồn tại ngắn nhất, chỉ khoảng <b>7 năm</b>. Nhà Ngô tồn tại lâu hơn nhà Hồ <b>19 năm</b>. Hỏi nhà Ngô đã tồn tại bao nhiêu năm?",parts:[N("Nhà Ngô tồn tại",26,"năm")],
-  sol:["Nhà Ngô tồn tại: 7 + 19 = 26 (năm)."]},
- {n:"Câu 5",t:"Cân bên trái chỉ <b>74 kg</b>. Tìm số chỉ của cân bên phải.<br><small>(Cân trái: mèo, chó và quả cân 5 kg. Cân phải: mèo, chó và quả cân 17 kg.)</small>",pic:"scales",parts:[N("Cân bên phải chỉ",86,"kg")],
-  sol:["Mèo và chó nặng: 74 − 5 = 69 (kg).","Cân bên phải: 69 + 17 = 86 (kg).","(Viết gọn: 74 − 5 + 17 = 86 kg.)"]},
- {n:"Câu 6",t:"Hiệu hai số là <b>69</b>. Nếu <b>tăng số trừ</b> thêm 18 đơn vị và giữ nguyên số bị trừ thì hiệu mới bằng bao nhiêu?",parts:[N("Hiệu mới là",51)],
-  sol:["Số trừ tăng thêm 18 tức là phải trừ đi thêm 18 nữa, nên hiệu bớt đi 18.","Hiệu mới: 69 − 18 = 51."]},
- {n:"Câu 7",t:"Ở Hà Nội, đường Vành đai 3 dài <b>65 km</b>. Vành đai 2 <b>ngắn hơn</b> Vành đai 3 là <b>21 km</b>, nhưng <b>dài hơn</b> Vành đai 1 là <b>29 km</b>. Hỏi Vành đai 1 dài bao nhiêu ki-lô-mét?",parts:[N("Vành đai 1 dài",15,"km")],
-  sol:["Vành đai 2 dài: 65 − 21 = 44 (km).","Vành đai 1 dài: 44 − 29 = 15 (km)."]},
- {n:"Câu 8",t:"Lúc đầu, số sóc <b>nhiều hơn</b> số gấu <b>17 con</b>. Harry Potter biến <b>5 con sóc thành gấu</b>. Hỏi lúc này số sóc nhiều hơn số gấu bao nhiêu con?",parts:[N("Sóc nhiều hơn gấu",7,"con")],
-  sol:["Sóc bớt đi 5 con: sóc chỉ còn nhiều hơn gấu 17 − 5 = 12 con.","Gấu lại có thêm 5 con: 12 − 5 = 7.","Lúc này sóc nhiều hơn gấu 7 con. (Viết gọn: 17 − 5 − 5 = 7.)"]},
- {n:"Câu 9",t:"Tìm số ở dấu <b>?</b> sao cho <b>tổng ba ô liền nhau</b> luôn bằng <b>14</b>.",pic:"wheel",parts:[N("Số ở dấu ? là",4)],
-  sol:["Ô nằm giữa 7 và 3: 14 − 7 − 3 = 4.","Tổng ba ô liền nhau luôn là 14 nên các số lặp lại theo vòng: 7, 4, 3, 7, 4, 3, …","Đếm theo chiều kim đồng hồ từ ô số 7: 7, 4, 3, 7, 4, 3, 7, 4 → ô ? là 4."]},
- {n:"Câu 10",t:"Bốn bạn cùng ăn kem. Minh ăn nhiều kem hơn Nam. Tuấn ăn nhiều kem hơn Hải nhưng ăn ít kem hơn Nam. Hỏi <b>ai ăn kem ít nhất</b>?",parts:[P("Bạn ăn ít nhất là",["Minh","Nam","Tuấn","Hải"],"Hải")],
-  sol:["Minh nhiều hơn Nam.","Nam nhiều hơn Tuấn (vì Tuấn ăn ít hơn Nam).","Tuấn nhiều hơn Hải.","Xếp từ nhiều đến ít: Minh, Nam, Tuấn, Hải → Hải ăn ít nhất."]},
- {n:"Câu 11",t:"Dựa vào hình, em hãy cho biết <b>Nam hay Minh cao hơn</b>? Cao hơn bao nhiêu xăng-ti-mét?",pic:"heights",parts:[P("Bạn cao hơn là",["Nam","Minh"],"Minh"),N("Cao hơn",3,"cm")],
-  sol:["Hình trái: Nam đứng trên hộp 8 cm mà chỉ cao hơn Hùng 3 cm, nên Hùng cao hơn Nam: 8 − 3 = 5 (cm).","Hình phải: Hùng đứng trên hộp 5 cm thì cao hơn Minh 7 cm, nên Hùng cao hơn Minh: 7 − 5 = 2 (cm).","Hùng hơn Nam 5 cm, hơn Minh 2 cm, nên Minh cao hơn Nam: 5 − 2 = 3 (cm)."]},
- {n:"Câu 12",t:"Trong một cuộc chạy đua, Gấu bắt đầu chạy <b>trước Hổ 5 phút</b>, nhưng bắt đầu <b>sau Khỉ 3 phút</b>. Gấu dừng chạy <b>sớm hơn Khỉ 2 phút</b> và <b>sớm hơn Hổ 5 phút</b>. Hỏi thời gian chạy của Khỉ dài hơn thời gian chạy của Hổ bao nhiêu phút?",parts:[N("Khỉ chạy lâu hơn Hổ",5,"phút")],
-  sol:["Khỉ bắt đầu trước Hổ: 3 + 5 = 8 (phút).","Khỉ dừng sớm hơn Hổ: 5 − 2 = 3 (phút).","Khỉ bắt đầu sớm hơn Hổ 8 phút nên chạy lâu hơn 8 phút, nhưng lại dừng sớm hơn 3 phút nên bớt đi 3 phút.","Khỉ chạy lâu hơn Hổ: 8 − 3 = 5 (phút)."]},
- {n:"Tự luận 1",t:"Trong một ngày Minh uống 2 lon nước:<ul><li>1 lon Coca-Cola có <b>35 gam</b> đường.</li><li>1 lon Fanta cam có ít đường hơn lon Coca-Cola <b>20 gam</b>.</li></ul>a) 1 lon Fanta cam có bao nhiêu gam đường?<br>b) Tổ chức Y tế Thế giới (WHO) khuyên mỗi người chỉ nên ăn khoảng <b>25 gam</b> đường mỗi ngày. Hỏi Minh đã uống <b>vượt</b> mức đường khuyên dùng bao nhiêu gam?",
-  parts:[N("a) Lon Fanta có",15,"gam"),N("b) Minh uống vượt",25,"gam")],
-  sol:["a) Lon Fanta có: 35 − 20 = 15 (gam).","b) Minh uống tất cả: 35 + 15 = 50 (gam).","Minh uống vượt: 50 − 25 = 25 (gam)."]},
- {n:"Tự luận 2",t:"Đội A chuyển <b>8 công nhân nữ</b> và một số công nhân nam sang đội B. Biết số công nhân nữ được chuyển <b>nhiều hơn</b> số công nhân nam <b>3 người</b>.<br>a) Có tất cả bao nhiêu công nhân được chuyển sang đội B?<br>b) Lúc đầu, đội A nhiều hơn đội B <b>30 người</b>. Hỏi sau khi chuyển, đội A nhiều hơn đội B bao nhiêu công nhân?",
-  parts:[N("a) Số công nhân được chuyển",13,"người"),N("b) Đội A nhiều hơn đội B",4,"người")],
-  sol:["a) Số công nhân nam được chuyển: 8 − 3 = 5 (người).","Tất cả được chuyển: 8 + 5 = 13 (người).","b) Đội A bớt đi 13 người nên chỉ còn nhiều hơn 30 − 13 = 17 người.","Đội B lại có thêm 13 người: 17 − 13 = 4 (người). (Viết gọn: 30 − 13 − 13 = 4.)"]},
- {n:"Tự luận 3",t:"Có <b>15 bạn</b> đứng thành một hàng ngang.<br>Lượt 1: bắt đầu từ bạn ngoài cùng <b>bên trái</b>, các bạn lần lượt hô <b>1, 2, 1, 2, …</b><br>Lượt 2: bắt đầu từ bạn ngoài cùng <b>bên phải</b>, các bạn lần lượt hô <b>1, 2, 3, 1, 2, 3, …</b><br>a) Có bao nhiêu bạn hô số 1 ở lượt 1?<br>b) Có bao nhiêu bạn hô số 2 ở <b>cả hai</b> lượt?",pic:"kids15",
-  parts:[N("a) Số bạn hô 1 ở lượt 1",8,"bạn"),N("b) Số bạn hô 2 ở cả hai lượt",3,"bạn")],
-  sol:["Đánh số các bạn từ trái sang phải: 1, 2, 3, …, 15.","a) Lượt 1, các bạn số lẻ hô 1: 1, 3, 5, 7, 9, 11, 13, 15 → 8 bạn.","b) Lượt 1, các bạn hô 2: 2, 4, 6, 8, 10, 12, 14.","Lượt 2 (đếm từ bên phải), các bạn hô 2: 14, 11, 8, 5, 2.","Hô 2 cả hai lượt: bạn số 2, 8, 14 → 3 bạn."]},
+ {n:"Câu 1",gen:R=>{const p=draw(R,{a:12,d:2},R=>({a:R.ri(1,30),d:R.pick([2,3,4,5,10])}),p=>p.a+6*p.d<=100);const v=i=>p.a+i*p.d;
+  return Qo({t:"Điền số thích hợp vào dấu <b>?</b>",pic:PIC.chain([v(0),v(1),v(2),v(3),"","","?"]),parts:[N("Số ở dấu ? là",v(6))],
+   sol:[`Mỗi số hơn số trước ${p.d}: ${v(0)}, ${v(1)}, ${v(2)}, ${v(3)}.`,`Các số tiếp theo: ${v(3)} + ${p.d} = ${v(4)}, ${v(4)} + ${p.d} = ${v(5)}, ${v(5)} + ${p.d} = ${v(6)}.`,`Số ở dấu ? là ${v(6)}.`]})}},
+ {n:"Câu 2",gen:R=>{const v=draw(R,[31,42,95,67,18],R=>{const s=new Set();while(s.size<5)s.add(R.ri(10,99));return[...s]});const mx=Math.max(...v),mn=Math.min(...v),st=[E(mx,"−",mn)];
+  return Qo({t:"Chú Chuột làm rơi các tấm thẻ như hình. <b>Hiệu</b> giữa số lớn nhất và số nhỏ nhất trên các tấm thẻ là bao nhiêu?",pic:PIC.cards(v),parts:[N("Hiệu là",mx-mn)],nums:v,steps:st,
+   sol:[`Số lớn nhất là ${mx}. Số nhỏ nhất là ${mn}.`,`Hiệu: ${eqText(st[0])}.`]})}},
+ {n:"Câu 3",gen:R=>{const p=draw(R,{S:77,k:19},R=>{const S=R.ri(40,99);return{S,k:R.ri(5,S-10)}});const st=[E(p.S,"−",p.k)];
+  return Qo({t:`Tổng của hai số là <b>${p.S}</b>. Nếu bớt số hạng thứ nhất đi <b>${p.k}</b> đơn vị và giữ nguyên số hạng thứ hai thì tổng hai số khi đó là bao nhiêu?`,parts:[N("Tổng mới là",st[0][3])],nums:[p.S,p.k],steps:st,
+   sol:[`Một số hạng bớt đi ${p.k} thì tổng cũng bớt đi ${p.k}.`,`Tổng mới: ${eqText(st[0])}.`]})}},
+ {n:"Câu 4",gen:R=>{const p=draw(R,{a:7,b:19},R=>({a:R.ri(3,30),b:R.ri(5,25)}),p=>p.a+p.b<=50);const st=[E(p.a,"+",p.b)];
+  const t=R?`Bác Ba đã làm thợ mộc <b>${p.a} năm</b>. Bác Tư làm thợ mộc lâu hơn bác Ba <b>${p.b} năm</b>. Hỏi bác Tư đã làm thợ mộc bao nhiêu năm?`
+   :`Trong lịch sử Việt Nam, nhà Hồ là triều đại tồn tại ngắn nhất, chỉ khoảng <b>7 năm</b>. Nhà Ngô tồn tại lâu hơn nhà Hồ <b>19 năm</b>. Hỏi nhà Ngô đã tồn tại bao nhiêu năm?`;
+  return Qo({t,parts:[N(R?"Bác Tư làm thợ mộc":"Nhà Ngô tồn tại",st[0][3],"năm")],nums:[p.a,p.b],steps:st,sol:[`${R?"Bác Tư làm thợ mộc":"Nhà Ngô tồn tại"}: ${eqText(st[0])} (năm).`]})}},
+ {n:"Câu 5",gen:R=>{const p=draw(R,{L:74,w1:5,w2:17},R=>{const w1=R.ri(2,15);return{L:R.ri(40,85),w1,w2:R.ri(w1+2,25)}},p=>p.L-p.w1+p.w2<=100);const st=[E(p.L,"−",p.w1)];st.push(E(st[0][3],"+",p.w2));
+  return Qo({t:`Cân bên trái chỉ <b>${p.L} kg</b>. Tìm số chỉ của cân bên phải.<br><small>(Cân trái: mèo, chó và quả cân ${p.w1} kg. Cân phải: mèo, chó và quả cân ${p.w2} kg.)</small>`,pic:PIC.scales(p.L,p.w1,p.w2),parts:[N("Cân bên phải chỉ",st[1][3],"kg")],nums:[p.L,p.w1,p.w2],steps:st,
+   sol:[`Mèo và chó nặng: ${eqText(st[0])} (kg).`,`Cân bên phải: ${eqText(st[1])} (kg).`]})}},
+ {n:"Câu 6",gen:R=>{const p=draw(R,{D:69,k:18},R=>{const D=R.ri(30,99);return{D,k:R.ri(5,D-10)}});const st=[E(p.D,"−",p.k)];
+  return Qo({t:`Hiệu hai số là <b>${p.D}</b>. Nếu <b>tăng số trừ</b> thêm ${p.k} đơn vị và giữ nguyên số bị trừ thì hiệu mới bằng bao nhiêu?`,parts:[N("Hiệu mới là",st[0][3])],nums:[p.D,p.k],steps:st,
+   sol:[`Số trừ tăng thêm ${p.k} tức là phải trừ đi thêm ${p.k} nữa, nên hiệu bớt đi ${p.k}.`,`Hiệu mới: ${eqText(st[0])}.`]})}},
+ {n:"Câu 7",gen:R=>{const p=draw(R,{C:65,x:21,y:29},R=>{const C=R.ri(40,95),x=R.ri(5,C-20);return{C,x,y:R.ri(5,C-x-5)}});const st=[E(p.C,"−",p.x)];st.push(E(st[0][3],"−",p.y));
+  const t=R?`Có ba sợi dây đỏ, xanh, vàng. Dây vàng dài <b>${p.C} cm</b>. Dây xanh <b>ngắn hơn</b> dây vàng <b>${p.x} cm</b>, nhưng <b>dài hơn</b> dây đỏ <b>${p.y} cm</b>. Hỏi dây đỏ dài bao nhiêu xăng-ti-mét?`
+   :`Ở Hà Nội, đường Vành đai 3 dài <b>65 km</b>. Vành đai 2 <b>ngắn hơn</b> Vành đai 3 là <b>21 km</b>, nhưng <b>dài hơn</b> Vành đai 1 là <b>29 km</b>. Hỏi Vành đai 1 dài bao nhiêu ki-lô-mét?`;
+  const u=R?"cm":"km",A=R?["Dây xanh","Dây đỏ"]:["Vành đai 2","Vành đai 1"];
+  return Qo({t,parts:[N(A[1]+" dài",st[1][3],u)],nums:[p.C,p.x,p.y],steps:st,sol:[`${A[0]} dài: ${eqText(st[0])} (${u}).`,`${A[1]} dài: ${eqText(st[1])} (${u}).`]})}},
+ {n:"Câu 8",gen:R=>{const p=draw(R,{d:17,k:5},R=>{const d=R.ri(11,40);return{d,k:R.ri(2,Math.floor((d-1)/2))}});const st=[E(p.d,"−",p.k)];st.push(E(st[0][3],"−",p.k));
+  return Qo({t:`Lúc đầu, số sóc <b>nhiều hơn</b> số gấu <b>${p.d} con</b>. Harry Potter biến <b>${p.k} con sóc thành gấu</b>. Hỏi lúc này số sóc nhiều hơn số gấu bao nhiêu con?`,parts:[N("Sóc nhiều hơn gấu",st[1][3],"con")],nums:[p.d,p.k],imp:[2],steps:st,
+   sol:[`Sóc bớt đi ${p.k} con: sóc chỉ còn nhiều hơn gấu ${eqText(st[0])} con.`,`Gấu lại có thêm ${p.k} con: ${eqText(st[1])}.`,`Lúc này sóc nhiều hơn gấu ${st[1][3]} con.`]})}},
+ {n:"Câu 9",gen:R=>{const p=draw(R,{x:7,y:4,z:3},R=>{const a=R.shuf([1,2,3,4,5,6,7,8,9]);return{x:a[0],y:a[1],z:a[2]}});const S0=p.x+p.y+p.z;const st=[E(S0,"−",p.x)];st.push(E(st[0][3],"−",p.z));
+  const lab={0:p.x,2:p.z,7:"?"};
+  return Qo({t:`Tìm số ở dấu <b>?</b> sao cho <b>tổng ba ô liền nhau</b> luôn bằng <b>${S0}</b>.`,pic:PIC.wheel(lab),parts:[N("Số ở dấu ? là",p.y)],nums:[S0,p.x,p.z],steps:st,
+   sol:[`Ô nằm giữa ${p.x} và ${p.z}: ${S0} − ${p.x} − ${p.z} = ${p.y}.`,`Tổng ba ô liền nhau luôn là ${S0} nên các số lặp lại theo vòng: ${p.x}, ${p.y}, ${p.z}, ${p.x}, ${p.y}, ${p.z}, …`,`Đếm theo chiều kim đồng hồ từ ô số ${p.x}: ${p.x}, ${p.y}, ${p.z}, ${p.x}, ${p.y}, ${p.z}, ${p.x}, ${p.y} → ô ? là ${p.y}.`]})}},
+ {n:"Câu 10",gen:R=>{const p=draw(R,{nm:["Minh","Nam","Tuấn","Hải"],most:false},R=>({nm:R.shuf(NAMES).slice(0,4),most:R.r()<.5}));const[A,B,C,D]=p.nm;
+  const opts=R?R.shuf(p.nm):["Minh","Nam","Tuấn","Hải"];const w=p.most?"nhiều nhất":"ít nhất";
+  return Qo({t:`Bốn bạn cùng ăn kem. ${A} ăn nhiều kem hơn ${B}. ${C} ăn nhiều kem hơn ${D} nhưng ăn ít kem hơn ${B}. Hỏi <b>ai ăn kem ${w}</b>?`,parts:[P(`Bạn ăn ${w} là`,opts,p.most?A:D)],
+   sol:[`${A} nhiều hơn ${B}.`,`${B} nhiều hơn ${C} (vì ${C} ăn ít hơn ${B}).`,`${C} nhiều hơn ${D}.`,`Xếp từ nhiều đến ít: ${A}, ${B}, ${C}, ${D} → ${p.most?A:D} ăn ${w}.`]})}},
+ {n:"Câu 11",gen:R=>{const p=draw(R,{b1:8,d1:3,b2:5,d2:7},R=>{const b1=R.ri(5,12),b2=R.ri(2,8);return{b1,d1:R.ri(1,b1-2),b2,d2:R.ri(b2+1,b2+9)}},p=>(p.b1-p.d1)!==(p.d2-p.b2));
+  const h1=p.b1-p.d1,h2=p.d2-p.b2,st=[E(p.b1,"−",p.d1),E(p.d2,"−",p.b2),h1>h2?E(h1,"−",h2):E(h2,"−",h1)],who=h1>h2?"Minh":"Nam",d=Math.abs(h1-h2);
+  return Qo({t:"Dựa vào hình, em hãy cho biết <b>Nam hay Minh cao hơn</b>? Cao hơn bao nhiêu xăng-ti-mét?",pic:PIC.heights(p.b1,p.d1,p.b2,p.d2),parts:[P("Bạn cao hơn là",["Nam","Minh"],who),N("Cao hơn",d,"cm")],nums:[p.b1,p.d1,p.b2,p.d2],steps:st,
+   sol:[`Hình trái: Nam đứng trên hộp ${p.b1} cm mà chỉ cao hơn Hùng ${p.d1} cm, nên Hùng cao hơn Nam: ${eqText(st[0])} (cm).`,`Hình phải: Hùng đứng trên hộp ${p.b2} cm thì cao hơn Minh ${p.d2} cm, nên Hùng cao hơn Minh: ${eqText(st[1])} (cm).`,
+    h1>h2?`Hùng hơn Nam ${h1} cm, hơn Minh ${h2} cm, nên Minh cao hơn Nam: ${eqText(st[2])} (cm).`:`Hùng hơn Nam ${h1} cm, hơn Minh ${h2} cm, nên Nam cao hơn Minh: ${eqText(st[2])} (cm).`]})}},
+ {n:"Câu 12",gen:R=>{const p=draw(R,{a:5,b:3,c:2,d:5},R=>{const c=R.ri(1,6);return{a:R.ri(1,9),b:R.ri(1,9),c,d:R.ri(c+1,c+8)}},p=>(p.a+p.b)>(p.d-p.c));
+  const st=[E(p.b,"+",p.a),E(p.d,"−",p.c)];st.push(E(st[0][3],"−",st[1][3]));
+  return Qo({t:`Trong một cuộc chạy đua, Gấu bắt đầu chạy <b>trước Hổ ${p.a} phút</b>, nhưng bắt đầu <b>sau Khỉ ${p.b} phút</b>. Gấu dừng chạy <b>sớm hơn Khỉ ${p.c} phút</b> và <b>sớm hơn Hổ ${p.d} phút</b>. Hỏi thời gian chạy của Khỉ dài hơn thời gian chạy của Hổ bao nhiêu phút?`,
+   parts:[N("Khỉ chạy lâu hơn Hổ",st[2][3],"phút")],nums:[p.a,p.b,p.c,p.d],steps:st,
+   sol:[`Khỉ bắt đầu trước Hổ: ${eqText(st[0])} (phút).`,`Khỉ dừng sớm hơn Hổ: ${eqText(st[1])} (phút).`,`Khỉ bắt đầu sớm hơn Hổ ${st[0][3]} phút nên chạy lâu hơn ${st[0][3]} phút, nhưng lại dừng sớm hơn ${st[1][3]} phút nên bớt đi ${st[1][3]} phút.`,`Khỉ chạy lâu hơn Hổ: ${eqText(st[2])} (phút).`]})}},
+ {n:"Tự luận 1",gen:R=>{const p=draw(R,{A:35,x:20,W:25},R=>{const A=R.ri(20,45);return{A,x:R.ri(5,A-5),W:R.pick([20,25,30])}},p=>2*p.A-p.x>p.W);
+  const st=[E(p.A,"−",p.x)];st.push(E(p.A,"+",st[0][3]));st.push(E(st[1][3],"−",p.W));
+  const t=R?`Trong một ngày Minh uống 2 cốc nước:<ul><li>1 cốc nước cam có <b>${p.A} gam</b> đường.</li><li>1 cốc trà sữa có ít đường hơn cốc nước cam <b>${p.x} gam</b>.</li></ul>a) Cốc trà sữa có bao nhiêu gam đường?<br>b) Mẹ dặn Minh mỗi ngày chỉ nên ăn khoảng <b>${p.W} gam</b> đường. Hỏi Minh đã uống <b>vượt</b> mức mẹ dặn bao nhiêu gam?`
+   :`Trong một ngày Minh uống 2 lon nước:<ul><li>1 lon Coca-Cola có <b>35 gam</b> đường.</li><li>1 lon Fanta cam có ít đường hơn lon Coca-Cola <b>20 gam</b>.</li></ul>a) 1 lon Fanta cam có bao nhiêu gam đường?<br>b) Tổ chức Y tế Thế giới (WHO) khuyên mỗi người chỉ nên ăn khoảng <b>25 gam</b> đường mỗi ngày. Hỏi Minh đã uống <b>vượt</b> mức đường khuyên dùng bao nhiêu gam?`;
+  const nm=R?"Cốc trà sữa":"Lon Fanta";
+  return Qo({t,parts:[N(`a) ${nm} có`,st[0][3],"gam"),N("b) Minh uống vượt",st[2][3],"gam")],nums:[p.A,p.x,p.W],steps:st,
+   sol:[`a) ${nm} có: ${eqText(st[0])} (gam).`,`b) Minh uống tất cả: ${eqText(st[1])} (gam).`,`Minh uống vượt: ${eqText(st[2])} (gam).`]})}},
+ {n:"Tự luận 2",gen:R=>{const p=draw(R,{f:8,m:3,D:30},R=>{const f=R.ri(5,15),m=R.ri(1,f-2);const t=2*f-m;return{f,m,D:R.ri(2*t+2,Math.min(99,2*t+40))}},p=>p.D<=99);
+  const male=p.f-p.m,st=[E(p.f,"−",p.m),E(p.f,"+",male)];const t=st[1][3];st.push(E(p.D,"−",t));st.push(E(st[2][3],"−",t));
+  return Qo({t:`Đội A chuyển <b>${p.f} công nhân nữ</b> và một số công nhân nam sang đội B. Biết số công nhân nữ được chuyển <b>nhiều hơn</b> số công nhân nam <b>${p.m} người</b>.<br>a) Có tất cả bao nhiêu công nhân được chuyển sang đội B?<br>b) Lúc đầu, đội A nhiều hơn đội B <b>${p.D} người</b>. Hỏi sau khi chuyển, đội A nhiều hơn đội B bao nhiêu công nhân?`,
+   parts:[N("a) Số công nhân được chuyển",t,"người"),N("b) Đội A nhiều hơn đội B",st[3][3],"người")],nums:[p.f,p.m,p.D],imp:[2],steps:st,
+   sol:[`a) Số công nhân nam được chuyển: ${eqText(st[0])} (người).`,`Tất cả được chuyển: ${eqText(st[1])} (người).`,`b) Đội A bớt đi ${t} người nên chỉ còn nhiều hơn ${eqText(st[2])} người.`,`Đội B lại có thêm ${t} người: ${eqText(st[3])} (người).`]})}},
+ {n:"Tự luận 3",gen:R=>{const both=(n,q)=>{let c=0;for(let i=1;i<=n;i++)if(((i-1)%2)+1===2&&((n-i)%q)+1===2)c++;return c};const p=draw(R,{n:15,q:3},R=>({n:R.ri(10,20),q:R.pick([3,5])}),p=>both(p.n,p.q)>0);const{n,q}=p;
+  const c1=[],c2=[];for(let i=1;i<=n;i++){const a=((i-1)%2)+1,b=((n-i)%q)+1;if(a===1)c1.push(i);if(a===2&&b===2)c2.push(i)}
+  const seq2=Array.from({length:q},(_,i)=>i+1).join(", ");const r2=[];for(let i=n;i>=1;i--)if(((n-i)%q)+1===2)r2.push(i);
+  return Qo({t:`Có <b>${n} bạn</b> đứng thành một hàng ngang.<br>Lượt 1: bắt đầu từ bạn ngoài cùng <b>bên trái</b>, các bạn lần lượt hô <b>1, 2, 1, 2, …</b><br>Lượt 2: bắt đầu từ bạn ngoài cùng <b>bên phải</b>, các bạn lần lượt hô <b>${seq2}, ${seq2}, …</b><br>a) Có bao nhiêu bạn hô số 1 ở lượt 1?<br>b) Có bao nhiêu bạn hô số 2 ở <b>cả hai</b> lượt?`,pic:PIC.kids(n),
+   parts:[N("a) Số bạn hô 1 ở lượt 1",c1.length,"bạn"),N("b) Số bạn hô 2 ở cả hai lượt",c2.length,"bạn")],
+   sol:[`Đánh số các bạn từ trái sang phải: 1, 2, 3, …, ${n}.`,`a) Lượt 1, các bạn số lẻ hô 1: ${c1.join(", ")} → ${c1.length} bạn.`,`b) Lượt 1, các bạn số chẵn hô 2.`,`Lượt 2 (đếm từ bên phải), các bạn hô 2: ${r2.join(", ")}.`,`Hô 2 cả hai lượt (số chẵn trong dãy trên): ${c2.length?c2.join(", "):"không có"} → ${c2.length} bạn.`]})}},
 ]},
 d3:{ic:"🦁",title:"Đề 3 – Thi chuyên đề lần 3",short:"Đề 3",desc:"12 câu trắc nghiệm + 3 bài tự luận",qs:[
- {n:"Câu 1",t:"Hình có 4 quả cam. Lấy 4 quả cam nhân 3 thì được bao nhiêu quả cam?",pic:"oranges",parts:[N("Có",12,"quả")],
-  sol:["Có 4 quả cam, nhân 3: 4 × 3 = 12 (quả)."]},
- {n:"Câu 2",t:"Mỗi chấm đen ở hình bên là một ngôi sao của chòm sao <b>Sư Tử</b> (Leo). Chòm sao Sư Tử có bao nhiêu ngôi sao?",pic:"lion",parts:[N("Có",9,"ngôi sao")],
-  sol:["Đếm các chấm đen trên hình: có 9 chấm.","Chòm sao Sư Tử có 9 ngôi sao."]},
- {n:"Câu 3",t:"Hình bên có bao nhiêu hình tam giác?",pic:"fan",parts:[N("Có",10,"hình tam giác")],
-  sol:["Tam giác 1 phần: 4 (phần 1, 2, 3, 4).","Tam giác ghép 2 phần: 3 (1+2, 2+3, 3+4).","Tam giác ghép 3 phần: 2 (1+2+3, 2+3+4).","Tam giác to cả 4 phần: 1.","Tất cả: 4 + 3 + 2 + 1 = 10 hình tam giác."]},
- {n:"Câu 4",t:"Hình bên là chiếc khăn quàng đỏ khi mở ra. Tính <b>chu vi</b> chiếc khăn quàng đỏ.",pic:"scarf",parts:[N("Chu vi",22,"dm")],
-  sol:["Chu vi là tổng độ dài các cạnh.","10 + 6 + 6 = 22 (dm)."]},
- {n:"Câu 5",t:"Sáng chủ nhật, Phúc được bố mẹ đưa đi uống trà sữa. Phúc chọn <b>trà sữa trân châu ngũ cốc đường đen</b>, mẹ chọn <b>hồng trà chanh vàng</b>, bố chọn <b>cafe sữa Mochi</b> (giá tính bằng nghìn đồng). Bố đưa cô bán hàng <b>100 nghìn đồng</b>. Cô phải trả lại bao nhiêu tiền?",pic:"menu",parts:[N("Cô trả lại",30,"nghìn đồng")],
-  sol:["Trà sữa trân châu ngũ cốc đường đen: 25. Hồng trà chanh vàng: 25. Cafe sữa Mochi: 20.","Nhà Phúc phải trả: 25 + 25 + 20 = 70 (nghìn đồng).","Cô trả lại: 100 − 70 = 30 (nghìn đồng)."]},
- {n:"Câu 6",t:"Có bao nhiêu hình vuông <b>chứa quân xe</b> ♜?",pic:"rook",parts:[N("Có",11,"hình vuông")],
-  sol:["Hình vuông 1 ô chứa quân xe: 1.","Hình vuông 2×2 chứa quân xe: 4.","Hình vuông 3×3 chứa quân xe: 4.","Hình vuông 4×4 chứa quân xe: 2.","Tất cả: 1 + 4 + 4 + 2 = 11 hình vuông."]},
- {n:"Câu 7",t:"Hai năm sau khi lên ngôi, vua Lý Thái Tổ xây xong Hoàng thành Thăng Long. Mười bảy năm sau khi xây xong, ông qua đời ở tuổi <b>54</b>. Hỏi ông lên ngôi vua năm bao nhiêu tuổi?",parts:[N("Ông lên ngôi năm",35,"tuổi")],
-  sol:["Lúc xây xong Hoàng thành, ông: 54 − 17 = 37 (tuổi).","Lúc lên ngôi, ông: 37 − 2 = 35 (tuổi).","(Viết gọn: 54 − 17 − 2 = 35.)"]},
- {n:"Câu 8",t:"Mẹ Minh mua <b>8 hộp bánh</b>, mỗi hộp có <b>4 chiếc</b> như hình. Mẹ biếu ông <b>2 hộp</b>. Các hộp còn lại, mẹ lấy ở mỗi hộp <b>1 chiếc</b> cho nhà Minh ăn. Hỏi mẹ Minh còn lại bao nhiêu chiếc bánh?",pic:"donut",parts:[N("Còn lại",18,"chiếc")],
-  sol:["Sau khi biếu ông, mẹ còn: 8 − 2 = 6 (hộp).","Mỗi hộp lấy 1 chiếc, còn: 4 − 1 = 3 (chiếc).","Mẹ còn lại: 3 × 6 = 18 (chiếc)."]},
- {n:"Câu 9",t:"Nam làm đổ mực lên tờ giấy kẻ ô vuông như hình. Có bao nhiêu hình vuông nằm <b>hoàn toàn bên trong</b> vết mực?",pic:"ink",parts:[N("Có",5,"hình vuông")],
-  sol:["Các ô bị mực che kín hết: 4 ô (2 ô hàng 2 và 2 ô hàng 3, ở giữa).","Các ô ở rìa vết mực đều còn lộ một góc trắng, nên không tính.","4 ô đó ghép thành thêm 1 hình vuông to.","Tất cả: 4 + 1 = 5 hình vuông."]},
- {n:"Câu 10",t:"Lan đang đi từ tầng 1 lên tầng 2 thì thấy: phía sau có <b>7 bậc</b>, và để lên tầng 2 cũng cần <b>7 bậc nữa</b>. Hỏi để lên đến <b>tầng 4</b> thì Lan cần đi qua bao nhiêu bậc thang nữa?",parts:[N("Lan cần đi",37,"bậc")],
-  sol:["Phía sau Lan có 7 bậc, Lan đang đứng trên 1 bậc, phía trước còn 7 bậc. Vậy mỗi tầng có: 7 + 1 + 7 = 15 (bậc).","Lên tầng 2: còn 7 bậc. Lên tầng 3: thêm 15 bậc. Lên tầng 4: thêm 15 bậc.","Lan cần đi: 7 + 15 + 15 = 37 (bậc)."]},
- {n:"Câu 11",t:"Bạn Đức gấp đôi một tờ giấy, rồi cắt ở <b>ngay nếp gấp</b> một hình vuông cạnh <b>2 cm</b>. Tính chu vi phần bị cắt khi mở tờ giấy ra.",pic:"fold",parts:[N("Chu vi",12,"cm")],
-  sol:["Mở tờ giấy ra, phần bị cắt gồm 2 hình vuông cạnh 2 cm nằm sát nhau, thành hình chữ nhật dài 4 cm, rộng 2 cm.","Đi quanh phần bị cắt có 6 đoạn, mỗi đoạn 2 cm.","Chu vi: 2 + 2 + 2 + 2 + 2 + 2 = 12 (cm)."]},
- {n:"Câu 12",t:"Gia đình bạn Lan có 5 người, tuổi hiện nay như hình. Hỏi <b>mấy năm nữa</b> thì tổng số tuổi của bố và mẹ <b>hơn</b> tổng số tuổi của 3 con là <b>20 tuổi</b>?",pic:"family",parts:[N("Sau",23,"năm")],
-  sol:["Bố và mẹ: 36 + 40 = 76 (tuổi). Ba con: 11 + 8 + 14 = 33 (tuổi).","Bây giờ bố mẹ hơn ba con: 76 − 33 = 43 (tuổi).","Mỗi năm, bố mẹ thêm 2 tuổi (mỗi người 1), ba con thêm 3 tuổi. Vậy mỗi năm phần hơn bớt đi 1 tuổi.","Phần hơn cần bớt: 43 − 20 = 23 (tuổi), nên cần 23 năm nữa.","Thử lại: sau 23 năm, bố mẹ: 76 + 23 + 23 = 122 tuổi; ba con: 33 + 23 + 23 + 23 = 102 tuổi; 122 − 102 = 20 ✓."]},
- {n:"Tự luận 1",t:"Hiện nay em <b>8 tuổi</b>, chị <b>12 tuổi</b>. Hỏi <b>5 năm nữa</b> tổng số tuổi của hai chị em là bao nhiêu?",parts:[N("Tổng số tuổi",30,"tuổi")],
-  sol:["Tổng số tuổi bây giờ: 8 + 12 = 20 (tuổi).","5 năm nữa, mỗi người thêm 5 tuổi: 20 + 5 + 5 = 30 (tuổi)."]},
- {n:"Tự luận 2",t:"Con đường Tùng đi đến trường là đường gấp khúc như hình.<br>a) Tính quãng đường từ nhà Tùng đến trường.<br>b) Một ngày, Tùng đi từ nhà đến trường. Sau đó đến sân bóng tập bóng đá, tập xong lên thư viện đọc sách rồi về nhà. Hôm đó Tùng đi tất cả bao nhiêu ki-lô-mét?",pic:"road",
-  parts:[N("a) Từ nhà đến trường",9,"km"),N("b) Cả ngày Tùng đi",22,"km")],
-  sol:["a) Nhà → trường: 3 + 2 + 4 = 9 (km).","b) Trường → sân bóng (qua thư viện): 4 + 2 = 6 (km).","Sân bóng → thư viện: 2 km. Thư viện → nhà (qua sân bóng): 2 + 3 = 5 (km).","Cả ngày: 9 + 6 + 2 + 5 = 22 (km)."]},
- {n:"Tự luận 3",t:"Trường tiểu học Hạnh Phúc có phong trào “Kế hoạch nhỏ” thu gom giấy vụn. Hai bạn Trí và Đức thu gom được tổng cộng <b>36 kg</b> giấy. Nếu Đức thu gom <b>thêm 10 kg</b> và Trí <b>bớt đi 6 kg</b> thì số giấy của hai bạn bằng nhau. Hỏi mỗi bạn thu gom được bao nhiêu ki-lô-gam giấy?",
-  parts:[N("Trí",26,"kg"),N("Đức",10,"kg")],
-  sol:["Khi số giấy bằng nhau, tổng là: 36 + 10 − 6 = 40 (kg).","40 = 20 + 20, nên lúc đó mỗi bạn có 20 kg.","Trí thu gom: 20 + 6 = 26 (kg).","Đức thu gom: 20 − 10 = 10 (kg).","Thử lại: 26 + 10 = 36 ✓."]},
+ {n:"Câu 1",gen:R=>{const p=draw(R,{n:4,m:3},R=>({n:R.ri(2,5),m:R.ri(2,5)}));const st=[E(p.n,"×",p.m)];
+  return Qo({t:`Hình có ${p.n} quả cam. Lấy ${p.n} quả cam nhân ${p.m} thì được bao nhiêu quả cam?`,pic:PIC.oranges(p.n,p.m),parts:[N("Có",st[0][3],"quả")],nums:[p.n,p.m],steps:st,sol:[`${eqText(st[0])} (quả).`]})}},
+ {n:"Câu 2",gen:R=>{const POOL=[[245,62],[260,88],[232,100],[205,90],[180,108],[150,118],[115,112],[95,135],[200,140],[130,95],[160,140],[100,100],[175,128],[225,70]];
+  const dots=draw(R,POOL.slice(0,9),R=>R.shuf(POOL).slice(0,R.ri(7,12)),d=>d.length!==9);
+  const nm=R?"chòm sao này":"chòm sao Sư Tử";return Qo({t:R?"Mỗi chấm đen ở hình bên là một ngôi sao của một chòm sao. Chòm sao này có bao nhiêu ngôi sao?":"Mỗi chấm đen ở hình bên là một ngôi sao của chòm sao <b>Sư Tử</b> (Leo). Chòm sao Sư Tử có bao nhiêu ngôi sao?",pic:PIC.lion(dots),parts:[N("Có",dots.length,"ngôi sao")],sol:[`Đếm các chấm đen trên hình: có ${dots.length} chấm.`,`${nm[0].toUpperCase()+nm.slice(1)} có ${dots.length} ngôi sao.`]})}},
+ {n:"Câu 3",gen:R=>{const p=draw(R,4,R=>R.pick([3,5,6]));const lines=[];let tot=0;for(let k=1;k<=p;k++){const c=p-k+1;tot+=c;lines.push(`Tam giác ${k===1?"1 phần":"ghép "+k+" phần"}: ${c}.`)}
+  lines.push(`Tất cả: ${Array.from({length:p},(_,i)=>p-i).join(" + ")} = ${tot} hình tam giác.`);
+  return Qo({t:"Hình bên có bao nhiêu hình tam giác?",pic:PIC.fan(p),parts:[N("Có",tot,"hình tam giác")],sol:lines})}},
+ {n:"Câu 4",gen:R=>{const p=draw(R,{a:10,b:6},R=>({a:R.ri(7,14),b:R.ri(5,10)}),p=>2*p.b>p.a);const st=[E(p.a,"+",p.b)];st.push(E(st[0][3],"+",p.b));
+  return Qo({t:"Hình bên là chiếc khăn quàng đỏ khi mở ra. Tính <b>chu vi</b> chiếc khăn quàng đỏ.",pic:PIC.scarf(p.a,p.b),parts:[N("Chu vi",st[1][3],"dm")],nums:[p.a,p.b],imp:[2],steps:st,
+   sol:["Chu vi là tổng độ dài các cạnh.",`${p.a} + ${p.b} + ${p.b} = ${st[1][3]} (dm).`]})}},
+ {n:"Câu 5",gen:R=>{const ITEMS=[["🍦","Kem vani","Kem vani"],["🧋","Trà sữa trân châu|ngũ cốc đường đen","trà sữa trân châu ngũ cốc đường đen"],["🍹","Hồng trà|chanh vàng","hồng trà chanh vàng"],["🧋","Trà sữa Mochi|thạch quế hoa","trà sữa Mochi thạch quế hoa"],["🥤","Cafe kem trân châu|đường đen","cafe kem trân châu đường đen"],["☕","Cafe sữa|Mochi","cafe sữa Mochi"],["🧋","Trà sữa trân châu|đường đen","trà sữa trân châu đường đen"],["🍹","Hồng trà dâu tằm|thạch quế hoa","hồng trà dâu tằm thạch quế hoa"]];
+  const p=draw(R,{pr:[10,25,25,28,25,20,25,25],ch:[1,2,5]},R=>({pr:ITEMS.map(()=>R.pick([10,15,18,20,22,25,28,30])),ch:R.shuf([0,1,2,3,4,5,6,7]).slice(0,3)}),p=>p.ch.reduce((s,i)=>s+p.pr[i],0)<100);
+  const[a,b,c]=p.ch.map(i=>p.pr[i]);const st=[E(a,"+",b)];st.push(E(st[0][3],"+",c));st.push(E(100,"−",st[1][3]));const nm=i=>ITEMS[i][2];
+  return Qo({t:`Sáng chủ nhật, Phúc được bố mẹ đưa đi uống trà sữa. Phúc chọn <b>${nm(p.ch[0])}</b>, mẹ chọn <b>${nm(p.ch[1])}</b>, bố chọn <b>${nm(p.ch[2])}</b> (giá tính bằng nghìn đồng). Bố đưa cô bán hàng <b>100 nghìn đồng</b>. Cô phải trả lại bao nhiêu tiền?`,
+   pic:PIC.menu(ITEMS.map((it,i)=>[it[0],p.pr[i],it[1]])),parts:[N("Cô trả lại",st[2][3],"nghìn đồng")],nums:[a,b,c,100],steps:st,
+   sol:[`Giá: ${nm(p.ch[0])}: ${a}; ${nm(p.ch[1])}: ${b}; ${nm(p.ch[2])}: ${c}.`,`Nhà Phúc phải trả: ${a} + ${b} + ${c} = ${st[1][3]} (nghìn đồng).`,`Cô trả lại: ${eqText(st[2])} (nghìn đồng).`]})}},
+ {n:"Câu 6",gen:R=>{const p=draw(R,{c:5,r:4,pr:1,pc:1},R=>{const c=R.ri(4,5),r=R.ri(3,5);return{c,r,pr:R.ri(1,r-2),pc:R.ri(1,c-2)}});const by=countSq(p.c,p.r,[],{r:p.pr,c:p.pc});const{tot,lines}=sqLines(by,"Hình vuông chứa quân xe,");
+  return Qo({t:"Có bao nhiêu hình vuông <b>chứa quân xe</b> ♜?",pic:PIC.mark({c:p.c,r:p.r},{r:p.pr,c:p.pc},"♜",{fill:(r,c)=>(r+c)%2?"#1f6b45":"#fff",sw:2,fs:30,c:(p.pr+p.pc)%2?"#fff":"#1f2a44"}),parts:[N("Có",tot,"hình vuông")],sol:lines})}},
+ {n:"Câu 7",gen:R=>{const p=draw(R,{x:2,y:17,A:54},R=>({x:R.ri(2,9),y:R.ri(5,30),A:R.ri(55,62)}),p=>{const st=p.A-p.x-p.y;return st>=18&&st<=35});const st=[E(p.A,"−",p.y)];st.push(E(st[0][3],"−",p.x));
+  const t=R?`Ông Ba vào làm ở nhà máy. <b>${p.x} năm</b> sau, ông được làm tổ trưởng. <b>${p.y} năm</b> sau khi làm tổ trưởng, ông nghỉ hưu lúc <b>${p.A} tuổi</b>. Hỏi ông Ba vào làm ở nhà máy năm bao nhiêu tuổi?`
+   :`Hai năm sau khi lên ngôi, vua Lý Thái Tổ xây xong Hoàng thành Thăng Long. Mười bảy năm sau khi xây xong, ông qua đời ở tuổi <b>54</b>. Hỏi ông lên ngôi vua năm bao nhiêu tuổi?`;
+  const m=R?["làm tổ trưởng","vào làm"]:["xây xong Hoàng thành","lên ngôi"];
+  return Qo({t,parts:[N(R?"Ông vào làm năm":"Ông lên ngôi năm",st[1][3],"tuổi")],nums:[p.x,p.y,p.A],steps:st,sol:[`Lúc ${m[0]}, ông: ${eqText(st[0])} (tuổi).`,`Lúc ${m[1]}, ông: ${eqText(st[1])} (tuổi).`]})}},
+ {n:"Câu 8",gen:R=>{const p=draw(R,{B:8,k:4,g:2},R=>{const g=R.ri(1,3);return{B:R.ri(g+2,10),k:R.ri(3,6),g}});const rem=p.B-p.g;const st=[E(p.B,"−",p.g),E(p.k,"−",1)];st.push(E(st[1][3],"×",rem));
+  return Qo({t:`Mẹ Minh mua <b>${p.B} hộp bánh</b>, mỗi hộp có <b>${p.k} chiếc</b> như hình. Mẹ biếu ông <b>${p.g} hộp</b>. Các hộp còn lại, mẹ lấy ở mỗi hộp <b>1 chiếc</b> cho nhà Minh ăn. Hỏi mẹ Minh còn lại bao nhiêu chiếc bánh?`,pic:PIC.donut(p.k),parts:[N("Còn lại",st[2][3],"chiếc")],nums:[p.B,p.k,p.g],imp:[1,rem],steps:st,
+   sol:[`Sau khi biếu ông, mẹ còn: ${eqText(st[0])} (hộp).`,`Mỗi hộp lấy 1 chiếc, còn: ${eqText(st[1])} (chiếc).`,`Mẹ còn lại: ${eqText(st[2])} (chiếc).`]})}},
+ {n:"Câu 9",gen:R=>{const ORIG={w:2,h:2,c:2,r:1,pts:[[82,50],[120,28],[160,38],[212,25],[232,62],[222,100],[238,132],[212,165],[170,178],[120,165],[80,168],[78,125],[88,98],[70,70]]};
+  const p=draw(R,ORIG,R=>{const[w,h]=R.pick([[2,3],[3,2],[3,3],[4,2],[4,3]]);const c=R.ri(1,5-w),r=1;const x0=c*50,y0=r*50,x1=x0+w*50,y1=y0+h*50,o=()=>R.ri(8,30);
+   const pts=[[x0-o(),y0-o()]];for(const f of[.3,.7])pts.push([x0+(x1-x0)*f,y0-o()]);pts.push([x1+o(),y0-o()]);for(const f of[.3,.7])pts.push([x1+o(),y0+(y1-y0)*f]);
+   pts.push([x1+o(),y1+o()]);for(const f of[.7,.3])pts.push([x0+(x1-x0)*f,y1+o()]);pts.push([x0-o(),y1+o()]);for(const f of[.7,.3])pts.push([x0-o(),y0+(y1-y0)*f]);
+   return{w,h,c,r,pts:pts.map(([x,y])=>[Math.round(x),Math.round(y)])}});
+  const by=countSq(p.w,p.h);const{tot,lines}=sqLines(by);
+  return Qo({t:"Nam làm đổ mực lên tờ giấy kẻ ô vuông như hình. Có bao nhiêu hình vuông nằm <b>hoàn toàn bên trong</b> vết mực?",pic:PIC.ink(p.pts,6,p.h+2),parts:[N("Có",tot,"hình vuông")],
+   sol:[`Các ô bị mực che kín hết: ${p.w*p.h} ô (khối ${p.w}×${p.h} ở giữa vết mực).`,"Các ô ở rìa vết mực đều còn lộ một góc trắng, nên không tính.",...lines]})}},
+ {n:"Câu 10",gen:R=>{const p=draw(R,{b:7,a:7,f:4},R=>({b:R.ri(3,9),a:R.ri(3,9),f:R.pick([3,4])}),p=>p.a+(p.f-2)*(p.a+p.b+1)<=100);const F=p.b+1+p.a;
+  const st=[E(p.b,"+",1)];st.push(E(st[0][3],"+",p.a));let cur=p.a;for(let i=3;i<=p.f;i++){const e=E(cur,"+",F);st.push(e);cur=e[3]}
+  return Qo({t:`Lan đang đi từ tầng 1 lên tầng 2 thì thấy: phía sau có <b>${p.b} bậc</b>, ${p.a===p.b?`và để lên tầng 2 cũng cần <b>${p.a} bậc nữa</b>`:`còn <b>${p.a} bậc nữa</b> mới lên tới tầng 2`}. Hỏi để lên đến <b>tầng ${p.f}</b> thì Lan cần đi qua bao nhiêu bậc thang nữa?`,parts:[N("Lan cần đi",cur,"bậc")],nums:[p.b,p.a],imp:[1,2,p.f,p.f-2],steps:st,
+   sol:[`Phía sau Lan có ${p.b} bậc, Lan đang đứng trên 1 bậc, phía trước còn ${p.a} bậc. Vậy mỗi tầng có: ${p.b} + 1 + ${p.a} = ${F} (bậc).`,`Lên tầng 2: còn ${p.a} bậc.`+Array.from({length:p.f-2},(_,i)=>` Lên tầng ${i+3}: thêm ${F} bậc.`).join(""),`Lan cần đi: ${[p.a,...Array(p.f-2).fill(F)].join(" + ")} = ${cur} (bậc).`]})}},
+ {n:"Câu 11",gen:R=>{const a=draw(R,2,R=>R.ri(2,9));const st=[E(a,"+",a)];st.push(E(st[0][3],"+",a));st.push(E(st[1][3],"+",st[1][3]));
+  return Qo({t:`Bạn Đức gấp đôi một tờ giấy, rồi cắt ở <b>ngay nếp gấp</b> một hình vuông cạnh <b>${a} cm</b>. Tính chu vi phần bị cắt khi mở tờ giấy ra.`,pic:PIC.fold(a),parts:[N("Chu vi",st[2][3],"cm")],nums:[a],imp:[2,3,6],steps:st,
+   sol:[`Mở tờ giấy ra, phần bị cắt gồm 2 hình vuông cạnh ${a} cm nằm sát nhau, thành hình chữ nhật dài ${2*a} cm (${eqText(st[0])}), rộng ${a} cm.`,`Một chiều dài và một chiều rộng: ${eqText(st[1])} (cm).`,`Chu vi: ${eqText(st[2])} (cm). (Cũng là 6 đoạn, mỗi đoạn ${a} cm.)`]})}},
+ {n:"Câu 12",gen:R=>{const p=draw(R,{ag:[11,8,14,36,40],T:20},R=>{const mai=R.ri(2,8),nam=R.ri(mai+1,mai+5),lan=R.ri(nam+1,nam+5),me=R.ri(lan+20,Math.max(lan+20,42)),bo=R.ri(me,me+8);return{ag:[nam,mai,lan,me,bo],T:R.pick([10,15,20,25,30])}},p=>{const d=p.ag[3]+p.ag[4]-p.ag[0]-p.ag[1]-p.ag[2];return d>p.T&&d-p.T<=40&&p.ag[3]+p.ag[4]<=100});
+  const[k1,k2,k3,m,b]=p.ag;const st=[E(m,"+",b),E(k1,"+",k2)];st.push(E(st[1][3],"+",k3));st.push(E(st[0][3],"−",st[2][3]));st.push(E(st[3][3],"−",p.T));const y=st[4][3];
+  return Qo({t:`Gia đình bạn Lan có 5 người, tuổi hiện nay như hình. Hỏi <b>mấy năm nữa</b> thì tổng số tuổi của bố và mẹ <b>hơn</b> tổng số tuổi của 3 con là <b>${p.T} tuổi</b>?`,pic:PIC.family(p.ag),parts:[N("Sau",y,"năm")],nums:[...p.ag,p.T],steps:st,
+   sol:[`Bố và mẹ: ${eqText(st[0])} (tuổi). Ba con: ${k1} + ${k2} + ${k3} = ${st[2][3]} (tuổi).`,`Bây giờ bố mẹ hơn ba con: ${eqText(st[3])} (tuổi).`,"Mỗi năm, bố mẹ thêm 2 tuổi (mỗi người 1), ba con thêm 3 tuổi. Vậy mỗi năm phần hơn bớt đi 1 tuổi.",`Phần hơn cần bớt: ${eqText(st[4])} (tuổi), nên cần ${y} năm nữa.`,
+    `Thử lại: sau ${y} năm, bố mẹ: ${st[0][3]} + ${y} + ${y} = ${st[0][3]+2*y} tuổi; ba con: ${st[2][3]} + ${y} + ${y} + ${y} = ${st[2][3]+3*y} tuổi; ${st[0][3]+2*y} − ${st[2][3]+3*y} = ${p.T} ✓.`]})}},
+ {n:"Tự luận 1",gen:R=>{const p=draw(R,{e:8,c:12,n:5},R=>{const e=R.ri(3,10);return{e,c:R.ri(e+1,e+8),n:R.ri(2,9)}});const st=[E(p.e,"+",p.c)];st.push(E(st[0][3],"+",p.n));st.push(E(st[1][3],"+",p.n));
+  return Qo({t:`Hiện nay em <b>${p.e} tuổi</b>, chị <b>${p.c} tuổi</b>. Hỏi <b>${p.n} năm nữa</b> tổng số tuổi của hai chị em là bao nhiêu?`,parts:[N("Tổng số tuổi",st[2][3],"tuổi")],nums:[p.e,p.c,p.n],imp:[2],steps:st,
+   sol:[`Tổng số tuổi bây giờ: ${eqText(st[0])} (tuổi).`,`${p.n} năm nữa, mỗi người thêm ${p.n} tuổi: ${st[0][3]} + ${p.n} + ${p.n} = ${st[2][3]} (tuổi).`]})}},
+ {n:"Tự luận 2",gen:R=>{const p=draw(R,{a:3,b:2,c:4},R=>({a:R.ri(1,5),b:R.ri(1,5),c:R.ri(1,5)}));const{a,b,c}=p;
+  const st=[E(a,"+",b)];st.push(E(st[0][3],"+",c));st.push(E(c,"+",b));st.push(E(b,"+",a));st.push(E(st[1][3],"+",st[2][3]));st.push(E(st[4][3],"+",b));st.push(E(st[5][3],"+",st[3][3]));
+  return Qo({t:"Con đường Tùng đi đến trường là đường gấp khúc như hình.<br>a) Tính quãng đường từ nhà Tùng đến trường.<br>b) Một ngày, Tùng đi từ nhà đến trường. Sau đó đến sân bóng tập bóng đá, tập xong lên thư viện đọc sách rồi về nhà. Hôm đó Tùng đi tất cả bao nhiêu ki-lô-mét?",pic:PIC.road(a,b,c),
+   parts:[N("a) Từ nhà đến trường",st[1][3],"km"),N("b) Cả ngày Tùng đi",st[6][3],"km")],nums:[a,b,c],imp:[2],steps:st,
+   sol:[`a) Nhà → trường: ${a} + ${b} + ${c} = ${st[1][3]} (km).`,`b) Trường → sân bóng (qua thư viện): ${eqText(st[2])} (km).`,`Sân bóng → thư viện: ${b} km. Thư viện → nhà (qua sân bóng): ${eqText(st[3])} (km).`,`Cả ngày: ${st[1][3]} + ${st[2][3]} + ${b} + ${st[3][3]} = ${st[6][3]} (km).`]})}},
+ {n:"Tự luận 3",gen:R=>{const p=draw(R,{T:36,p:10,q:6},R=>({T:R.ri(20,80),p:R.ri(2,15),q:R.ri(2,15)}),p=>{const s=p.T+p.p-p.q;return s%2===0&&s/2>p.p});
+  const eq=(p.T+p.p-p.q)/2;const st=[E(p.T,"+",p.p)];st.push(E(st[0][3],"−",p.q));st.push(E(eq,"+",eq));st.push(E(eq,"+",p.q));st.push(E(eq,"−",p.p));
+  return Qo({t:`Trường tiểu học Hạnh Phúc có phong trào “Kế hoạch nhỏ” thu gom giấy vụn. Hai bạn Trí và Đức thu gom được tổng cộng <b>${p.T} kg</b> giấy. Nếu Đức thu gom <b>thêm ${p.p} kg</b> và Trí <b>bớt đi ${p.q} kg</b> thì số giấy của hai bạn bằng nhau. Hỏi mỗi bạn thu gom được bao nhiêu ki-lô-gam giấy?`,
+   parts:[N("Trí",eq+p.q,"kg"),N("Đức",eq-p.p,"kg")],nums:[p.T,p.p,p.q],imp:[eq,2],steps:st,
+   sol:[`Khi số giấy bằng nhau, tổng là: ${p.T} + ${p.p} − ${p.q} = ${st[1][3]} (kg).`,`${st[1][3]} = ${eq} + ${eq}, nên lúc đó mỗi bạn có ${eq} kg.`,`Trí thu gom: ${eqText(st[3])} (kg).`,`Đức thu gom: ${eqText(st[4])} (kg).`,`Thử lại: ${eq+p.q} + ${eq-p.p} = ${p.T} ✓.`]})}},
 ]},
 d2:{ic:"🔷",title:"Đề 2 – Hình học (bài trên lớp)",short:"Đề 2 trên lớp",desc:"Đếm hình vuông, tính chu vi: 12 bài",qs:[
- {n:"Bài 1",t:"Hình dưới đây có tất cả bao nhiêu hình vuông?",pic:"sq4",parts:[N("Có tất cả",30,"hình vuông")],
-  sol:["Hình vuông 1 ô: 16. Hình vuông 4 ô (2×2): 9. Hình vuông 9 ô (3×3): 4. Hình vuông to nhất (4×4): 1.","Tất cả: 16 + 9 + 4 + 1 = 30 hình vuông."]},
- {n:"Bài 2",t:"Thửa ruộng dưới đây có tất cả bao nhiêu hình vuông?",pic:"field",parts:[N("Có tất cả",20,"hình vuông")],
-  sol:["Hình vuông 1 ô: 12.","Hình vuông 4 ô (2×2): 6.","Hình vuông 9 ô (3×3): 2.","Tất cả: 12 + 6 + 2 = 20 hình vuông."]},
- {n:"Bài 3",t:"Hình dưới đây có tất cả bao nhiêu hình vuông?",pic:"g3",parts:[N("Có tất cả",20,"hình vuông")],
-  sol:["Hình vuông nhỏ (1 ô): 12. Ô to ở góc dưới bên phải cũng là 1 hình vuông.","Hình vuông 2×2 ghép từ 4 ô nhỏ: 5.","Hình vuông 3×3: 1. Cả hình to: 1.","Tất cả: 12 + 1 + 5 + 1 + 1 = 20 hình vuông."]},
- {n:"Bài 4",t:"Hình dưới đây có bao nhiêu hình vuông?",pic:"g4",parts:[N("Có tất cả",30,"hình vuông")],
-  sol:["Hình vuông 1 ô: 19 (miếng trống ở giữa là hình chữ nhật, không tính).","Hình vuông 2×2: 4 (đều ở hai hàng trên cùng).","Hình vuông 3×3: 2 (đều ôm miếng trống). Hình vuông 4×4: 4. Cả hình to (5×5): 1.","Tất cả: 19 + 4 + 2 + 4 + 1 = 30 hình vuông."]},
- {n:"Bài 5",t:"Hình dưới đây là một mặt của khối rubik 2×2 và một mặt của khối rubik 3×3. Hỏi <b>hai mặt</b> đó có tất cả bao nhiêu hình vuông?",pic:"rubik",parts:[N("Có tất cả",19,"hình vuông")],
-  sol:["Mặt rubik 2×2: 4 + 1 = 5 hình vuông.","Mặt rubik 3×3: 9 + 4 + 1 = 14 hình vuông.","Tất cả: 5 + 14 = 19 hình vuông."]},
- {n:"Bài 6",t:"Có bao nhiêu hình vuông <b>chứa chú chó</b>?",pic:"dog",parts:[N("Có",4,"hình vuông")],
-  sol:["Chú chó ở ô góc trên bên trái. Mỗi cỡ chỉ có 1 hình vuông chứa ô đó:","1 ô, 2×2, 3×3, 4×4 → 1 + 1 + 1 + 1 = 4 hình vuông."]},
- {n:"Bài 7",t:"Cho hình dưới đây (mỗi ô vuông nhỏ có cạnh 1 cm).<br>a) Hình có bao nhiêu hình vuông?<br>b) Tính chu vi của mỗi hình vuông đó.",pic:"b7",
-  parts:[N("a) Có",5,"hình vuông"),N("b) Chu vi mỗi hình vuông nhỏ",4,"cm"),N("Chu vi hình vuông to",8,"cm")],
-  sol:["a) 4 hình vuông nhỏ + 1 hình vuông to = 5 hình vuông.","b) Hình vuông nhỏ cạnh 1 cm: 1 + 1 + 1 + 1 = 4 (cm).","Hình vuông to cạnh 2 cm: 2 + 2 + 2 + 2 = 8 (cm)."]},
- {n:"Bài 8",t:"Lan có một tấm bìa hình vuông, chu vi <b>16 cm</b>. Lan cắt theo đường nét đứt để được <b>hai tấm bìa hình chữ nhật bằng nhau</b>. Tính chu vi mỗi tấm hình chữ nhật.",pic:"b8",parts:[N("Chu vi mỗi tấm",12,"cm")],
-  sol:["16 = 4 + 4 + 4 + 4, nên cạnh hình vuông là 4 cm.","Mỗi tấm hình chữ nhật dài 4 cm, rộng 2 cm (vì 4 = 2 + 2).","Chu vi: 4 + 2 + 4 + 2 = 12 (cm)."]},
- {n:"Bài 9",t:"Nam có hai tấm bìa hình vuông bằng nhau, cạnh <b>6 cm</b>. Nam đặt chồng lên nhau một phần như hình (phần chồng là hình vuông cạnh 3 cm).<br>Nam nói chu vi hình mới là <b>48 cm</b>. Bình nói là <b>36 cm</b>. Theo em, bạn nào đúng?",pic:"b9",parts:[P("Bạn nói đúng là",["Nam","Bình"],"Bình")],
-  sol:["Đi vòng quanh đường viền ngoài của hình mới:","6 + 6 + 3 + 3 + 6 + 6 + 3 + 3 = 36 (cm).","Phần cạnh nằm bên trong không tính, nên chu vi không phải 48 cm. Bình đúng."]},
- {n:"Bài 10",t:"Hình dưới gồm <b>3 hình vuông</b> xếp sát nhau.<br>a) Tính cạnh hình vuông nhỏ nhất.<br>b) Chú kiến bò một vòng quanh hình. Tính quãng đường kiến đi.",pic:"b10",
-  parts:[N("a) Cạnh hình vuông nhỏ nhất",5,"cm"),N("b) Kiến đi",74,"cm")],
-  sol:["a) Hình vuông to cạnh 12 cm, hình vuông vàng cạnh 8 cm. Cạnh nhỏ nhất: 25 − 12 − 8 = 5 (cm).","b) Kiến đi từ góc dưới bên trái: lên 5, sang 5, lên 7 (12 − 5), sang 12, xuống 4 (12 − 8), sang 8, xuống 8, rồi đi hết đáy 25.","Cộng lại: 5 + 5 + 7 + 12 + 4 + 8 + 8 + 25 = 74 (cm)."]},
- {n:"Bài 11",t:"Người ta dùng 4 miếng bìa hình vuông, mỗi miếng cạnh <b>1 dm</b>, để ghép thành hai hình như hình vẽ.<br>a) Tính độ dài đường viền quanh mỗi hình.<br>b) Muốn dán ruy băng quanh mép mỗi hình thì hình nào cần nhiều ruy băng hơn? Nhiều hơn bao nhiêu <b>xăng-ti-mét</b>?",pic:"b11",
-  parts:[N("a) Hình 1",16,"dm"),N("Hình 2",10,"dm"),P("b) Cần nhiều hơn là",["Hình 1","Hình 2"],"Hình 1"),N("Nhiều hơn",60,"cm")],
-  sol:["a) Hình 1: 4 miếng chỉ chạm nhau ở góc, đủ 16 cạnh → 16 dm.","Hình 2: 4 miếng xếp chồng, đường viền có 10 cạnh → 10 dm.","b) Hình 1 cần nhiều hơn: 16 − 10 = 6 (dm).","6 dm = 60 cm. Hình 1 cần nhiều hơn 60 cm."]},
- {n:"Bài 12",t:"Minh ghép hai tấm bìa hình chữ nhật giống hệt nhau, mỗi tấm dài <b>15 cm</b>, rộng <b>12 cm</b>, chồng lên nhau như hình. Minh có sợi dây dài <b>80 cm</b>. Sợi dây có đủ quấn đúng một vòng quanh mép ngoài của hình ghép không?",pic:"b12",
-  parts:[N("Đường viền ngoài dài",88,"cm"),P("Sợi dây",["Đủ","Không đủ"],"Không đủ")],
-  sol:["Đẩy các cạnh ra ngoài, đường viền dài bằng chu vi một hình chữ nhật to:","dài 11 + 15 = 26 cm, rộng 6 + 12 = 18 cm.","Chu vi: 26 + 18 + 26 + 18 = 88 (cm).","88 cm nhiều hơn 80 cm nên sợi dây không đủ (thiếu 8 cm)."]},
+ {n:"Bài 1",gen:R=>{const n=draw(R,4,R=>R.pick([3,5]));const{tot,lines}=sqLines(countSq(n,n));
+  return Qo({t:"Hình dưới đây có tất cả bao nhiêu hình vuông?",pic:PIC.grid(n,n),parts:[N("Có tất cả",tot,"hình vuông")],sol:lines})}},
+ {n:"Bài 2",gen:R=>{const p=draw(R,{c:4,r:3},R=>{const c=R.ri(3,5);return{c,r:R.ri(2,c-1)}});const{tot,lines}=sqLines(countSq(p.c,p.r));
+  return Qo({t:"Thửa ruộng dưới đây có tất cả bao nhiêu hình vuông?",pic:PIC.field(p.c,p.r),parts:[N("Có tất cả",tot,"hình vuông")],sol:lines})}},
+ {n:"Bài 3",gen:R=>{const g=holeGrid(R,{c:4,r:4,h:{r:2,c:2,w:2,h:2}},[4,5],[[2,2],[3,3]]);const{tot,lines}=sqLines(countSq(g.c,g.r,[g.h]));
+  return Qo({t:"Hình dưới đây có tất cả bao nhiêu hình vuông?",pic:PIC.grid(g.c,g.r,[g.h]),parts:[N("Có tất cả",tot,"hình vuông")],sol:[holeNote(g.h),...lines]})}},
+ {n:"Bài 4",gen:R=>{const g=holeGrid(R,{c:5,r:5,h:{r:2,c:1,w:3,h:2}},[4,5],[[3,2],[2,3],[1,2],[2,1]]);const{tot,lines}=sqLines(countSq(g.c,g.r,[g.h]));
+  return Qo({t:"Hình dưới đây có bao nhiêu hình vuông?",pic:PIC.grid(g.c,g.r,[g.h]),parts:[N("Có tất cả",tot,"hình vuông")],sol:[holeNote(g.h),...lines]})}},
+ {n:"Bài 5",gen:R=>{const p=draw(R,[2,3],R=>R.shuf([2,3,4]).slice(0,2));const A=sqLines(countSq(p[0],p[0])),B=sqLines(countSq(p[1],p[1]));
+  const ex=n=>{const a=[];for(let k=n;k>=1;k--)a.push((n-k+1)*(n-k+1));return a.join(" + ")};
+  return Qo({t:`Hình dưới đây là một mặt của khối rubik ${p[0]}×${p[0]} và một mặt của khối rubik ${p[1]}×${p[1]}. Hỏi <b>hai mặt</b> đó có tất cả bao nhiêu hình vuông?`,pic:PIC.rubik(p[0],p[1]),parts:[N("Có tất cả",A.tot+B.tot,"hình vuông")],
+   sol:[`Mặt rubik ${p[0]}×${p[0]}: ${ex(p[0])} = ${A.tot} hình vuông.`,`Mặt rubik ${p[1]}×${p[1]}: ${ex(p[1])} = ${B.tot} hình vuông.`,`Tất cả: ${A.tot} + ${B.tot} = ${A.tot+B.tot} hình vuông.`]})}},
+ {n:"Bài 6",gen:R=>{const p=draw(R,{n:4,r:0,c:0},R=>{const n=R.ri(3,5);return{n,r:R.ri(0,n-1),c:R.ri(0,n-1)}});const{tot,lines}=sqLines(countSq(p.n,p.n,[],{r:p.r,c:p.c}),"Hình vuông chứa chú chó,");
+  return Qo({t:"Có bao nhiêu hình vuông <b>chứa chú chó</b>?",pic:PIC.mark({c:p.n,r:p.n},{r:p.r,c:p.c},"🐶"),parts:[N("Có",tot,"hình vuông")],sol:lines})}},
+ {n:"Bài 7",gen:R=>{const p=draw(R,{g:2,s:1},R=>({g:R.pick([2,3]),s:R.ri(1,6)}));const{g,s}=p;const cnt=sqLines(countSq(g,g));
+  const st=[E(s,"+",s)];st.push(E(st[0][3],"+",st[0][3]));let big;
+  if(g===2){st.push(E(st[0][3],"+",st[0][3]));big=st[2][3];st.push(E(big,"+",big))}else{st.push(E(st[0][3],"+",s));big=st[2][3];st.push(E(big,"+",big));st.push(E(st[3][3],"+",st[3][3]))}
+  const Pbig=4*g*s;
+  return Qo({t:`Cho hình dưới đây (mỗi ô vuông nhỏ có cạnh ${s} cm).<br>a) Hình có bao nhiêu hình vuông?<br>b) Tính chu vi hình vuông nhỏ (1 ô) và chu vi hình vuông to nhất.`,pic:PIC.sqGrid(g,s),
+   parts:[N("a) Có",cnt.tot,"hình vuông"),N("b) Chu vi hình vuông nhỏ",4*s,"cm"),N("Chu vi hình vuông to nhất",Pbig,"cm")],nums:[s],imp:[g,2,4],steps:st,
+   sol:[...cnt.lines.map(l=>"a) "+l),`b) Hình vuông nhỏ cạnh ${s} cm: ${s} + ${s} + ${s} + ${s} = ${4*s} (cm).`,`Hình vuông to nhất cạnh ${g*s} cm: ${g*s} + ${g*s} + ${g*s} + ${g*s} = ${Pbig} (cm).`]})}},
+ {n:"Bài 8",gen:R=>{const a=draw(R,4,R=>R.pick([2,6,8,10,12]));const w=a/2,P0=4*a;const st=[E(a,"+",w)];st.push(E(st[0][3],"+",st[0][3]));
+  return Qo({t:`Lan có một tấm bìa hình vuông, chu vi <b>${P0} cm</b>. Lan cắt theo đường nét đứt để được <b>hai tấm bìa hình chữ nhật bằng nhau</b>. Tính chu vi mỗi tấm hình chữ nhật.`,pic:PIC.b8(P0),parts:[N("Chu vi mỗi tấm",st[1][3],"cm")],nums:[P0],imp:[a,w,2,4],steps:st,
+   sol:[`${P0} = ${a} + ${a} + ${a} + ${a}, nên cạnh hình vuông là ${a} cm.`,`Mỗi tấm hình chữ nhật dài ${a} cm, rộng ${w} cm (vì ${a} = ${w} + ${w}).`,`Chu vi: ${a} + ${w} + ${a} + ${w} = ${st[1][3]} (cm).`]})}},
+ {n:"Bài 9",gen:R=>{const p=draw(R,{s:6,o:3,sw:false},R=>{const s=R.ri(4,9);return{s,o:R.ri(2,s-1),sw:R.r()<.5}});const{s,o}=p;const right=8*s-4*o,wrong=8*s;
+  const[n1,c1,n2,c2]=p.sw?["Nam",right,"Bình",wrong]:["Nam",wrong,"Bình",right];const who=c1===right?"Nam":"Bình";
+  const st=[E(s,"+",s)];st.push(E(st[0][3],"−",o));st.push(E(st[1][3],"+",st[1][3]));st.push(E(st[2][3],"+",st[2][3]));
+  return Qo({t:`Nam có hai tấm bìa hình vuông bằng nhau, cạnh <b>${s} cm</b>. Nam đặt chồng lên nhau một phần như hình (phần chồng là hình vuông cạnh ${o} cm).<br>Nam nói chu vi hình mới là <b>${c1} cm</b>. Bình nói là <b>${c2} cm</b>. Theo em, bạn nào đúng?`,pic:PIC.b9(s,o,n1,c1,n2,c2),
+   parts:[N("Chu vi hình mới",right,"cm"),P("Bạn nói đúng là",["Nam","Bình"],who)],nums:[s,o],imp:[2,4],steps:st,
+   sol:["Đi vòng quanh đường viền ngoài của hình mới:",`${s} + ${s} + ${s-o} + ${s-o} + ${s} + ${s} + ${s-o} + ${s-o} = ${right} (cm).`,`(Cách khác: hình mới nằm vừa trong hình vuông cạnh ${s} + ${s} − ${o} = ${st[1][3]} cm, chu vi ${st[1][3]} + ${st[1][3]} + ${st[1][3]} + ${st[1][3]} = ${right} cm.)`,`Phần cạnh nằm bên trong không tính, nên chu vi không phải ${wrong} cm. ${who} đúng.`]})}},
+ {n:"Bài 10",gen:R=>{const p=draw(R,{x:5,B:12,m:8},R=>{const B=R.ri(9,15),m=R.ri(4,B-2);return{x:R.ri(2,m-1),B,m}},p=>2*(p.x+p.B+p.m)+2*p.B<=100);const{x,B,m}=p,T0=x+B+m;
+  const st=[E(T0,"−",B)];st.push(E(st[0][3],"−",m));st.push(E(T0,"+",T0));st.push(E(B,"+",B));st.push(E(st[2][3],"+",st[3][3]));
+  return Qo({t:"Hình dưới gồm <b>3 hình vuông</b> xếp sát nhau.<br>a) Tính cạnh hình vuông nhỏ nhất.<br>b) Chú kiến bò một vòng quanh hình. Tính quãng đường kiến đi.",pic:PIC.b10(x,B,m),
+   parts:[N("a) Cạnh hình vuông nhỏ nhất",x,"cm"),N("b) Kiến đi",st[4][3],"cm")],nums:[T0,B,m],imp:[2],steps:st,
+   sol:[`a) Hình vuông to cạnh ${B} cm, hình vuông vàng cạnh ${m} cm. Cạnh nhỏ nhất: ${T0} − ${B} − ${m} = ${x} (cm).`,`b) Kiến đi từ góc dưới bên trái: lên ${x}, sang ${x}, lên ${B-x} (${B} − ${x}), sang ${B}, xuống ${B-m} (${B} − ${m}), sang ${m}, xuống ${m}, rồi đi hết đáy ${T0}.`,
+    `Cộng lại: ${x} + ${x} + ${B-x} + ${B} + ${B-m} + ${m} + ${m} + ${T0} = ${st[4][3]} (cm).`,`(Cách nhanh: đáy ${T0} đi 2 lần, chiều cao ${B} đi 2 lần: ${T0} + ${T0} + ${B} + ${B} = ${st[4][3]} cm.)`]})}},
+ {n:"Bài 11",gen:R=>{const n=draw(R,4,R=>R.ri(3,6));const P1=4*n,P2=2*n+2,d=P1-P2;
+  const st=[E(n,"+",n)];st.push(E(st[0][3],"+",st[0][3]));st.push(E(st[0][3],"+",2));st.push(E(P1,"−",P2));st.push(E(d,"×",10));
+  return Qo({t:`Người ta dùng ${n} miếng bìa hình vuông, mỗi miếng cạnh <b>1 dm</b>, để ghép thành hai hình như hình vẽ.<br>a) Tính độ dài đường viền quanh mỗi hình.<br>b) Muốn dán ruy băng quanh mép mỗi hình thì hình nào cần nhiều ruy băng hơn? Nhiều hơn bao nhiêu <b>xăng-ti-mét</b>?`,pic:PIC.b11(n),
+   parts:[N("a) Hình 1",P1,"dm"),N("Hình 2",P2,"dm"),P("b) Cần nhiều hơn là",["Hình 1","Hình 2"],"Hình 1"),N("Nhiều hơn",d*10,"cm")],nums:[n],imp:[1,2,4,10],steps:st,
+   sol:[`a) Hình 1: ${n} miếng chỉ chạm nhau ở góc, đủ ${P1} cạnh → ${P1} dm.`,`Hình 2: ${n} miếng xếp chồng, đường viền có ${n} cạnh bên trái, ${n} cạnh bên phải, 1 cạnh trên, 1 cạnh dưới: ${n} + ${n} + 2 = ${P2} → ${P2} dm.`,`b) Hình 1 cần nhiều hơn: ${eqText(st[3])} (dm).`,`${d} dm = ${d*10} cm. Hình 1 cần nhiều hơn ${d*10} cm.`]})}},
+ {n:"Bài 12",gen:R=>{const p=draw(R,{L:15,W:12,dx:11,dy:6,rope:80},R=>{const L0=R.ri(8,15),W=R.ri(5,L0-1),dx=R.ri(3,L0-2),dy=R.ri(2,W-2);const Pm=2*(L0+dx+W+dy);let rope=Pm+R.pick([-10,-8,-6,-4,-2,2,4,6,8,10]);return{L:L0,W,dx,dy,rope}},p=>2*(p.L+p.dx+p.W+p.dy)<=100&&p.L+p.dx!==p.W+p.dy);
+  const{L:L0,W,dx,dy,rope}=p;const st=[E(dx,"+",L0),E(dy,"+",W)];st.push(E(st[0][3],"+",st[1][3]));st.push(E(st[2][3],"+",st[2][3]));const Pm=st[3][3],ok=rope>=Pm;
+  return Qo({t:`Minh ghép hai tấm bìa hình chữ nhật giống hệt nhau, mỗi tấm dài <b>${L0} cm</b>, rộng <b>${W} cm</b>, chồng lên nhau như hình. Minh có sợi dây dài <b>${rope} cm</b>. Sợi dây có đủ quấn đúng một vòng quanh mép ngoài của hình ghép không?`,pic:PIC.overlap(L0,W,dx,dy,"b12"),
+   parts:[N("Đường viền ngoài dài",Pm,"cm"),P("Sợi dây",["Đủ","Không đủ"],ok?"Đủ":"Không đủ")],nums:[L0,W,dx,dy,rope],imp:[2],steps:st,
+   sol:["Đẩy các cạnh ra ngoài, đường viền dài bằng chu vi một hình chữ nhật to:",`dài ${dx} + ${L0} = ${st[0][3]} cm, rộng ${dy} + ${W} = ${st[1][3]} cm.`,`Chu vi: ${st[0][3]} + ${st[1][3]} + ${st[0][3]} + ${st[1][3]} = ${Pm} (cm).`,ok?`${rope} cm dài hơn ${Pm} cm nên sợi dây đủ (thừa ${rope-Pm} cm).`:`${Pm} cm nhiều hơn ${rope} cm nên sợi dây không đủ (thiếu ${Pm-rope} cm).`]})}},
 ]},
 d2h:{ic:"🏠",title:"Đề 2 – Hình học (bài về nhà)",short:"Đề 2 về nhà",desc:"8 bài về nhà",qs:[
- {n:"Bài 1",t:"Hình dưới đây có <b>tất cả</b> bao nhiêu hình vuông?",pic:"sq4",parts:[N("Có tất cả",30,"hình vuông")],
-  sol:["1 ô: 16. 2×2: 9. 3×3: 4. 4×4: 1.","Tất cả: 16 + 9 + 4 + 1 = 30 hình vuông."]},
- {n:"Bài 2",t:"Tính chu vi hình chữ nhật lớn, biết mỗi hình vuông nhỏ có cạnh <b>1 cm</b>.",pic:"h2",parts:[N("Chu vi",14,"cm")],
-  sol:["Chiều dài: 4 ô → 4 cm. Chiều rộng: 3 ô → 3 cm.","Chu vi: 4 + 3 + 4 + 3 = 14 (cm)."]},
- {n:"Bài 3",t:"Hình bên có tất cả bao nhiêu hình vuông?",pic:"h3",parts:[N("Có tất cả",31,"hình vuông")],
-  sol:["Miếng trống to là hình chữ nhật, không phải hình vuông.","Hình vuông 1 ô: 19.","Hình vuông 2×2: 7 (4 hình ở hai hàng dưới cùng; 3 hình ở hai cột bên trái, bắt đầu từ hàng 1, hàng 2 và hàng 3).","Hình vuông 3×3: 2 (đều ôm miếng trống, ở bên phải). Hình vuông 4×4: 2. Cả hình 5×5: 1.","Tất cả: 19 + 7 + 2 + 2 + 1 = 31 hình vuông."]},
- {n:"Bài 4",t:"Hình bên là một góc bàn cờ vua. Hỏi có tất cả bao nhiêu hình vuông <b>không chứa</b> quân mã?",pic:"chess",parts:[N("Có",36,"hình vuông")],
-  sol:["Bàn cờ 5×5 có: 25 + 16 + 9 + 4 + 1 = 55 hình vuông.","Quân mã ở ô chính giữa. Hình vuông chứa quân mã: 1 ô: 1; 2×2: 4; 3×3: 9; 4×4: 4; 5×5: 1 → 19 hình.","Không chứa quân mã: 55 − 19 = 36 hình vuông."]},
- {n:"Bài 5",t:"Cho hình dưới đây (mỗi hình vuông nhỏ cạnh 5 cm).<br>a) Hình có bao nhiêu hình vuông?<br>b) Tính chu vi hình vuông to nhất.",pic:"h5",
-  parts:[N("a) Có",5,"hình vuông"),N("b) Chu vi hình vuông to nhất",40,"cm")],
-  sol:["a) 4 hình vuông nhỏ + 1 hình vuông to = 5.","b) Cạnh hình vuông to: 5 + 5 = 10 (cm).","Chu vi: 10 + 10 + 10 + 10 = 40 (cm)."]},
- {n:"Bài 6",t:"Bạn Khoa xếp 2 hình vuông nhỏ (màu vàng và màu xanh) vừa khít vào trong hình vuông to như hình. Tính chu vi hình vuông <b>nhỏ nhất</b>.",pic:"h6",parts:[N("Chu vi",20,"cm")],
-  sol:["Hình vuông to cạnh 15 cm, hình vuông xanh cạnh 10 cm.","Cạnh hình vuông vàng (nhỏ nhất): 15 − 10 = 5 (cm).","Chu vi: 5 + 5 + 5 + 5 = 20 (cm)."]},
- {n:"Bài 7",t:"Hải ghép hai tấm bìa hình chữ nhật giống hệt nhau, mỗi tấm dài <b>18 cm</b>, rộng <b>10 cm</b>, chồng lên nhau như hình. Tính chu vi hình ghép.",pic:"h7",parts:[N("Chu vi",66,"cm")],
-  sol:["Đẩy các cạnh ra ngoài, đường viền dài bằng chu vi một hình chữ nhật to:","dài 18 + 3 = 21 cm, rộng 10 + 2 = 12 cm.","Chu vi: 21 + 12 + 21 + 12 = 66 (cm)."]},
- {n:"Bài 8",t:"Hình bên được tạo bởi 1 hình chữ nhật và 5 hình vuông bằng nhau, cạnh <b>3 cm</b>. Tính chu vi <b>cả hình chữ nhật lớn</b> bao ngoài.",pic:"h8",parts:[N("Chu vi",36,"cm")],
-  sol:["Hàng dưới có 4 hình vuông: chiều dài 3 + 3 + 3 + 3 = 12 (cm).","Chiều rộng gồm 2 hàng: 3 + 3 = 6 (cm).","Chu vi: 12 + 6 + 12 + 6 = 36 (cm)."]},
+ {n:"Bài 1",gen:R=>{const n=draw(R,4,R=>R.pick([3,5]));const{tot,lines}=sqLines(countSq(n,n));
+  return Qo({t:"Hình dưới đây có <b>tất cả</b> bao nhiêu hình vuông?",pic:PIC.grid(n,n),parts:[N("Có tất cả",tot,"hình vuông")],sol:lines})}},
+ {n:"Bài 2",gen:R=>{const p=draw(R,{c:4,r:3},R=>{const c=R.ri(3,8);return{c,r:R.ri(2,Math.min(5,c-1))}});const st=[E(p.c,"+",p.r)];st.push(E(st[0][3],"+",st[0][3]));
+  return Qo({t:"Tính chu vi hình chữ nhật lớn, biết mỗi hình vuông nhỏ có cạnh <b>1 cm</b>.",pic:PIC.h2(p.c,p.r),parts:[N("Chu vi",st[1][3],"cm")],nums:[p.c,p.r],imp:[1,2],steps:st,
+   sol:[`Chiều dài: ${p.c} ô → ${p.c} cm. Chiều rộng: ${p.r} ô → ${p.r} cm.`,`Chu vi: ${p.c} + ${p.r} + ${p.c} + ${p.r} = ${st[1][3]} (cm).`]})}},
+ {n:"Bài 3",gen:R=>{const g=holeGrid(R,{c:5,r:5,h:{r:1,c:2,w:3,h:2}},[4,5],[[3,2],[2,3],[1,2],[2,1]]);const{tot,lines}=sqLines(countSq(g.c,g.r,[g.h]));
+  return Qo({t:"Hình bên có tất cả bao nhiêu hình vuông?",pic:PIC.grid(g.c,g.r,[g.h]),parts:[N("Có tất cả",tot,"hình vuông")],sol:[holeNote(g.h),...lines]})}},
+ {n:"Bài 4",gen:R=>{const p=draw(R,{n:5,r:2,c:2},R=>{const n=R.ri(4,5);return{n,r:R.ri(0,n-1),c:R.ri(0,n-1)}});const all=sqLines(countSq(p.n,p.n)),inn=sqLines(countSq(p.n,p.n,[],{r:p.r,c:p.c}),"Hình vuông chứa quân mã,");
+  return Qo({t:"Hình bên là một góc bàn cờ vua. Hỏi có tất cả bao nhiêu hình vuông <b>không chứa</b> quân mã?",pic:PIC.mark({c:p.n,r:p.n},{r:p.r,c:p.c},"♞",{fill:(r,c)=>(r+c)%2?"#222":"#fff",sw:2,fs:30,c:"#c2410c"}),parts:[N("Có",all.tot-inn.tot,"hình vuông")],
+   sol:[`Bàn cờ ${p.n}×${p.n} có tất cả ${all.tot} hình vuông.`,...inn.lines.slice(0,-1),`Hình vuông chứa quân mã: ${inn.tot}.`,`Không chứa quân mã: ${all.tot} − ${inn.tot} = ${all.tot-inn.tot} hình vuông.`]})}},
+ {n:"Bài 5",gen:R=>{const p=draw(R,{g:2,s:5},R=>({g:R.pick([2,3]),s:R.ri(2,8)}),p=>4*p.g*p.s<=100);const{g,s}=p;const cnt=sqLines(countSq(g,g));
+  const st=[E(s,"+",s)];let side=st[0][3];if(g===3){st.push(E(side,"+",s));side=st[1][3]}const a=E(side,"+",side);st.push(a);st.push(E(a[3],"+",a[3]));
+  return Qo({t:`Cho hình dưới đây (mỗi hình vuông nhỏ cạnh ${s} cm).<br>a) Hình có bao nhiêu hình vuông?<br>b) Tính chu vi của hình vuông to nhất.`,pic:PIC.sqGrid(g,s),
+   parts:[N("a) Có",cnt.tot,"hình vuông"),N("b) Chu vi hình vuông to nhất",4*g*s,"cm")],nums:[s],imp:[g,2,4],steps:st,
+   sol:[...cnt.lines.map(l=>"a) "+l),`b) Cạnh hình vuông to: ${Array(g).fill(s).join(" + ")} = ${g*s} (cm).`,`Chu vi: ${g*s} + ${g*s} + ${g*s} + ${g*s} = ${4*g*s} (cm).`]})}},
+ {n:"Bài 6",gen:R=>{const p=draw(R,{B:15,b:10},R=>{const B=R.ri(8,20);return{B,b:R.ri(Math.floor(B/2)+1,B-2)}},p=>4*(p.B-p.b)<=100);const y=p.B-p.b;const st=[E(p.B,"−",p.b)];st.push(E(y,"+",y));st.push(E(st[1][3],"+",st[1][3]));
+  return Qo({t:"Bạn Khoa xếp 2 hình vuông nhỏ (màu vàng và màu xanh) vừa khít vào trong hình vuông to như hình. Tính chu vi hình vuông <b>nhỏ nhất</b>.",pic:PIC.h6(p.B,p.b),parts:[N("Chu vi",4*y,"cm")],nums:[p.B,p.b],imp:[2,4],steps:st,
+   sol:[`Hình vuông to cạnh ${p.B} cm, hình vuông xanh cạnh ${p.b} cm.`,`Cạnh hình vuông vàng (nhỏ nhất): ${eqText(st[0])} (cm).`,`Chu vi: ${y} + ${y} + ${y} + ${y} = ${4*y} (cm).`]})}},
+ {n:"Bài 7",gen:R=>{const p=draw(R,{L:18,W:10,dx:3,dy:2},R=>{const L0=R.ri(8,20),W=R.ri(5,L0-2);return{L:L0,W,dx:R.ri(2,L0-3),dy:R.ri(1,W-2)}},p=>2*(p.L+p.dx+p.W+p.dy)<=100&&p.L+p.dx!==p.W+p.dy);
+  const{L:L0,W,dx,dy}=p;const st=[E(L0,"+",dx),E(W,"+",dy)];st.push(E(st[0][3],"+",st[1][3]));st.push(E(st[2][3],"+",st[2][3]));
+  return Qo({t:`Hải ghép hai tấm bìa hình chữ nhật giống hệt nhau, mỗi tấm dài <b>${L0} cm</b>, rộng <b>${W} cm</b>, chồng lên nhau như hình. Tính chu vi hình ghép.`,pic:PIC.overlap(L0,W,dx,dy,"h7"),parts:[N("Chu vi",st[3][3],"cm")],nums:[L0,W,dx,dy],imp:[2],steps:st,
+   sol:["Đẩy các cạnh ra ngoài, đường viền dài bằng chu vi một hình chữ nhật to:",`dài ${L0} + ${dx} = ${st[0][3]} cm, rộng ${W} + ${dy} = ${st[1][3]} cm.`,`Chu vi: ${st[0][3]} + ${st[1][3]} + ${st[0][3]} + ${st[1][3]} = ${st[3][3]} (cm).`]})}},
+ {n:"Bài 8",gen:R=>{const p=draw(R,{n:4,a:3},R=>({n:R.ri(3,5),a:R.ri(2,5)}),p=>2*(p.n*p.a+2*p.a)<=100);const{n,a}=p;
+  const st=[E(a,"×",n),E(a,"+",a)];st.push(E(st[0][3],"+",st[1][3]));st.push(E(st[2][3],"+",st[2][3]));
+  return Qo({t:`Hình bên được tạo bởi 1 hình chữ nhật và ${n+1} hình vuông bằng nhau, cạnh <b>${a} cm</b>. Tính chu vi <b>cả hình chữ nhật lớn</b> bao ngoài.`,pic:PIC.h8(n,a),parts:[N("Chu vi",st[3][3],"cm")],nums:[a],imp:[n,2,n+1],steps:st,
+   sol:[`Hàng dưới có ${n} hình vuông: chiều dài ${Array(n).fill(a).join(" + ")} = ${n*a} (cm).`,`Chiều rộng gồm 2 hàng: ${a} + ${a} = ${2*a} (cm).`,`Chu vi: ${n*a} + ${2*a} + ${n*a} + ${2*a} = ${st[3][3]} (cm).`]})}},
 ]},
 };
+const ORDER=["d1","d3","d2","d2h"];
+
+/* ===================== Sinh đề cho một lần làm ===================== */
+const qSeed=(seed,i)=>(seed*7919+i*104729)>>>0;
+function build(k,seed){const key=q=>JSON.stringify(q.parts.map(p=>p.ans));
+  return SETS[k].qs.map((q,i)=>{let o=q.gen(null);if(seed){const base=key(o);for(let t=0;t<40;t++){o=q.gen(mkR(qSeed(seed+t*7777,i)));if(key(o)!==base)break}}return Object.assign({n:q.n},o)})}
 
 /* ===================== Chấm ===================== */
 function isRight(p,v){if(p.k==="num")return numOf(v)===p.ans;return norm(v)===norm(p.ans)}
-function grade(setKey,answers){const qs=SETS[setKey].qs;let got=0,tot=0;const rows=[];
-  qs.forEach((q,i)=>q.parts.forEach((p,j)=>{tot++;const v=(answers[i]||[])[j];const ok=isRight(p,v);if(ok)got++;rows.push({qi:i,pi:j,ok,v})}));
-  return{got,tot,rows}}
+const rowFilled=w=>w&&[w[0],w[2],w[3]].some(x=>String(x??"").trim()!=="");
+/* Chấm phép tính:
+   - Mỗi dòng phải tính đúng; số đem tính phải có trong đề (nums), là số ngầm hiểu của câu (imp), là kết quả dòng trên, hoặc là đáp số (dòng thử lại).
+   - Mỗi đáp số mà cách giải mẫu tính ra phải là KẾT QUẢ của một dòng "tính ra": dòng chỉ dùng số trong đề, số ngầm, hoặc kết quả dòng "tính ra" trước đó.
+   - Chia đôi: có dòng v + v = w (hoặc v × 2 = w) mà w đã tính ra thì v cũng coi là tính ra (để giải bài tổng – hiệu).
+   - Đi ngược từ các dòng ra đáp số: các dòng đó phải dùng đủ những số trong đề mà cách giải mẫu cần (need; không tính số "lấy mấy lần" của phép nhân). */
+function gradeSteps(q,rows){
+  const R0=(rows||[]).filter(rowFilled);if(!R0.length)return{ok:false,marks:[],rows:[],empty:true,missing:[],notDerived:[]};
+  const ans=q.parts.filter(p=>p.k==="num").map(p=>p.ans);
+  const X=R0.map(w=>({a:numOf(w[0]),op:w[1],b:numOf(w[2]),c:numOf(w[3])}));
+  const base=new Set([...q.nums,...q.imp]);const seen=new Set([...base,...ans]);
+  const marks=X.map(x=>{
+    if(x.a==null||x.b==null||x.c==null||!["+","−","×"].includes(x.op))return{ok:false,why:"chưa điền đủ"};
+    if(ev(x.a,x.op,x.b)!==x.c)return{ok:false,why:"tính sai"};
+    if(!seen.has(x.a)||!seen.has(x.b))return{ok:false,why:"dùng số không có trong bài"};
+    seen.add(x.c);return{ok:true}});
+  /* "tính ra từ đề": lặp tới khi không đổi. Thêm luật chia đôi: v + v = w (hoặc v × 2) mà w đã tính ra thì v cũng tính ra. */
+  const derived=new Set(base),prod={},half={};const add=(v,i)=>{(prod[v]=prod[v]||[]);if(!prod[v].includes(i))prod[v].push(i)};
+  const dbl=x=>x.op==="+"&&x.a===x.b?x.a:x.op==="×"&&x.b===2?x.a:x.op==="×"&&x.a===2?x.b:null;
+  for(let ch=true;ch;){ch=false;X.forEach((x,i)=>{if(!marks[i].ok)return;
+    if(derived.has(x.a)&&derived.has(x.b)&&!(prod[x.c]||[]).includes(i)){add(x.c,i);if(!derived.has(x.c))derived.add(x.c);ch=true}
+    const v=dbl(x);if(v!=null&&derived.has(x.c)&&!(i in half)&&!(prod[x.c]||[]).every(j=>j===i)){derived.add(v);add(v,i);half[i]=x.c;ch=true}})}
+  q.imp.forEach(v=>{if(!q.nums.includes(v)&&prod[2*v])prod[v]=(prod[v]||[]).concat(prod[2*v])});
+  const stepRes=new Set(q.steps.map(t=>t[3]));const target=ans.filter(v=>stepRes.has(v));
+  const notDerived=target.filter(v=>!prod[v]);
+  const chain=new Set();const walk=i=>{if(chain.has(i))return;chain.add(i);const x=X[i];
+    const src=(i in half)?[x.a,x.b,half[i]]:[x.a,x.b];for(const v of src)(prod[v]||[]).forEach(walk)};
+  target.forEach(v=>(prod[v]||[]).forEach(walk));
+  const ops=new Set();q.steps.forEach(t=>{ops.add(t[0]);if(t[1]!=="×")ops.add(t[2])});
+  const usedOps=new Set();chain.forEach(i=>{usedOps.add(X[i].a);usedOps.add(X[i].b);if(i in half)usedOps.add(half[i])});
+  const missing=notDerived.length?[]:q.nums.filter(n=>ops.has(n)&&!usedOps.has(n)).filter((v,i,a)=>a.indexOf(v)===i);
+  return{ok:marks.every(m=>m.ok)&&!missing.length&&!notDerived.length,marks,rows:R0,missing,notDerived}}
+function grade(qs,answers,steps){let got=0,tot=0,sGot=0,sTot=0;const rows=[],srows=[];
+  qs.forEach((q,i)=>{q.parts.forEach((p,j)=>{tot++;const v=(answers[i]||[])[j];const ok=isRight(p,v);if(ok)got++;rows.push({qi:i,pi:j,ok,v})});
+    if(q.steps.length){sTot++;const g=gradeSteps(q,(steps||[])[i]);if(g.ok)sGot++;srows.push({qi:i,...g})}});
+  return{got,tot,rows,sGot,sTot,srows}}
 
 /* ===================== Lưu trên máy ===================== */
 const KEY="on-de-shin-v1";
 let store={};try{store=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
-store.hist=store.hist||[];
+store.hist=store.hist||[];store.seen=store.seen||{};
+if(store.cur&&!store.cur.mode)delete store.cur;
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+const modeOf=h=>h.mode||"goc";
+const nDone=(k,mode)=>store.hist.filter(h=>h.k===k&&modeOf(h)===mode).length;
+function modeLabel(rec){if(rec.mode==="doi")return`🔀 Đổi số (lần ${rec.nth})`;
+  if(rec.nth<=1)return"📄 Đề gốc (lần đầu)";return`📄 Đề gốc (làm lại lần ${rec.nth}${rec.seenBefore?", đã xem lời giải trước đó":""})`}
 
 /* ===================== Màn chọn đề ===================== */
-let run=null,tick=null;
+let run=null,QS=null,tick=null;
 function stopTimer(){clearInterval(tick);tick=null;$("#timer").hidden=true}
-function home(){stopTimer();run=null;const d=$("#desk");
-  const cards=Object.entries(SETS).map(([k,s])=>{const last=[...store.hist].reverse().find(h=>h.k===k);const cont=store.cur&&store.cur.k===k;
-    return el("button",{class:"set"+(cont?" cont":""),onclick:()=>start(k)},el("span",{class:"ic"},s.ic),el("h3",{},s.title),el("small",{},s.desc),
-      cont?el("span",{class:"last",style:"color:var(--orange)"},"▶ Đang làm dở, bấm để làm tiếp"):null,
-      last?el("span",{class:"last"},`Lần trước: ${last.got}/${last.tot} điểm · ${new Date(last.at).toLocaleDateString("vi-VN")}`):null)});
+function home(){stopTimer();run=null;QS=null;const d=$("#desk");
+  const cards=ORDER.map(k=>{const s=SETS[k];const last=[...store.hist].reverse().find(h=>h.k===k);const cont=store.cur&&store.cur.k===k;const ng=nDone(k,"goc");
+    return el("div",{class:"set"+(cont?" cont":"")},el("span",{class:"ic"},s.ic),el("h3",{},s.title),el("small",{},s.desc),
+      last?el("span",{class:"last"},`Lần trước: ${last.got}/${last.tot}${last.sTot?` · phép tính ${last.sGot}/${last.sTot}`:""} · ${new Date(last.at).toLocaleDateString("vi-VN")}`):null,
+      el("div",{class:"setbtns"},
+        cont?el("button",{class:"btn or",onclick:()=>resume()},"▶ Làm tiếp"):null,
+        el("button",{class:"btn alt",onclick:()=>start(k,"goc")},ng?`📄 Đề gốc (đã làm ${ng} lần)`:"📄 Đề gốc"),
+        el("button",{class:"btn",onclick:()=>start(k,"doi")},"🔀 Đổi số")))});
   const hist=store.hist.length?el("details",{},el("summary",{style:"cursor:pointer;font:600 1rem var(--display)"},"📋 Các lần đã làm (lưu trên máy này)"),
-    el("table",{class:"hist"},el("tbody",{},...[...store.hist].reverse().slice(0,30).map(h=>el("tr",{},el("td",{},new Date(h.at).toLocaleString("vi-VN",{dateStyle:"short",timeStyle:"short"})),el("td",{},SETS[h.k]?.short||h.k),el("td",{},`${h.got}/${h.tot}`),el("td",{},fmtT(h.sec))))))):null;
-  d.replaceChildren(el("h2",{},"Chào Shin! Hôm nay con chọn đề nào?"),el("p",{style:"margin:0;color:var(--muted)"},"Làm hết các câu rồi bấm Nộp bài. Máy sẽ chấm và cho con xem kết quả để chụp gửi bố mẹ."),el("div",{class:"sets"},...cards),hist)}
+    el("table",{class:"hist"},el("tbody",{},...[...store.hist].reverse().slice(0,40).map(h=>el("tr",{},el("td",{},new Date(h.at).toLocaleString("vi-VN",{dateStyle:"short",timeStyle:"short"})),el("td",{},SETS[h.k]?.short||h.k),el("td",{},modeOf(h)==="doi"?"Đổi số":"Đề gốc"),el("td",{},`${h.got}/${h.tot}`),el("td",{},h.sTot?`PT ${h.sGot}/${h.sTot}`:""),el("td",{},fmtT(h.sec))))))):null;
+  fill(d,el("h2",{},"Chào Shin! Hôm nay con chọn đề nào?"),
+    el("p",{style:"margin:0;color:var(--muted)"},"Lần đầu làm Đề gốc. Làm lại thì chọn Đổi số: bài cùng dạng nhưng số mới, con phải tính lại từ đầu. Bài có lời văn thì viết cả phép tính rồi mới ghi đáp số."),
+    el("div",{class:"sets"},...cards),hist)}
 
 /* ===================== Làm bài ===================== */
-function start(k){const s=SETS[k];
-  if(store.cur&&store.cur.k===k)run=store.cur;else run={k,i:0,ans:s.qs.map(q=>q.parts.map(()=>"")),sec:0,at:Date.now()};
-  store.cur=run;persist();
-  $("#timer").hidden=false;clearInterval(tick);tick=setInterval(()=>{if(!run)return;run.sec++;$("#timer").textContent="⏱ "+fmtT(run.sec);if(run.sec%5===0)persist()},1000);
+function start(k,mode){const seed=mode==="doi"?(1+Math.floor(Math.random()*2e9)):0;
+  QS=build(k,seed);
+  run={k,mode,seed,i:0,ans:QS.map(q=>q.parts.map(()=>"")),st:QS.map(q=>q.steps.length?Array.from({length:q.steps.length},()=>["","","",""]):[]),sec:0,at:Date.now(),
+    nth:nDone(k,mode)+1,seenBefore:mode==="goc"&&!!store.seen[k]};
+  store.cur=run;persist();go()}
+function resume(){run=store.cur;QS=build(run.k,run.seed);go()}
+function go(){$("#timer").hidden=false;clearInterval(tick);tick=setInterval(()=>{if(!run)return;run.sec++;$("#timer").textContent="⏱ "+fmtT(run.sec);if(run.sec%5===0)persist()},1000);
   $("#timer").textContent="⏱ "+fmtT(run.sec);show()}
-const filled=(i)=>run.ans[i].every(v=>String(v).trim()!=="");
-function show(){const s=SETS[run.k],q=s.qs[run.i],d=$("#desk");
-  const nDone=s.qs.filter((_,i)=>filled(i)).length;
-  const nums=el("div",{class:"nums"},...s.qs.map((qq,i)=>el("button",{class:"nb"+(filled(i)?" done":"")+(i===run.i?" on":""),onclick:()=>{run.i=i;persist();show()},"aria-label":qq.n},qq.n.replace("Câu ","").replace("Bài ","").replace("Tự luận ","TL"))));
+const filled=i=>run.ans[i].every(v=>String(v).trim()!=="")&&(!QS[i].steps.length||run.st[i].some(rowFilled));
+function numInput(val,label,on,cls=""){const inp=el("input",{type:"text",inputmode:"numeric",autocomplete:"off","aria-label":label,value:val,class:cls});
+  inp.addEventListener("input",()=>{inp.value=inp.value.replace(/[^0-9]/g,"").slice(0,4);on(inp.value)});return inp}
+function show(){const s=SETS[run.k],q=QS[run.i],d=$("#desk");
+  const cnt=()=>QS.filter((_,i)=>filled(i)).length;
+  const nums=el("div",{class:"nums"},...QS.map((qq,i)=>el("button",{class:"nb"+(filled(i)?" done":"")+(i===run.i?" on":""),onclick:()=>{run.i=i;persist();show()},"aria-label":qq.n},qq.n.replace("Câu ","").replace("Bài ","").replace("Tự luận ","TL"))));
+  function refresh(){const b=nums.children[run.i];b.classList.toggle("done",filled(run.i));const n=cnt();d.querySelector(".prog i").style.width=`${n/QS.length*100}%`;d.querySelector(".bar b").textContent=`${n}/${QS.length}`;persist()}
+  let stepsBox=null;
+  if(q.steps.length){const rows=run.st[run.i];
+    const mkRow=(w,j)=>el("div",{class:"eqrow"},el("span",{class:"eqn"},(j+1)+"."),
+      numInput(w[0],"số thứ nhất",v=>{w[0]=v;refresh()},"sm"),
+      el("span",{class:"ops"},...["+","−","×"].map(o=>el("button",{class:"op"+(w[1]===o?" sel":""),onclick:e=>{w[1]=o;persist();e.currentTarget.parentNode.querySelectorAll(".op").forEach(b=>b.classList.toggle("sel",b.textContent===o))}},o))),
+      numInput(w[2],"số thứ hai",v=>{w[2]=v;refresh()},"sm"),el("b",{},"="),numInput(w[3],"kết quả",v=>{w[3]=v;refresh()},"sm"));
+    stepsBox=el("div",{class:"steps"},el("div",{class:"sth"},"✏️ Phép tính: viết từng bước (chọn dấu + − ×)"),...rows.map(mkRow),
+      rows.length<12?el("button",{class:"pill",onclick:()=>{rows.push(["","","",""]);persist();show()}},"＋ Thêm dòng"):null)}
   const parts=el("div",{class:"parts"},...q.parts.map((p,j)=>{
-    if(p.k==="num"){const inp=el("input",{type:"text",inputmode:"numeric",autocomplete:"off","aria-label":p.lab,value:run.ans[run.i][j]});
-      inp.addEventListener("input",()=>{inp.value=inp.value.replace(/[^0-9]/g,"").slice(0,4);run.ans[run.i][j]=inp.value;persist();refreshNums()});
-      return el("div",{class:"part"},el("span",{class:"lab"},p.lab+":"),inp,p.unit?el("span",{},p.unit):null)}
+    if(p.k==="num")return el("div",{class:"part"},el("span",{class:"lab"},p.lab+":"),numInput(run.ans[run.i][j],p.lab,v=>{run.ans[run.i][j]=v;refresh()}),p.unit?el("span",{},p.unit):null);
     const box=el("div",{class:"part"},el("span",{class:"lab"},p.lab+":"));
     p.opts.forEach(o=>box.append(el("button",{class:"opt"+(run.ans[run.i][j]===o?" sel":""),onclick:()=>{run.ans[run.i][j]=o;persist();show()}},o)));return box}));
-  const last=run.i===s.qs.length-1;
-  d.replaceChildren(
-    el("div",{class:"bar"},el("div",{class:"prog"},el("i",{style:`width:${nDone/s.qs.length*100}%`})),el("b",{style:"font-family:var(--display);color:var(--muted)"},`${nDone}/${s.qs.length}`)),
+  const last=run.i===QS.length-1;
+  fill(d,
+    el("div",{class:"modebar"},`${s.short} · ${run.mode==="doi"?"🔀 Đổi số":"📄 Đề gốc"}`),
+    el("div",{class:"bar"},el("div",{class:"prog"},el("i",{style:`width:${cnt()/QS.length*100}%`})),el("b",{style:"font-family:var(--display);color:var(--muted)"},`${cnt()}/${QS.length}`)),
     nums,
     el("div",{class:"qh"},el("span",{class:"tag"},q.n),el("p",{class:"qt",html:q.t})),
-    q.pic?el("div",{class:"pic",html:PIC[q.pic]()}):null,
-    parts,
+    q.pic?el("div",{class:"pic",html:q.pic}):null,
+    stepsBox,parts,
     el("div",{class:"acts"},
       el("button",{class:"btn alt",onclick:()=>{run.i--;persist();show()},...(run.i===0?{disabled:""}:{})},"← Câu trước"),
       el("button",{class:"btn or",onclick:askSubmit},"📮 Nộp bài"),
-      el("button",{class:"btn alt",onclick:()=>{run.i++;persist();show()},...(last?{disabled:""}:{})},"Câu sau →")));
-  function refreshNums(){const b=nums.children[run.i];b.classList.toggle("done",filled(run.i));const n=s.qs.filter((_,i)=>filled(i)).length;d.querySelector(".prog i").style.width=`${n/s.qs.length*100}%`;d.querySelector(".bar b").textContent=`${n}/${s.qs.length}`}
-}
-function askSubmit(){const s=SETS[run.k];const empty=s.qs.map((q,i)=>filled(i)?null:q.n).filter(Boolean);
+      el("button",{class:"btn alt",onclick:()=>{run.i++;persist();show()},...(last?{disabled:""}:{})},"Câu sau →")))}
+function askSubmit(){const empty=QS.map((q,i)=>filled(i)?null:q.n).filter(Boolean);
   if(!empty.length)return submit();
-  const m=el("div",{class:"modal"},el("div",{class:"box"},el("h2",{},"Còn câu chưa làm"),el("p",{style:"margin:0"},`Con còn để trống: ${empty.join(", ")}.`),
-    el("div",{class:"acts",style:"justify-content:center"},el("button",{class:"btn alt",onclick:()=>{m.remove();const i=s.qs.findIndex((_,i)=>!filled(i));run.i=i;show()}},"Làm tiếp"),el("button",{class:"btn or",onclick:()=>{m.remove();submit()}},"Vẫn nộp bài"))));
+  const m=el("div",{class:"modal"},el("div",{class:"box"},el("h2",{},"Còn câu chưa làm xong"),el("p",{style:"margin:0"},`Con còn để trống (đáp số hoặc phép tính): ${empty.join(", ")}.`),
+    el("div",{class:"acts",style:"justify-content:center"},el("button",{class:"btn alt",onclick:()=>{m.remove();run.i=QS.findIndex((_,i)=>!filled(i));show()}},"Làm tiếp"),el("button",{class:"btn or",onclick:()=>{m.remove();submit()}},"Vẫn nộp bài"))));
   document.body.append(m)}
-function submit(){const r=grade(run.k,run.ans);const rec={k:run.k,got:r.got,tot:r.tot,sec:run.sec,at:Date.now(),ans:run.ans};
-  store.hist.push(rec);store.hist=store.hist.slice(-60);delete store.cur;persist();stopTimer();const k=run.k;run=null;result(k,rec)}
+function submit(){const r=grade(QS,run.ans,run.st);
+  const rec={k:run.k,mode:run.mode,seed:run.seed,nth:run.nth,seenBefore:run.seenBefore,got:r.got,tot:r.tot,sGot:r.sGot,sTot:r.sTot,sec:run.sec,at:Date.now(),ans:run.ans,st:run.st};
+  store.hist.push(rec);store.hist=store.hist.slice(-80);delete store.cur;persist();stopTimer();const qs=QS;run=null;result(rec,qs)}
 
 /* ===================== Kết quả ===================== */
 function ansText(p,v){if(String(v??"").trim()==="")return"(bỏ trống)";return p.k==="num"?`${v}${p.unit?" "+p.unit:""}`:v}
-function result(k,rec){const s=SETS[k],r=grade(k,rec.ans),d=$("#desk");window.scrollTo(0,0);
-  const pct=r.got/r.tot,stars=pct===1?"⭐⭐⭐":pct>=.8?"⭐⭐":pct>=.5?"⭐":"💪";
+const rowText=w=>`${w[0]||"…"} ${w[1]||"?"} ${w[2]||"…"} = ${w[3]||"…"}`;
+function result(rec,qs){const s=SETS[rec.k],r=grade(qs,rec.ans,rec.st),d=$("#desk");window.scrollTo(0,0);
+  const pct=(r.got+r.sGot)/(r.tot+r.sTot),stars=pct===1?"⭐⭐⭐":pct>=.8?"⭐⭐":pct>=.5?"⭐":"💪";
   const cheer=pct===1?"Tuyệt vời! Đúng hết!":pct>=.8?"Giỏi lắm!":pct>=.5?"Khá tốt, xem lại câu sai nhé!":"Cố lên, làm lại nhé!";
-  const items=r.rows.map(x=>{const q=s.qs[x.qi],p=q.parts[x.pi];const tag=q.n.replace("Tự luận ","TL ")+(q.parts.length>1?` (${x.pi+1})`:"");
-    return el("div",{class:"ri "+(x.ok?"ok":"no")},el("span",{class:"mk"},x.ok?"✓":"✗"),el("b",{},tag),
-      el("span",{class:"det"},x.ok?ansText(p,x.v):`${ansText(p,x.v)} → đúng: ${ansText(p,p.ans)}`))});
-  const wrongQ=s.qs.map((q,i)=>i).filter(i=>r.rows.some(x=>x.qi===i&&!x.ok));
+  const tagOf=(q,extra="")=>q.n.replace("Tự luận ","TL ")+extra;
+  const items=[];
+  qs.forEach((q,i)=>{r.rows.filter(x=>x.qi===i).forEach(x=>{const p=q.parts[x.pi];
+      items.push(el("div",{class:"ri "+(x.ok?"ok":"no")},el("span",{class:"mk"},x.ok?"✓":"✗"),el("b",{},tagOf(q,q.parts.length>1?` (${x.pi+1})`:"")),
+        el("span",{class:"det"},x.ok?ansText(p,x.v):`${ansText(p,x.v)} → đúng: ${ansText(p,p.ans)}`)))});
+    const sr=r.srows.find(x=>x.qi===i);
+    if(sr){const bad=sr.marks.findIndex(m=>!m.ok);
+      items.push(el("div",{class:"ri pt "+(sr.ok?"ok":"no")},el("span",{class:"mk"},sr.ok?"✓":"✗"),el("b",{},tagOf(q," · phép tính")),
+        el("span",{class:"det"},sr.empty?"(không viết)":sr.ok?"":bad<0?(sr.notDerived.length?`chưa tính ra ${sr.notDerived.join(", ")}`:`thiếu số ${sr.missing.join(", ")}`):`dòng ${bad+1}: ${rowText(sr.rows[bad])} (${sr.marks[bad].why})`)))}});
+  const wrongQ=qs.map((q,i)=>i).filter(i=>r.rows.some(x=>x.qi===i&&!x.ok)||r.srows.some(x=>x.qi===i&&!x.ok));
   const solBox=el("div",{class:"sols",hidden:""});
-  const fillSols=(list)=>solBox.replaceChildren(...list.map(i=>{const q=s.qs[i];const ok=!wrongQ.includes(i);
-    return el("div",{class:"sol"+(ok?" ok":"")},el("h3",{},(ok?"✓ ":"✗ ")+q.n),el("p",{class:"q",html:q.t}),q.pic?el("div",{class:"pic",html:PIC[q.pic]()}):null,
-      el("ol",{},...q.sol.map(t=>el("li",{},t))),el("p",{style:"margin:4px 0 0;font-weight:800;color:var(--mint)"},"Đáp số: "+q.parts.map(p=>ansText(p,p.ans)).join(" · ")))}));
+  const fillSols=list=>{if(rec.mode!=="doi"){store.seen[rec.k]=true;persist()}
+    solBox.replaceChildren(...list.map(i=>{const q=qs[i];const ok=!wrongQ.includes(i);const sr=r.srows.find(x=>x.qi===i);
+    return el("div",{class:"sol"+(ok?" ok":"")},el("h3",{},(ok?"✓ ":"✗ ")+q.n),el("p",{class:"q",html:q.t}),q.pic?el("div",{class:"pic",html:q.pic}):null,
+      el("ol",{},...q.sol.map(t=>el("li",{},t))),
+      q.steps.length?el("p",{class:"q"},"Phép tính mẫu: "+q.steps.map(eqText).join(" ; ")):null,
+      sr&&!sr.empty&&(sr.missing.length||sr.notDerived.length)?el("p",{class:"q",style:"color:var(--coral)"},sr.notDerived.length?`Phép tính chưa tính ra ${sr.notDerived.join(", ")} từ các số trong đề (dòng dùng sẵn đáp số chỉ là dòng thử lại).`:`Phép tính chưa dùng số ${sr.missing.join(", ")} trong đề.`):null,
+      sr&&!sr.empty?el("p",{class:"q"},"Shin viết: ",...sr.rows.map((w,j)=>el("span",{style:`color:${sr.marks[j].ok?"var(--mint)":"var(--coral)"};font-weight:800`},rowText(w)+(sr.marks[j].ok?" ✓":` ✗ (${sr.marks[j].why})`)+(j<sr.rows.length-1?" ; ":"")))):null,
+      el("p",{style:"margin:4px 0 0;font-weight:800;color:var(--mint)"},"Đáp số: "+q.parts.map(p=>ansText(p,p.ans)).join(" · ")))}))};
   const btnWrong=wrongQ.length?el("button",{class:"btn",onclick:()=>{fillSols(wrongQ);solBox.hidden=false;solBox.scrollIntoView({behavior:"smooth"})}},`📖 Xem lời giải câu sai (${wrongQ.length})`):null;
-  const btnAll=el("button",{class:"btn alt",onclick:()=>{fillSols(s.qs.map((_,i)=>i));solBox.hidden=false;solBox.scrollIntoView({behavior:"smooth"})}},"📚 Xem lời giải tất cả");
+  const btnAll=el("button",{class:"btn alt",onclick:()=>{fillSols(qs.map((_,i)=>i));solBox.hidden=false;solBox.scrollIntoView({behavior:"smooth"})}},"📚 Xem lời giải tất cả");
   const dt=new Date(rec.at);
-  d.replaceChildren(el("div",{class:"res"},
-    el("div",{class:"rhead"},el("div",{},el("h2",{},`Shin – ${s.title}`),el("div",{class:"meta"},`📅 ${dt.toLocaleDateString("vi-VN")} lúc ${dt.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})} · ⏱ làm trong ${fmtT(rec.sec)}`),el("div",{style:"font:600 1.15rem var(--display)"},`${stars} ${cheer}`)),
-      el("div",{class:"score"},`${r.got}/${r.tot}`,el("small",{},"điểm"))),
+  fill(d,el("div",{class:"res"},
+    el("div",{class:"rhead"},el("div",{},el("h2",{},`Shin – ${s.title}`),
+        el("div",{class:"mode "+(rec.mode==="doi"?"doi":"goc")},modeLabel(rec)),
+        el("div",{class:"meta"},`📅 ${dt.toLocaleDateString("vi-VN")} lúc ${dt.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})} · ⏱ làm trong ${fmtT(rec.sec)}`),
+        el("div",{style:"font:600 1.15rem var(--display)"},`${stars} ${cheer}`)),
+      el("div",{class:"score"},`${r.got}/${r.tot}`,el("small",{},"điểm đáp số"),r.sTot?el("div",{class:"score2"},`${r.sGot}/${r.sTot}`,el("small",{},"phép tính đúng")):null)),
     el("div",{class:"rgrid"},...items),
-    el("div",{class:"acts noprint",style:"justify-content:center"},btnWrong,btnAll,el("button",{class:"btn or",onclick:()=>start(k)},"🔁 Làm lại"),el("button",{class:"btn alt",onclick:home},"🏠 Chọn đề khác")),
+    el("div",{class:"acts noprint",style:"justify-content:center"},btnWrong,btnAll,el("button",{class:"btn or",onclick:()=>start(rec.k,"doi")},"🔁 Làm lại (đổi số)"),el("button",{class:"btn alt",onclick:home},"🏠 Chọn đề khác")),
     solBox))}
 
 $("#homeBtn").onclick=home;
