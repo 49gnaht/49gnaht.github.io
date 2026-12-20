@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Luyện hát tiếng Anh</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap">
+<style>
+:root{
+  --bg:#f3f6fb; --bg2:#e6f0ff; --card:#ffffff; --ink:#1d2433; --muted:#5f6a80; --line:#dbe2ee;
+  --accent:#2b6fe0; --accent-soft:#e1ecff; --sun:#ffb627; --good:#14966e; --good-soft:#d8f3e9; --bad:#d8473f; --bad-soft:#fde2df; --on-accent:#fff;
+  --display:"Fredoka","Nunito",system-ui,sans-serif; --body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --shadow:0 4px 0 rgba(29,36,51,.08);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#12161f; --bg2:#152238; --card:#1c2230; --ink:#eef2f9; --muted:#a7b1c5; --line:#2e3748;
+  --accent:#6ea2ff; --accent-soft:#1d3152; --sun:#ffc75a; --good:#4fd3a4; --good-soft:#143a2e; --bad:#ff8a85; --bad-soft:#3d1f22; --on-accent:#12161f;
+  --shadow:0 4px 0 rgba(0,0,0,.35); color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:radial-gradient(circle at 90% 0%,var(--bg2) 0,transparent 45%),var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5;min-height:100vh}
+.wrap{max-width:980px;margin:0 auto;padding-block:16px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:14px}
+h1,h2{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+.top h1{font-size:clamp(1.6rem,4vw,2.2rem)}
+.top h1 span{color:var(--accent)}
+.sub{color:var(--muted);margin:2px 0 0;font-weight:700}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+@media (max-width:620px){.tabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tab{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:16px;padding:8px;cursor:pointer;display:grid;justify-items:center;gap:0;box-shadow:var(--shadow)}
+.tab .ic{font-size:1.6rem;line-height:1.2}
+.tab b{font:600 1rem var(--display)}
+.tab small{color:var(--muted);font-weight:700;font-size:.78rem;text-align:center}
+.tab[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.desk{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:clamp(12px,2.5vw,24px);display:grid;gap:14px;box-shadow:var(--shadow);min-height:420px;align-content:start}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
+.btn{font:600 1.05rem var(--display);padding:10px 18px;border-radius:14px;border:0;background:var(--accent);color:var(--on-accent);cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.btn.alt{background:var(--card);color:var(--accent);border:2px solid var(--accent)}
+.btn.good{background:var(--good)}
+.btn.sm{font-size:.92rem;padding:7px 12px;border-radius:11px}
+.btn[aria-pressed="true"]{background:var(--sun);color:#1d2433;border-color:var(--sun)}
+.btn:disabled{opacity:.45;cursor:default}
+.round{width:76px;height:76px;border-radius:50%;border:5px solid var(--card);outline:3px solid var(--bad);background:var(--bad);color:#fff;font-size:2rem;cursor:pointer;display:inline-grid;place-items:center;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.round.stop{background:var(--ink);outline-color:var(--ink)}
+.round.on{animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.07)}}
+.round:disabled{opacity:.45;cursor:default}
+.tip{color:var(--muted);font-weight:600;font-size:.93rem;text-align:center;margin:0}
+.msg{text-align:center;font:700 1rem var(--display);margin:0;color:var(--bad)}
+.vbox{position:relative;width:100%;border-radius:16px;overflow:hidden;background:#000}
+.vbox video{width:100%;display:block}
+.cover{position:absolute;left:0;right:0;bottom:0;height:24%;background:rgba(20,26,40,.96);display:grid;place-items:center;color:#cfd8ea;font:600 1rem var(--display)}
+.lines{display:grid;gap:2px;max-height:46vh;overflow:auto;border:2px solid var(--line);border-radius:14px;padding:6px;background:var(--bg)}
+.ln{font:inherit;text-align:left;color:var(--ink);background:none;border:0;border-radius:10px;padding:6px 10px;cursor:pointer;display:flex;gap:10px;align-items:baseline}
+.ln small{color:var(--muted);font-weight:800;min-width:2.2em;font-variant-numeric:tabular-nums}
+.ln .sc{margin-left:auto;font-weight:800;font-size:.85rem;color:var(--good);white-space:nowrap}
+.ln.now{background:var(--accent-soft);font-weight:800}
+.ln:hover{background:var(--accent-soft)}
+.sent{font:600 clamp(1.25rem,3.2vw,1.7rem) var(--display);text-align:center;margin:0;min-height:1.5em}
+.sent.hid{color:transparent;text-shadow:0 0 14px var(--muted);user-select:none}
+.marks{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:1.8em}
+.w{padding:2px 8px;border-radius:8px;font-weight:800}
+.w.ok{background:var(--good-soft);color:var(--good)}
+.w.no{background:var(--bad-soft);color:var(--bad)}
+.pct{font:700 1.1rem var(--display);padding:2px 8px}
+.heard{color:var(--muted);text-align:center;margin:0;font-weight:600;min-height:1.5em}
+.bar{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;font-weight:700;color:var(--muted)}
+.bar select{font:inherit;padding:6px 8px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);max-width:min(100%,420px)}
+.prog{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--good)}
+.stage{position:relative;justify-self:center;width:min(100%,calc(66vh * 2 / 3));aspect-ratio:2/3}
+.stage canvas{width:100%;height:100%;border-radius:16px;background:#000;display:block}
+[hidden]{display:none!important}
+.hide{position:absolute;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
+.rec{position:absolute;top:12px;right:12px;background:var(--bad);color:#fff;font:700 1rem var(--display);padding:4px 12px;border-radius:999px;font-variant-numeric:tabular-nums}
+.rec::before{content:"● "}
+.vol{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;font-weight:700;color:var(--muted)}
+.vol input{width:min(240px,55vw);accent-color:var(--accent)}
+.vol output{min-width:3.2em;font-variant-numeric:tabular-nums;color:var(--ink)}
+.list{display:grid;gap:12px}
+.item{display:grid;gap:8px;background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:12px}
+.item b{font:600 1.05rem var(--display)}
+.item small{color:var(--muted);font-weight:700}
+.item video{width:min(100%,360px);justify-self:center;border-radius:12px;background:#000}
+.empty{text-align:center;color:var(--muted);font-weight:700;padding:40px 0}
+.result{display:grid;justify-items:center;gap:12px;text-align:center}
+.result video{width:min(100%,400px);border-radius:14px;background:#000}
+button:focus-visible,select:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>🗣 Shadowing <span id="h1t"></span></h1>
+    <p class="sub" id="sub"></p>
+  </header>
+  <nav class="tabs" id="tabs"></nav>
+  <main class="desk" id="desk"></main>
+.lock{display:grid;gap:12px;justify-items:center;text-align:center;padding:30px 0}
+.lock input,.field input,.field textarea{font:inherit;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);width:min(100%,320px)}
+.lock input{font-size:1.3rem;text-align:center;letter-spacing:.2em}
+.field{display:grid;gap:6px;font-weight:700}
+.field textarea{width:100%;min-height:260px;font-size:1rem;line-height:1.5}
+.kara{display:grid;gap:4px;text-align:center;padding:8px 0}
+.kara .p,.kara .n{color:var(--muted);font-weight:700;min-height:1.4em}
+.kara .c{font:600 clamp(1.3rem,3.6vw,1.9rem) var(--display);min-height:1.4em}
+.kara .vi,.vi{color:var(--accent);font-weight:700;font-style:italic;min-height:1.3em;margin:0;text-align:center}
+.tapbig{font:700 1.4rem var(--display);padding:22px 30px;border-radius:20px;border:0;background:var(--sun);color:#1d2433;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.18);width:min(100%,420px)}
+.ln .tm{color:var(--muted);font-variant-numeric:tabular-nums;font-size:.85rem;font-weight:800;white-space:nowrap}
+.ln .fx{margin-left:auto;display:flex;gap:4px}
+.ln .fx button{font:700 .8rem var(--body);border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:2px 6px;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.blank{display:inline-block;min-width:3.5em;border-bottom:3px solid var(--accent);color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>🎤 Luyện hát <span id="h1t"></span></h1>
+    <p class="sub" id="sub">Học tiếng Anh qua bài hát</p>
+  </header>
+  <nav class="tabs" id="tabs" hidden></nav>
+  <main class="desk" id="desk"></main>
+</div>
+<script>
+/* ===== Bài hát: video đã mã hóa bằng mật khẩu (AES-GCM, PBKDF2) ===== */
+const SONGS=[{id:"yesterday-once-more",name:"Yesterday Once More",sub:"Carpenters",file:"yesterday-once-more.bin"}];
+let L=SONGS[0];
+
+/* ===== Tiện ích ===== */
+const $=s=>document.querySelector(s);
+function el(tag,props={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(props)){if(v==null||v===false)continue;if(k==="class")e.className=v;else if(k.startsWith("on"))e.addEventListener(k.slice(2),v);else if(v===true)e.setAttribute(k,"");else e.setAttribute(k,v)}for(const k of kids)if(k!=null&&k!==false)e.append(k);return e}
+function put(...k){$("#desk").replaceChildren(...k.filter(x=>x!=null&&x!==false));window.scrollTo(0,0)}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const store={get(k,d){try{const v=localStorage.getItem("lh-"+k);return v==null?d:JSON.parse(v)}catch(_){return d}},set(k,v){try{localStorage.setItem("lh-"+k,JSON.stringify(v))}catch(_){}}};
+const mmss=s=>{s=Math.max(0,s);const m=Math.floor(s/60),x=s-m*60;return m+":"+x.toFixed(1).padStart(4,"0")};
+
+/* Lời bài: [{en, vi, t}] , t = giây bắt đầu (null nếu chưa gắn mốc). Chỉ lưu trên máy này. */
+const lyr=()=>store.get("lyrics-"+L.id,[]);
+const setLyr=x=>store.set("lyrics-"+L.id,x);
+const timed=()=>{const ls=lyr();return ls.length&&ls.every(l=>l.t!=null)};
+let DUR=0;
+function span(i){const ls=lyr();const a=Math.max(0,ls[i].t-0.2);const b=ls[i+1]&&ls[i+1].t!=null?ls[i+1].t:Math.min(DUR||ls[i].t+8,ls[i].t+8);return [a,b]}
+function idxAt(t){const ls=lyr();let k=-1;for(let i=0;i<ls.length;i++){if(ls[i].t!=null&&t>=ls[i].t-0.1)k=i}return k}
+const best=()=>store.get("best-"+L.id,{});
+function setBest(i,p){const b=best();if(!(b[i]>=p)){b[i]=p;store.set("best-"+L.id,b)}}
+let rate=store.get("rate",1);
+function speedRow(onSet){const opts=[[0.6,"0.6×"],[0.75,"0.75×"],[0.9,"0.9×"],[1,"1×"]];
+  const r=el("div",{class:"row"},el("span",{class:"tip"},"Tốc độ"),...opts.map(([x,t])=>el("button",{class:"btn alt sm","aria-pressed":String(x===rate),onclick:e=>{rate=x;store.set("rate",x);r.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed","false"));e.currentTarget.setAttribute("aria-pressed","true");onSet(x)}},t)));return r}
+/* chữ đầu mỗi từ: "Wh__ I w__ y____" */
+const hint=s=>s.replace(/[A-Za-z’']+/g,w=>w[0]+w.slice(1).replace(/[A-Za-z]/g,"_"));
+
+/* ===== Mở khóa video ===== */
+let VURL=null;
+const DB={db:null,
+  open(){if(this.db)return Promise.resolve(this.db);return new Promise((res,rej)=>{const r=indexedDB.open("luyen-hat",1);
+    r.onupgradeneeded=()=>r.result.createObjectStore("v");r.onsuccess=()=>{this.db=r.result;res(this.db)};r.onerror=()=>rej(r.error)})},
+  async get(k){const db=await this.open();return new Promise((res,rej)=>{const r=db.transaction("v").objectStore("v").get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})},
+  async set(k,v){const db=await this.open();return new Promise((res,rej)=>{const t=db.transaction("v","readwrite");t.objectStore("v").put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})},
+  async del(k){const db=await this.open();return new Promise(res=>{const t=db.transaction("v","readwrite");t.objectStore("v").delete(k);t.oncomplete=()=>res();t.onerror=()=>res()})}};
+async function decrypt(buf,pw){
+  const u=new Uint8Array(buf);if(new TextDecoder().decode(u.slice(0,4))!=="LHv1")throw new Error("bad");
+  const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);
+  const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:u.slice(4,20),iterations:600000,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["decrypt"]);
+  return crypto.subtle.decrypt({name:"AES-GCM",iv:u.slice(20,32)},key,u.slice(32));
+}
+async function boot(){
+  let blob=null;try{blob=await DB.get("video-"+L.id)}catch(_){}
+  if(blob){ready(blob);return}
+  const pw=el("input",{type:"password",inputmode:"numeric",autocomplete:"current-password","aria-label":"Mật khẩu"});
+  const msg=el("p",{class:"msg"});
+  const remember=el("input",{type:"checkbox",checked:true});
+  const btn=el("button",{class:"btn"},"🔓 Mở bài");
+  const go1=async()=>{
+    if(!pw.value)return;btn.disabled=true;msg.style.color="var(--muted)";msg.textContent="Đang tải bài hát…";
+    try{
+      const r=await fetch(L.file);if(!r.ok)throw new Error("net");const buf=await r.arrayBuffer();
+      msg.textContent="Đang mở khóa…";
+      let plain;try{plain=await decrypt(buf,pw.value)}catch(_){msg.style.color="";msg.textContent="Sai mật khẩu, Ba thử lại nhé.";btn.disabled=false;pw.select();return}
+      const b=new Blob([plain],{type:"video/mp4"});
+      if(remember.checked){try{await DB.set("video-"+L.id,b)}catch(_){}}
+      ready(b);
+    }catch(e){msg.style.color="";msg.textContent="Chưa tải được bài hát. Kiểm tra mạng rồi thử lại.";btn.disabled=false}
+  };
+  btn.addEventListener("click",go1);pw.addEventListener("keydown",e=>{if(e.key==="Enter")go1()});
+  put(el("div",{class:"lock"},el("h2",{},"🔒 "+L.name),el("p",{class:"tip"},"Nhập mật khẩu để mở bài luyện."),pw,
+    el("label",{class:"tip"},remember," Nhớ trên máy này (lần sau không cần nhập)"),btn,msg));
+  pw.focus();
+}
+function ready(blob){
+  VURL=URL.createObjectURL(blob);
+  const probe=el("video",{src:VURL,preload:"metadata"});probe.addEventListener("loadedmetadata",()=>{DUR=probe.duration||0});
+  $("#tabs").hidden=false;$("#h1t").textContent="· "+L.name;$("#sub").textContent=L.sub+" · học tiếng Anh qua bài hát";
+  go(timed()?"xem":"loi");
+}
+/* ===== Chấm từng từ (nhận giọng của trình duyệt) ===== */
+const norm=s=>s.toLowerCase().replace(/[’']/g,"").replace(/wanna/g,"want to").replace(/gonna/g,"going to").replace(/[^a-z ]/g," ").replace(/\s+/g," ").trim();
+function lev(a,b){const m=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=m[0];m[0]=i;for(let j=1;j<=b.length;j++){const t=m[j];m[j]=Math.min(m[j]+1,m[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return m[b.length]}
+function wordOk(w,hw){return hw.some(x=>x===w||(w.length>3&&lev(x,w)<=Math.max(1,Math.floor(w.length/4))))}
+function grade(text,heard){const words=norm(text).split(" ").filter(Boolean);const hw=norm(heard).split(" ").filter(Boolean);
+  const marks=words.map(w=>[w,wordOk(w,hw)]);const hit=marks.filter(m=>m[1]).length;return {pct:words.length?Math.round(100*hit/words.length):100,marks}}
+function bestGrade(text,cands){let b=null;for(const c of cands){const g=grade(text,c);if(!b||g.pct>b.pct)b=g}return b}
+
+const SRC=window.SpeechRecognition||window.webkitSpeechRecognition||null;
+let noRec=false,mr=null,mrStream=null,mrChunks=[],mrPeak=0,mrTimer=null,mrCtx=null,activeRec=null;
+async function startRecorder(){
+  if(noRec||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder)return false;
+  try{mrStream=await navigator.mediaDevices.getUserMedia({audio:true});mr=new MediaRecorder(mrStream)}
+  catch(e){if(mrStream)mrStream.getTracks().forEach(t=>t.stop());mrStream=null;mr=null;return false}
+  mrChunks=[];mrPeak=0;mr.ondataavailable=e=>{if(e.data&&e.data.size)mrChunks.push(e.data)};
+  try{mrCtx=new(window.AudioContext||window.webkitAudioContext)();const an=mrCtx.createAnalyser();an.fftSize=512;
+    mrCtx.createMediaStreamSource(mrStream).connect(an);const buf=new Uint8Array(an.fftSize);
+    mrTimer=setInterval(()=>{an.getByteTimeDomainData(buf);let p=0;for(let i=0;i<buf.length;i++)p=Math.max(p,Math.abs(buf[i]-128)/128);mrPeak=Math.max(mrPeak,p)},60)}catch(_){mrPeak=1}
+  mr.start();return true;
+}
+function stopRecorder(keep){return new Promise(res=>{clearInterval(mrTimer);mrTimer=null;if(mrCtx){mrCtx.close().catch(()=>{});mrCtx=null}
+  const r=mr,st=mrStream;mr=null;mrStream=null;
+  if(!r){if(st)st.getTracks().forEach(t=>t.stop());return res(null)}
+  r.onstop=()=>{if(st)st.getTracks().forEach(t=>t.stop());res(keep&&mrChunks.length?new Blob(mrChunks,{type:r.mimeType||"audio/mp4"}):null)};
+  try{r.stop()}catch(_){if(st)st.getTracks().forEach(t=>t.stop());res(null)}})}
+const MIC_ERR={"not-allowed":"Trang chưa được dùng micro. Cho phép micro rồi bấm 🎤 lại.","service-not-allowed":"Trình duyệt chặn phần nhận giọng nói. Trên iPad/iPhone hãy mở bằng Safari.",
+  "network":"Phần nhận giọng nói cần mạng. Kiểm tra kết nối rồi thử lại.","audio-capture":"Không mở được micro.","language-not-supported":"Máy này chưa nhận được giọng tiếng Anh."};
+
+/* Nút 🎤: bấm rồi nói, im khoảng 2 giây thì tự dừng. onDone(cands, blob) */
+function micButton(heard,onDone){
+  const mic=el("button",{class:"round","aria-label":"Bấm rồi nói"},"🎤");let rec=null,busy=false;
+  if(!SRC){mic.disabled=true;heard.textContent="Máy này chưa nhận được giọng nói. Trên iPad/iPhone dùng Safari, trên máy tính dùng Chrome.";return {node:mic,stop(){}}}
+  mic.addEventListener("click",async()=>{
+    if(rec){try{rec.stop()}catch(_){}return}
+    if(busy)return;busy=true;stopVideos();mic.classList.add("on");heard.textContent="Đang nghe… mời Ba hát (hoặc đọc) câu này.";
+    const withRec=await startRecorder();
+    let finals=[],alts=[],interim="",err=null,timer=null;
+    const arm=ms=>{clearTimeout(timer);timer=setTimeout(()=>{try{rec&&rec.stop()}catch(_){}},ms)};
+    try{rec=new SRC()}catch(_){busy=false;rec=null;mic.classList.remove("on");stopRecorder(false);heard.textContent="Trình duyệt không mở được phần nhận giọng nói.";return}
+    activeRec=rec;rec.lang="en-US";rec.interimResults=true;rec.maxAlternatives=3;rec.continuous=true;
+    rec.onresult=e=>{interim="";for(let k=e.resultIndex;k<e.results.length;k++){const r=e.results[k];if(r.isFinal){finals[k]=r[0].transcript;alts[k]=Array.from(r,a=>a.transcript)}else interim+=r[0].transcript}
+      heard.textContent="Máy nghe được: “"+(finals.filter(Boolean).join(" ")+" "+interim).trim()+"”";arm(2000)};
+    rec.onerror=e=>{err=e.error};
+    rec.onend=async()=>{clearTimeout(timer);rec=null;activeRec=null;busy=false;mic.classList.remove("on");
+      if(err==="audio-capture"&&withRec){await stopRecorder(false);noRec=true;heard.textContent="Bấm 🎤 lần nữa nhé.";return}
+      let blob=await stopRecorder(true);if(blob&&mrPeak<0.01){noRec=true;blob=null}
+      const said=(finals.filter(Boolean).join(" ")+" "+interim).trim();
+      if(!said){heard.textContent=err&&err!=="aborted"&&err!=="no-speech"?(MIC_ERR[err]||"Chưa nghe thấy gì. Bấm 🎤 rồi nói to, rõ hơn."):"Chưa nghe thấy gì. Bấm 🎤 rồi nói to, rõ hơn.";return}
+      heard.textContent="Máy nghe được: “"+said+"”";
+      const cands=[said];if(alts.filter(Boolean).length===1)cands.push(...alts.find(Boolean).slice(1));
+      onDone(cands,blob)};
+    arm(10000);
+    try{rec.start()}catch(_){rec=null;busy=false;mic.classList.remove("on");stopRecorder(false);heard.textContent="Chưa mở được micro. Bấm 🎤 lần nữa."}
+  });
+  return {node:mic,stop(){if(rec)try{rec.abort()}catch(_){}}};
+}
+
+
+/* ===== Phát một đoạn của video ===== */
+const vids=new Set();
+function stopVideos(){vids.forEach(v=>{try{v._stopAt=null;v.pause()}catch(_){}})}
+function makeVideo(extra={}){const v=el("video",{src:VURL,playsinline:true,preload:"auto",...extra});v.playbackRate=rate;vids.add(v);
+  const tick=()=>{if(v._stopAt!=null&&v.currentTime>=v._stopAt){v.pause();const f=v._onEnd;v._stopAt=null;v._onEnd=null;if(f)f()}if(v.isConnected)requestAnimationFrame(tick);else vids.delete(v)};
+  requestAnimationFrame(tick);return v}
+function playSpan(v,[a,b]){return new Promise(res=>{stopVideos();v.playbackRate=rate;v.currentTime=a;v._stopAt=b;v._onEnd=()=>res(true);
+  v.play().catch(()=>{v._stopAt=null;res(false)})})}
+const player=new Audio();
+function playBlob(url){return new Promise(res=>{player.src=url;player.onended=()=>res();player.onerror=()=>res();player.play().catch(()=>res())})}
+
+/* ===== Thanh chọn phần ===== */
+const TABS=[
+  {id:"loi",ic:"📝",t:"Lời bài",s:"Dán lời, nghĩa"},
+  {id:"moc",ic:"⏱",t:"Gắn mốc",s:"Bấm theo nhạc"},
+  {id:"xem",ic:"🎶",t:"Hát theo",s:"Karaoke cả bài"},
+  {id:"tap",ic:"🎯",t:"Từng câu",s:"Lặp, hát, chấm"},
+  {id:"dien",ic:"🧩",t:"Điền từ",s:"Nghe, chọn từ"}];
+let cur="loi",cleanup=null;
+function renderTabs(){$("#tabs").replaceChildren(...TABS.map(t=>el("button",{class:"tab","aria-pressed":String(t.id===cur),onclick:()=>go(t.id)},
+  el("span",{class:"ic","aria-hidden":"true"},t.ic),el("b",{},t.t),el("small",{},t.s))))}
+function go(id,arg){if(cleanup){try{cleanup()}catch(_){}cleanup=null}stopVideos();if(activeRec)try{activeRec.abort()}catch(_){};player.pause();
+  cur=id;renderTabs();
+  if(id!=="loi"&&!lyr().length){put(el("p",{class:"empty"},"Chưa có lời bài hát."),el("div",{class:"row"},el("button",{class:"btn",onclick:()=>go("loi")},"📝 Dán lời bài")));return}
+  if((id==="xem"||id==="tap"||id==="dien")&&!timed()){put(el("p",{class:"empty"},"Lời bài chưa gắn mốc thời gian, nên chưa biết câu nào hát lúc nào."),el("div",{class:"row"},el("button",{class:"btn",onclick:()=>go("moc")},"⏱ Gắn mốc (khoảng 4 phút)")));return}
+  ({loi:viewLyrics,moc:viewSync,xem:viewSing,tap:viewPractice,dien:viewCloze})[id](arg)}
+
+/* ===== 📝 Lời bài ===== */
+function viewLyrics(){
+  const ls=lyr();
+  const ta=el("textarea",{"aria-label":"Lời bài hát",placeholder:"Mỗi dòng một câu hát.\nMuốn ghi nghĩa thì thêm dấu | rồi viết nghĩa tiếng Việt, ví dụ:\nEnglish line here | nghĩa tiếng Việt"});
+  ta.value=ls.map(l=>l.en+(l.vi?" | "+l.vi:"")).join("\n");
+  const msg=el("p",{class:"tip"});
+  const save=()=>{
+    const old=lyr();
+    const rows=ta.value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean).map((s,i)=>{const [en,...vi]=s.split("|");
+      const e=en.trim(),o=old[i];return {en:e,vi:vi.join("|").trim(),t:o&&o.en===e?o.t:(o?o.t:null)}});
+    setLyr(rows);msg.textContent="Đã lưu "+rows.length+" câu trên máy này.";
+    return rows;
+  };
+  const file=el("input",{type:"file",accept:".json,application/json",hidden:true});
+  file.addEventListener("change",async()=>{const f=file.files[0];if(!f)return;try{const d=JSON.parse(await f.text());const rows=(d.lines||d).map(l=>({en:String(l.en||""),vi:String(l.vi||""),t:typeof l.t==="number"?l.t:null})).filter(l=>l.en);
+    setLyr(rows);go("loi")}catch(_){msg.textContent="Tệp này không đọc được."}});
+  const exp=()=>{const b=new Blob([JSON.stringify({song:L.id,lines:lyr()},null,1)],{type:"application/json"});const a=el("a",{href:URL.createObjectURL(b),download:"loi-"+L.id+".json"});document.body.append(a);a.click();a.remove()};
+  put(el("p",{class:"tip"},"Ba dán lời bài vào đây (chép từ video hoặc trang lời bài hát), mỗi dòng một câu. Thêm “ | nghĩa” sau câu nếu muốn ghi nghĩa. Lời chỉ lưu trên máy này."),
+    el("label",{class:"field"},"Lời bài hát",ta),
+    el("div",{class:"row"},el("button",{class:"btn",onclick:()=>{const r=save();if(r.length&&!r.every(l=>l.t!=null))setTimeout(()=>go("moc"),600)}},"💾 Lưu lời"),
+      el("button",{class:"btn alt sm",onclick:exp},"⬇ Xuất ra tệp"),el("button",{class:"btn alt sm",onclick:()=>file.click()},"⬆ Nhập từ tệp"),file),
+    msg,
+    el("p",{class:"tip"},"Xuất ra tệp để chuyển sang máy khác (iPad, điện thoại): mở trang trên máy đó rồi bấm ⬆ Nhập từ tệp."),
+    el("div",{class:"row"},el("button",{class:"btn alt sm",onclick:async()=>{await DB.del("video-"+L.id);location.reload()}},"🔒 Khóa lại trên máy này")));
+}
+
+/* ===== ⏱ Gắn mốc: nghe nhạc, bấm đúng lúc mỗi câu bắt đầu ===== */
+const REACT=0.25;
+function viewSync(){
+  const v=makeVideo({controls:true});
+  let k=0;const ls=lyr();
+  const now=el("p",{class:"sent"}),nx=el("p",{class:"tip"}),cnt=el("b",{});
+  const tapBtn=el("button",{class:"tapbig"},"👆 Bấm khi câu này bắt đầu");
+  const list=el("div",{class:"lines"});
+  function rows(){list.replaceChildren(...lyr().map((l,i)=>el("div",{class:"ln"+(i===k?" now":"")},el("small",{},String(i+1)),
+    el("span",{class:"tm"},l.t!=null?mmss(l.t):"–"),el("span",{},l.en),
+    el("span",{class:"fx"},
+      el("button",{title:"Sớm hơn 0,2 giây",onclick:()=>nudge(i,-0.2)},"−"),
+      el("button",{title:"Muộn hơn 0,2 giây",onclick:()=>nudge(i,0.2)},"+"),
+      el("button",{title:"Nghe thử câu này",onclick:()=>{if(l.t!=null)playSpan(v,span(i))}},"▶"),
+      el("button",{title:"Gắn lại từ câu này",onclick:()=>{k=i;v._stopAt=null;v.currentTime=Math.max(0,(l.t!=null?l.t:(i?lyr()[i-1].t||0:0))-3);paint();v.play().catch(()=>{})}},"↺")))));
+    const n=list.children[k];if(n)n.scrollIntoView({block:"nearest"})}
+  function nudge(i,d){const x=lyr();if(x[i].t==null)return;x[i].t=Math.max(0,+(x[i].t+d).toFixed(2));setLyr(x);rows()}
+  function paint(){const x=lyr();cnt.textContent=k<x.length?"Câu "+(k+1)+"/"+x.length:"Xong!";
+    now.textContent=k<x.length?x[k].en:"✅ Đã gắn mốc hết các câu";nx.textContent=x[k+1]?"Câu sau: "+x[k+1].en:"";tapBtn.disabled=k>=x.length;rows()}
+  tapBtn.addEventListener("click",()=>{const x=lyr();if(k>=x.length)return;if(v.paused)v.play().catch(()=>{});
+    x[k].t=Math.max(0,+(v.currentTime-REACT*rate).toFixed(2));setLyr(x);k++;paint();
+    if(k>=x.length){setTimeout(()=>go("xem"),1500)}});
+  const back=el("button",{class:"btn alt sm",onclick:()=>{if(k>0){k--;const x=lyr();v.currentTime=Math.max(0,(x[k].t||0)-3)}paint()}},"← Lùi 1 câu");
+  put(el("p",{class:"tip"},"Bấm ▶ cho nhạc chạy. Mỗi khi ca sĩ bắt đầu hát câu hiện trên màn hình, bấm nút vàng một lần. Bấm hụt thì ← Lùi 1 câu. Sau đó chỉnh từng câu bằng − / + và nghe thử ▶."),
+    el("div",{class:"vbox"},v),speedRow(x=>v.playbackRate=x),
+    el("div",{class:"row"},cnt),now,nx,el("div",{class:"row"},tapBtn),el("div",{class:"row"},back),list);
+  k=Math.max(0,ls.findIndex(l=>l.t==null));if(ls.every(l=>l.t!=null))k=ls.length;paint();
+}
+
+/* ===== 🎶 Hát theo (karaoke) ===== */
+function viewSing(){
+  const v=makeVideo({controls:true});v.volume=store.get("vol",1);v.addEventListener("volumechange",()=>store.set("vol",v.volume));
+  let mode=store.get("singMode","full");
+  const p=el("div",{class:"p"}),c=el("div",{class:"c"}),vi=el("p",{class:"vi"}),n=el("div",{class:"n"});
+  const ls=lyr();
+  const shown=s=>mode==="hint"?hint(s):mode==="none"?"♪ ♪ ♪":s;
+  const items=ls.map((l,i)=>el("button",{class:"ln",onclick:()=>{v._stopAt=null;v.currentTime=Math.max(0,l.t-0.2);v.play().catch(()=>{})}},
+    el("small",{},String(i+1)),el("span",{},l.en,l.vi?el("span",{class:"vi",style:"display:block;text-align:left;font-size:.88rem"},l.vi):null),
+    best()[i]!=null?el("span",{class:"sc"},best()[i]+"%"):null,
+    el("span",{class:"sc",style:"color:var(--accent)",title:"Tập câu này",onclick:e=>{e.stopPropagation();go("tap",i)}},"🎯")));
+  const list=el("div",{class:"lines"},...items);let last=-2;
+  function paint(force){const i=idxAt(v.currentTime);if(i===last&&!force)return;
+    if(items[last])items[last].classList.remove("now");last=i;
+    p.textContent=ls[i-1]?shown(ls[i-1].en):"";c.textContent=i>=0?shown(ls[i].en):"🎵";vi.textContent=i>=0&&showVi?ls[i].vi:"";n.textContent=ls[i+1]?shown(ls[i+1].en):"";
+    if(items[i]){items[i].classList.add("now");items[i].scrollIntoView({block:"nearest"})}}
+  let showVi=store.get("showVi",true);
+  v.addEventListener("timeupdate",()=>paint());v.addEventListener("seeked",()=>paint(true));
+  const modes=[["full","Hiện lời"],["hint","Chữ đầu"],["none","Che lời"]];
+  const mr=el("div",{class:"row"},...modes.map(([m,t])=>el("button",{class:"btn alt sm","aria-pressed":String(m===mode),onclick:e=>{mode=m;store.set("singMode",m);mr.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed","false"));e.currentTarget.setAttribute("aria-pressed","true");paint(true)}},t)),
+    el("button",{class:"btn alt sm","aria-pressed":String(showVi),onclick:e=>{showVi=!showVi;store.set("showVi",showVi);e.currentTarget.setAttribute("aria-pressed",String(showVi));paint(true)}},"🇻🇳 Nghĩa"));
+  put(el("p",{class:"tip"},"Hát theo cả bài. Thuộc dần thì chuyển sang “Chữ đầu”, rồi “Che lời”. Bấm vào một câu để nhảy tới, 🎯 để tập riêng."),
+    el("div",{class:"vbox"},v),el("div",{class:"kara"},p,c,vi,n),mr,speedRow(x=>v.playbackRate=x),list);
+  paint(true);
+}
+
+/* ===== 🎯 Từng câu: lặp, hát lại, chấm ===== */
+function viewPractice(start){
+  const ls=lyr();
+  let i=Math.min(ls.length-1,start!=null?start:store.get("at-"+L.id,0)),mode=store.get("tapMode","full"),reps=store.get("reps",3),mineUrl=null,looping=false;
+  const v=makeVideo();
+  const num=el("b",{}),sent=el("p",{class:"sent"}),vi=el("p",{class:"vi"}),marks=el("div",{class:"marks"}),heard=el("p",{class:"heard"}),prog=el("i",{});
+  const mineBtn=el("button",{class:"btn alt",hidden:true,onclick:()=>mineUrl&&playBlob(mineUrl)},"▶ Nghe lại mình");
+  const cmpBtn=el("button",{class:"btn alt",hidden:true,onclick:async()=>{if(!mineUrl)return;await playSpan(v,span(i));await wait(300);await playBlob(mineUrl)}},"⇄ So sánh");
+  const mic=micButton(heard,(cands,blob)=>{
+    const g=bestGrade(ls[i].en,cands);setBest(i,g.pct);
+    marks.replaceChildren(...g.marks.map(([w,ok])=>el("span",{class:"w "+(ok?"ok":"no")},w)),el("span",{class:"pct",style:"color:"+(g.pct>=80?"var(--good)":"var(--bad)")},g.pct+"%"));
+    if(mineUrl)URL.revokeObjectURL(mineUrl);mineUrl=blob?URL.createObjectURL(blob):null;mineBtn.hidden=cmpBtn.hidden=!mineUrl;paint(false)});
+  const listenBtn=el("button",{class:"btn",onclick:()=>{looping=false;playSpan(v,span(i))}},"▶ Nghe câu");
+  const loopBtn=el("button",{class:"btn alt",onclick:async()=>{if(looping){looping=false;stopVideos();return}
+    looping=true;loopBtn.setAttribute("aria-pressed","true");
+    for(let r=0;looping&&(reps===0||r<reps);r++){loopBtn.textContent="🔁 Lần "+(r+1)+(reps?"/"+reps:"");const ok=await playSpan(v,span(i));if(!ok||!looping)break;await wait(700)}
+    looping=false;loopBtn.setAttribute("aria-pressed","false");loopBtn.textContent="🔁 Lặp câu"}},"🔁 Lặp câu");
+  const repSel=el("select",{"aria-label":"Số lần lặp"},...[[2,"2 lần"],[3,"3 lần"],[5,"5 lần"],[0,"Mãi"]].map(([x,t])=>el("option",{value:String(x)},t)));
+  repSel.value=String(reps);repSel.addEventListener("change",()=>{reps=+repSel.value;store.set("reps",reps)});
+  const modes=[["full","Hiện lời"],["hint","Chữ đầu"],["none","Che lời"]];
+  const mr=el("div",{class:"row"},...modes.map(([m,t])=>el("button",{class:"btn alt sm","aria-pressed":String(m===mode),onclick:e=>{mode=m;store.set("tapMode",m);mr.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed","false"));e.currentTarget.setAttribute("aria-pressed","true");paint(false)}},t)));
+  const prev=el("button",{class:"btn alt sm",onclick:()=>{if(i>0){i--;show()}}},"← Câu trước");
+  const next=el("button",{class:"btn alt sm",onclick:()=>{if(i<ls.length-1){i++;show()}}},"Câu sau →");
+  function paint(clear){const b=best();const n=Object.keys(b).filter(k=>b[k]>=80).length;
+    num.textContent="Câu "+(i+1)+"/"+ls.length+(b[i]!=null?" · tốt nhất "+b[i]+"%":"");prog.style.width=(100*n/ls.length)+"%";
+    sent.textContent=mode==="hint"?hint(ls[i].en):mode==="none"?"♪ ♪ ♪":ls[i].en;vi.textContent=ls[i].vi||"";
+    if(clear){marks.replaceChildren();heard.textContent="";mineBtn.hidden=cmpBtn.hidden=true}
+    prev.disabled=i===0;next.disabled=i===ls.length-1}
+  function show(){looping=false;store.set("at-"+L.id,i);mic.stop();paint(true);stopVideos();v.currentTime=span(i)[0]}
+  cleanup=()=>{looping=false;mic.stop();if(mineUrl)URL.revokeObjectURL(mineUrl)};
+  put(el("p",{class:"tip"},"Nghe và lặp câu vài lần, rồi bấm 🎤 hát hoặc đọc lại. Từ xanh là máy nghe rõ, đỏ là chưa rõ. Hát thì máy nghe kém hơn đọc, nên đọc lời cho rõ trước rồi hát sau."),
+    el("div",{class:"vbox"},v),
+    el("div",{class:"row"},num),el("div",{class:"prog",title:"Số câu đã đạt từ 80%"},prog),
+    sent,vi,
+    el("div",{class:"row"},prev,listenBtn,mic.node,loopBtn,next),
+    el("div",{class:"bar"},"Lặp",repSel),
+    heard,marks,el("div",{class:"row"},mineBtn,cmpBtn),
+    mr,speedRow(x=>v.playbackRate=x));
+  show();
+}
+
+/* ===== 🧩 Điền từ: nghe câu, chọn từ còn thiếu ===== */
+const STOP=new Set("a an the i you he she it we they me my your to of and or but in on at is are was am be so oh".split(" "));
+function viewCloze(){
+  const ls=lyr();
+  const words=s=>s.split(/\s+/).filter(Boolean);
+  const clean=w=>w.replace(/[^A-Za-z’']/g,"");
+  const pool=[...new Set(ls.flatMap(l=>words(l.en).map(clean)).filter(w=>w.length>2).map(w=>w.toLowerCase()))];
+  const order=[...ls.keys()].sort(()=>Math.random()-0.5);let q=0,right=0,done=0;
+  const v=makeVideo();
+  const num=el("b",{}),line=el("p",{class:"sent"}),vi=el("p",{class:"vi"}),chips=el("div",{class:"chips"}),fb=el("p",{class:"heard"});
+  const listen=el("button",{class:"btn",onclick:()=>playSpan(v,span(order[q]))},"▶ Nghe câu");
+  const nextBtn=el("button",{class:"btn alt",hidden:true,onclick:()=>{q=(q+1)%order.length;ask()}},"Câu tiếp →");
+  function ask(){
+    const i=order[q];const ws=words(ls[i].en);
+    const cand=ws.map((w,k)=>[clean(w),k]).filter(([w])=>w.length>2&&!STOP.has(w.toLowerCase()));
+    const pick=cand.length?cand[Math.floor(Math.random()*cand.length)]:[clean(ws[0]),0];
+    const ans=pick[0],k=pick[1];
+    line.replaceChildren(...ws.flatMap((w,j)=>[j===k?el("span",{class:"blank"},"  ?  "):w," "]));vi.textContent=ls[i].vi||"";
+    const opts=[ans.toLowerCase(),...pool.filter(w=>w!==ans.toLowerCase()).sort(()=>Math.random()-0.5).slice(0,3)].sort(()=>Math.random()-0.5);
+    fb.textContent="";nextBtn.hidden=true;num.textContent="Đúng "+right+"/"+done;
+    chips.replaceChildren(...opts.map(o=>el("button",{class:"btn alt",onclick:e=>{
+      if(!nextBtn.hidden)return;done++;
+      if(o===ans.toLowerCase()){right++;e.currentTarget.style.background="var(--good-soft)";fb.textContent="✅ Đúng rồi!"}
+      else{e.currentTarget.style.background="var(--bad-soft)";fb.textContent="Từ đúng là “"+ans+"”."}
+      line.replaceChildren(...ws.flatMap((w,j)=>[j===k?el("b",{style:"color:var(--good)"},w):w," "]));
+      num.textContent="Đúng "+right+"/"+done;nextBtn.hidden=false;playSpan(v,span(i))}},o)));
+    playSpan(v,span(i));
+  }
+  put(el("p",{class:"tip"},"Nghe câu hát rồi chọn từ còn thiếu. Nghe lại bao nhiêu lần cũng được."),
+    el("div",{class:"vbox"},v),el("div",{class:"row"},num),line,vi,chips,fb,el("div",{class:"row"},listen,nextBtn),speedRow(x=>v.playbackRate=x));
+  num.textContent="Đúng 0/0";line.textContent="Bấm ▶ Nghe câu để bắt đầu";
+  listen.addEventListener("click",function f(){listen.removeEventListener("click",f);ask()},{once:true});
+}
+
+boot();
+</script>
+</body>
+</html>
