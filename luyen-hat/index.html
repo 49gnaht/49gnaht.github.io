@@ -103,6 +103,9 @@ button:focus-visible,select:focus-visible{outline:4px solid var(--sun);outline-o
 .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .sent,.kara .c,.kara .p,.kara .n,.ln span{white-space:pre-line}
 .note{color:var(--muted);font-weight:700;font-size:.9rem;text-align:center;margin:0}
+.songs{display:flex;flex-wrap:wrap;gap:8px}
+.songs button{font:600 1rem var(--display);padding:8px 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.songs button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--on-accent)}
 .blank{display:inline-block;min-width:3.5em;border-bottom:3px solid var(--accent);color:var(--accent)}
 </style>
 </head>
@@ -112,12 +115,15 @@ button:focus-visible,select:focus-visible{outline:4px solid var(--sun);outline-o
     <h1>🎤 Luyện hát <span id="h1t"></span></h1>
     <p class="sub" id="sub">Học tiếng Anh qua bài hát</p>
   </header>
+  <nav class="songs" id="songs" aria-label="Chọn bài hát"></nav>
   <nav class="tabs" id="tabs" hidden></nav>
   <main class="desk" id="desk"></main>
 </div>
 <script>
 /* ===== Bài hát: video đã mã hóa bằng mật khẩu (AES-GCM, PBKDF2) ===== */
-const SONGS=[{id:"yesterday-once-more",name:"Yesterday Once More",sub:"Carpenters",file:"yesterday-once-more.bin"}];
+const SONGS=[
+  {id:"yesterday-once-more",name:"Yesterday Once More",sub:"Carpenters",file:"yesterday-once-more.bin"},
+  {id:"my-love",name:"My Love",sub:"Westlife",file:"my-love.bin"}];
 let L=SONGS[0];
 
 /* ===== Tiện ích ===== */
@@ -163,21 +169,36 @@ async function decrypt(buf,pw){
   return {data:JSON.parse(new TextDecoder().decode(plain.subarray(4,4+n))),video:new Blob([plain.subarray(4+n)],{type:"video/mp4"})};
 }
 const PKEY=()=>"pack-v2-"+L.id;
+/* menu chọn bài; mật khẩu đã nhập giữ trong phiên này để đổi bài không phải nhập lại */
+function renderSongs(){$("#songs").replaceChildren(...SONGS.map(x=>el("button",{"aria-pressed":String(x.id===L.id),onclick:()=>pickSong(x.id)},"🎵 "+x.name)))}
+function pickSong(id){if(id===L.id)return;if(cleanup){try{cleanup()}catch(_){}cleanup=null}stopVideos();if(activeRec)try{activeRec.abort()}catch(_){};player.pause();
+  if(VURL){URL.revokeObjectURL(VURL);VURL=null}DUR=0;L=SONGS.find(x=>x.id===id)||SONGS[0];store.set("song",L.id);boot()}
+async function unlock(pw,remember,msg){
+  if(msg){msg.style.color="var(--muted)";msg.textContent="Đang tải bài hát…"}
+  const r=await fetch(L.file);if(!r.ok)throw new Error("net");const buf=await r.arrayBuffer();
+  if(msg)msg.textContent="Đang mở khóa…";
+  const plain=await decrypt(buf,pw).catch(()=>null);if(!plain)return null;
+  try{sessionStorage.setItem("lh-pw",pw)}catch(_){}
+  if(remember){try{await DB.set(PKEY(),plain)}catch(_){}}
+  return plain;
+}
 async function boot(){
+  renderSongs();$("#tabs").hidden=true;$("#h1t").textContent="· "+L.name;$("#sub").textContent=L.sub+" · học tiếng Anh qua bài hát";
   DB.del("video-"+L.id).catch(()=>{});
   let pk=null;try{pk=await DB.get(PKEY())}catch(_){}
   if(pk&&pk.data&&pk.video){ready(pk);return}
+  let spw=null;try{spw=sessionStorage.getItem("lh-pw")}catch(_){}
+  if(spw){const m=el("p",{class:"tip"});put(el("div",{class:"lock"},el("h2",{},"🎵 "+L.name),m));
+    try{const pl=await unlock(spw,true,m);if(pl){ready(pl);return}}catch(_){}}
   const pw=el("input",{type:"password",inputmode:"numeric",autocomplete:"current-password","aria-label":"Mật khẩu"});
   const msg=el("p",{class:"msg"});
   const remember=el("input",{type:"checkbox",checked:true});
   const btn=el("button",{class:"btn"},"🔓 Mở bài");
   const go1=async()=>{
-    if(!pw.value)return;btn.disabled=true;msg.style.color="var(--muted)";msg.textContent="Đang tải bài hát…";
+    if(!pw.value)return;btn.disabled=true;
     try{
-      const r=await fetch(L.file);if(!r.ok)throw new Error("net");const buf=await r.arrayBuffer();
-      msg.textContent="Đang mở khóa…";
-      let plain;try{plain=await decrypt(buf,pw.value)}catch(_){msg.style.color="";msg.textContent="Sai mật khẩu, Ba thử lại nhé.";btn.disabled=false;pw.select();return}
-      if(remember.checked){try{await DB.set(PKEY(),plain)}catch(_){}}
+      const plain=await unlock(pw.value,remember.checked,msg);
+      if(!plain){msg.style.color="";msg.textContent="Sai mật khẩu, Ba thử lại nhé.";btn.disabled=false;pw.select();return}
       ready(plain);
     }catch(e){msg.style.color="";msg.textContent="Chưa tải được bài hát. Kiểm tra mạng rồi thử lại.";btn.disabled=false}
   };
@@ -189,8 +210,7 @@ async function boot(){
 function ready(pk){
   PACK=pk.data;VURL=URL.createObjectURL(pk.video);
   const probe=el("video",{src:VURL,preload:"metadata"});probe.addEventListener("loadedmetadata",()=>{DUR=probe.duration||0});
-  $("#tabs").hidden=false;$("#h1t").textContent="· "+L.name;$("#sub").textContent=L.sub+" · học tiếng Anh qua bài hát";
-  go("xem");
+  $("#tabs").hidden=false;go("xem");
 }
 /* ===== Chấm từng từ (nhận giọng của trình duyệt) ===== */
 const norm=s=>s.toLowerCase().replace(/[’']/g,"").replace(/wanna/g,"want to").replace(/gonna/g,"going to").replace(/[^a-z ]/g," ").replace(/\s+/g," ").trim();
@@ -406,6 +426,7 @@ function viewCloze(){
   listen.addEventListener("click",function f(){listen.removeEventListener("click",f);ask()},{once:true});
 }
 
+L=SONGS.find(x=>x.id===store.get("song"))||SONGS[0];
 boot();
 </script>
 </body>
