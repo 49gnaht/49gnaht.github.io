@@ -30,6 +30,8 @@ h1,h2,h3{font-family:var(--display);margin:0;line-height:1.15;text-wrap:balance}
 .set .ic{font-size:2.4rem;line-height:1}
 .set h3{font-size:1.3rem}
 .set small{color:var(--muted);font-weight:700}
+.note summary{cursor:pointer;font:600 1rem var(--display);color:var(--blue);padding:6px 0}
+.note div{font-size:1rem}
 .setbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .bar{display:flex;align-items:center;gap:10px;font:600 1rem var(--display);color:var(--muted)}
 .prog{flex:1;height:12px;background:var(--line);border-radius:999px;overflow:hidden}
@@ -185,9 +187,139 @@ function picDeer(r,c){
   return S(110+c*56+70,40+(r-1)*46+20,s);
 }
 
+/* --- Hình phiếu 2 --- */
+function picTruck(a,wa,b,wb,cap){
+  const n=Math.max(a,b),W=n*62+16,bag=(x,y,t)=>`<path d="M${x+14} ${y+10} q-12 14 -10 30 q0 10 10 10 h26 q10 0 10 -10 q2 -16 -10 -30 z" fill="#ffe8d6" stroke="#1f2a44" stroke-width="2"/>`+R(x+16,y,22,10,{f:"#ffb627",rx:4})+T(x+27,y+33,t+" tấn",{fs:12});
+  let s="";for(let i=0;i<a;i++)s+=bag(128+i*62+(n-a)*31,8,wa);for(let i=0;i<b;i++)s+=bag(128+i*62+(n-b)*31,64,wb);
+  s+=R(122,116,W,26,{f:"#8aa4d6"})+`<path d="M20 142 V92 L42 58 H116 V142 Z" fill="#dfeaff" stroke="#1f2a44" stroke-width="2.5"/>`+R(50,66,54,24,{f:"#fff"})+T(68,106,"Tối đa",{fs:13})+T(68,125,cap+" tấn",{fs:16,c:"#e04848"});
+  for(const x of [62,122+W-44])s+=`<circle cx="${x}" cy="148" r="17" fill="#3d4560"/><circle cx="${x}" cy="148" r="7" fill="#fff"/>`;
+  return S(122+W+14,170,s);
+}
+function picGear(n,w,h){ // n răng, ngang w cm, nhô ra h cm
+  const cx=150,cy=165,r=88,tw=36,th=26;let s="";
+  for(let i=0;i<n;i++)s+=`<g transform="rotate(${360*i/n} ${cx} ${cy})">${R(cx-tw/2,cy-r-th,tw,th+8,{f:"#aab4c8"})}</g>`;
+  s+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#aab4c8" stroke="#1f2a44" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="54" fill="#fff" stroke="#1f2a44" stroke-width="2"/>`;
+  const y=cy-r-th;s+=L(cx-tw/2,y-8,cx+tw/2,y-8,{s:"#e04848"})+T(cx,y-22,w+" cm",{fs:16,c:"#e04848"})+L(cx+tw/2+8,y,cx+tw/2+8,y+th,{s:"#2b6fe0"})+T(cx+tw/2+14,y-7,h+" cm",{fs:16,c:"#2b6fe0",a:"start"});
+  return S(300,285,s);
+}
+function picLine(parts){ // [emoji, số lượng, nhãn] nối nhau thành một hàng
+  let x=10,s="";for(const [e,n,lab] of parts){const w=Math.max(n*44,lab.length*9+10);for(let i=0;i<n;i++)s+=T(x+w/2+(i-(n-1)/2)*44,28,e,{fs:34});s+=T(x+w/2,66,lab,{fs:15,c:"#5f6b85"});x+=w+18}
+  return S(x,82,s);
+}
+function picRing(names){
+  let s="";names.forEach((n,i)=>{const t=2*Math.PI*i/names.length-Math.PI/2,x=170+115*Math.cos(t),y=110+75*Math.sin(t);s+=T(x,y,i%2?"👧":"👦",{fs:34})+T(x,y+28,n,{fs:15})});
+  return S(340,230,s+T(170,112,"📚",{fs:36}));
+}
+function picPapers(d,x,v){
+  let s="",k=10;for(const [n,f] of [[d,"#e04848"],[x,"#2b6fe0"],[v,"#ffb627"]]){for(let i=0;i<n;i++){s+=R(k,10,42,56,{f,rx:3});k+=50}k+=18}
+  return S(k-8,76,s);
+}
+function picCards(a){return S(a.length*76+10,96,a.map((n,i)=>R(10+i*76,8,62,80,{f:"#dfeaff",rx:10})+T(41+i*76,50,n,{fs:38})).join(""))}
+function picBox(n,e){const c=Math.ceil(n/2);let s=R(8,8,c*56+12,124,{f:"#ffe8d6",rx:12});for(let i=0;i<n;i++)s+=T(42+(i%c)*56,42+Math.floor(i/c)*56,e,{fs:38});return S(c*56+28,140,s)}
+
 /* ===================== Đề tuần ===================== */
 /* Mỗi câu: gen(R) → {q, pic, ans, opts, sol[]}. R = false là đề gốc, R = true là đổi số. */
+/* ----- Phiếu 2: nhân trước, cộng trừ sau; bảng nhân 4 và 5 ----- */
+const NOTE2=`<b>Nhân trước, cộng trừ sau.</b><br>3 × 2 + 4 = 6 + 4 = 10<br>4 × 5 − 7 = 20 − 7 = 13<div style="display:flex;gap:28px;margin-top:8px;font-variant-numeric:tabular-nums">${[4,5].map(k=>`<div>${Array.from({length:11},(_,i)=>`${k} × ${i} = ${k*i}`).join("<br>")}</div>`).join("")}</div>`;
+/* Tìm số có hai chữ số khi biết tổng (hoặc hiệu) và tích hai chữ số */
+const two=(a,b)=>{const lo=Math.min(a,b),hi=Math.max(a,b);return `${lo}${hi} và ${hi}${lo}`};
+function digits(kind,p,q){
+  const f=kind==="tổng"?(a,b)=>a+b:(a,b)=>Math.abs(a-b),s=f(p,q),m=p*q,ans=two(p,q),good=[],near=[],ways=[];
+  for(let a=1;a<=9;a++)for(let b=a;b<=9;b++){
+    if(a*b===m)ways.push([a,b]);
+    if(two(a,b)===ans||a===b)continue;
+    if(f(a,b)===s)good.push(two(a,b));else if(a*b===m||Math.abs(f(a,b)-s)===1)near.push(two(a,b))}
+  const w=[...shuffle(good),...shuffle(near)].slice(0,3);
+  return {q:`Tìm số có hai chữ số, biết rằng <b>${kind}</b> hai chữ số của số đó bằng <b>${s}</b> và <b>tích</b> của hai chữ số bằng <b>${m}</b>. (Tìm đủ các số.)`,pic:null,ans,opts:shuffle([ans,...w]),
+   sol:[`Tìm hai chữ số có tích bằng ${m}: ${ways.map(([a,b])=>`${a} × ${b}`).join("; ")}.`,
+    `Chọn cặp có ${kind} bằng ${s}: ${kind==="tổng"?`${p} + ${q}`:`${Math.max(p,q)} − ${Math.min(p,q)}`} = ${s}. Hai chữ số là ${p} và ${q}.`,`Đổi chỗ hai chữ số ta được hai số.`,`Đáp số: ${ans}.`]};
+}
+const gDigits=(kind,p,q)=>R=>{if(R){do{p=ri(2,5);q=ri(3,9)}while(p===q)}return digits(kind,Math.min(p,q),Math.max(p,q))};
+/* Trò chơi tính điểm: đúng được cộng, sai bị trừ, bỏ qua không có điểm */
+const gQuiz=(N0,m0,w0,z0,intro,who)=>R=>{
+  let N=N0,m=m0,w=w0,z=z0;if(R)do{N=ri(7,10);m=ri(2,3);w=ri(1,3);z=ri(1,2)}while((N-w-z)*5-w*m<5);
+  const r=N-w-z,n=r*5-w*m;
+  return {q:`${intro} <b>${N}</b> câu hỏi. Mỗi câu trả lời đúng được <b>5</b> điểm. Câu trả lời sai bị trừ <b>${m}</b> điểm. Không trả lời không có điểm. ${who} trả lời sai <b>${w}</b> câu và <b>${z}</b> câu không có câu trả lời. Hỏi ${who} được bao nhiêu điểm?`,pic:null,
+   ...mkOpts(n,[r*5,(N-w)*5-w*m,r*5-m,r*5+w*m],U("điểm")),sol:[`Số câu đúng: ${N} − ${w} − ${z} = ${r} (câu)`,`Điểm được cộng: 5 × ${r} = ${r*5} (điểm)`,`Điểm bị trừ: ${m} × ${w} = ${m*w} (điểm)`,`${who} được: ${r*5} − ${m*w} = ${n} (điểm)`,`Đáp số: ${n} điểm.`]}};
+/* Mỗi đội gồm 3 nhóm người */
+const gTeam=(t0,a0,b0,text,unit,pic)=>R=>{
+  const t=R?ri(3,5):t0,a=R?ri(3,6):a0,b=R?ri(2,3):b0,k=a+1+b,n=k*t;
+  return {q:text(t,a,b),pic:pic(a,b),...mkOpts(n,[k,k+t,(a+b)*t,a*t+1+b,n+t],U(unit)),
+   sol:[`Mỗi đội có: ${a} + 1 + ${b} = ${k} (${unit})`,`${t} đội có: ${k} × ${t} = ${n} (${unit})`,`Đáp số: ${n} ${unit}.`]}};
+
 const WEEKS=[
+{id:"w2a",title:"Phiếu 2 – Trên lớp",ic:"🚚",note:NOTE2,qs:[
+ // 1. Xe tải
+ R=>{const a=R?ri(2,4):3,wa=5,b=R?ri(3,5):4,wb=R?ri(3,4):4,t=a*wa+b*wb,cap=R?t+pick([-3,-2,-1,1,2,3]):30;
+  const say=v=>v>cap?`Không, vì ${v} tấn > ${cap} tấn`:`Có, vì ${v} tấn < ${cap} tấn`,seen=[t];
+  for(const v of [t>cap?cap-1:cap+1,a+wa+b+wb,t+wb,t-wa,t+wa])if(seen.length<4&&v!==cap&&!seen.includes(v))seen.push(v);
+  return {q:`Một chiếc xe tải có thể chở tối đa <b>${cap}</b> tấn hàng. Trên xe có <b>${a}</b> bao lớn, mỗi bao <b>${wa}</b> tấn và <b>${b}</b> bao nhỏ, mỗi bao <b>${wb}</b> tấn. Hỏi xe có thể chở hết số hàng trên trong một lượt không? Vì sao?`,pic:picTruck(a,wa,b,wb,cap),
+   ans:say(t),opts:shuffle(seen.map(say)),sol:[`Các bao lớn: ${wa} × ${a} = ${wa*a} (tấn)`,`Các bao nhỏ: ${wb} × ${b} = ${wb*b} (tấn)`,`Tất cả: ${wa*a} + ${wb*b} = ${t} (tấn)`,`So sánh: ${t} ${t>cap?">":"<"} ${cap}, nên xe ${t>cap?"không chở hết":"chở hết"} trong một lượt.`]}},
+ // 2. Bi
+ R=>{const k=R?ri(4,5):5,h=R?ri(5,9):9,d=R?ri(1,k-1):3,n=k*h+d;
+  return {q:`Nam có một số bi, khi cho vào mỗi hộp <b>${k}</b> viên thì được <b>${h}</b> hộp và còn thừa <b>${d}</b> viên. Hỏi Nam có bao nhiêu viên bi?`,pic:null,...mkOpts(n,[k*h,k*h-d,k+h+d,n+k],U("viên")),
+   sol:[`Số bi trong ${h} hộp: ${k} × ${h} = ${k*h} (viên)`,`Thêm số bi thừa: ${k*h} + ${d} = ${n} (viên)`,`Đáp số: ${n} viên bi.`]}},
+ // 3. Bánh răng
+ R=>{const n=R?ri(5,8):9,[w,h]=R?pick([[2,1],[3,1],[1,2]]):[2,1],k=w+2*h,t=k*n;
+  return {q:`Một thợ cơ khí thiết kế một bánh răng với kích thước phần răng như hình vẽ. Hỏi tổng chiều dài của tất cả phần răng nhô ra là bao nhiêu? (Mỗi răng tính cả 3 cạnh nhô ra.)`,pic:picGear(n,w,h),...mkOpts(t,[(w+h)*n,w*n,k*(n-1),k+n],U("cm")),
+   sol:[`Mỗi răng có 3 cạnh nhô ra: ${h} + ${w} + ${h} = ${k} (cm)`,`Đếm trên hình có ${n} răng.`,`Tổng chiều dài: ${k} × ${n} = ${t} (cm)`,`Đáp số: ${t} cm.`]}},
+ // 4. Thẻ ghi chép
+ R=>{const l=2,c=R?ri(2,5):4,off=R?ri(1,3):2,d=7-off,n=l*c*d;
+  return {q:`Trong một dự án quan sát thiên nhiên, mỗi ngày anh An thực hiện <b>2 lần quan sát</b> (buổi sáng và buổi chiều). Mỗi lần quan sát, anh sử dụng <b>${c} thẻ ghi chép</b>. Hỏi trong một tuần, anh An đã sử dụng bao nhiêu thẻ ghi chép, biết anh An nghỉ <b>${off}</b> ngày${off===2?" cuối tuần":""}?`,pic:null,...mkOpts(n,[l*c*7,c*d,l*c*off,l*c+d],U("thẻ")),
+   sol:[`Một tuần có 7 ngày, số ngày quan sát: 7 − ${off} = ${d} (ngày)`,`Mỗi ngày dùng: ${c} × 2 = ${c*l} (thẻ)`,`Cả tuần dùng: ${c*l} × ${d} = ${n} (thẻ)`,`Đáp số: ${n} thẻ.`]}},
+ // 5. Đua xe đạp
+ gTeam(5,4,2,(t,a,b)=>`Trong một giải đua xe đạp có tất cả <b>${t}</b> đội tham gia. Mỗi đội xếp theo thứ tự: <b>${a}</b> tay đua hỗ trợ đi trước – <b>1</b> thủ lĩnh – <b>${b}</b> tay đua nước rút. Hỏi cả giải có tất cả bao nhiêu tay đua?`,"tay đua",(a,b)=>picLine([["🚴",b,"nước rút"],["🚴",1,"thủ lĩnh"],["🚴",a,"hỗ trợ"]])),
+ // 6. Khởi động
+ gQuiz(10,3,2,2,"Phần khởi động gồm","Quân"),
+ // 7, 8. Tìm số có hai chữ số
+ gDigits("tổng",4,6),gDigits("hiệu",5,7),
+ // 9. Trao đổi sách. Hiểu theo đề: mỗi cặp chỉ một lần, qua lại tính chung là một lượt
+ R=>{const all=["An","Bình","Hạnh","Phúc","Minh","Lan"],n=R?pick([4,6]):5,nm=all.slice(0,n),t=n*(n-1)/2,ks=Array.from({length:n-1},(_,i)=>n-1-i);
+  return {q:`Trong Ngày hội đọc sách, <b>${n}</b> bạn ${nm.slice(0,-1).join(", ")} và ${nm[n-1]} cùng tham gia hoạt động trao đổi sách. Mỗi bạn sẽ lần lượt trao đổi sách với từng bạn còn lại. <b>Mỗi cặp bạn chỉ trao đổi với nhau một lần</b> (có trao đổi qua lại). Hỏi có tất cả bao nhiêu lượt trao đổi?`,pic:picRing(nm),...mkOpts(t,[n,t+n,t+2,t-1],U("lượt")),
+   sol:[...ks.map((k,i)=>`${nm[i]} trao đổi với ${k} bạn${i?" còn lại (không tính lại các bạn trước)":""}: ${k} lượt`),`Tất cả: ${ks.join(" + ")} = ${t} (lượt)`,`An đổi với Bình và Bình đổi với An là cùng một lượt, chỉ đếm một lần.`,`Đáp số: ${t} lượt.`]}},
+ // 10. Xếp hàng ngang
+ R=>{const f=R?ri(1,2):1,b=R?ri(1,2):2,l=R?ri(2,4):3,r=R?ri(2,4):4,h=f+b+1,k=l+r+1,n=h*k;
+  return {q:`Các bạn học sinh lớp 2A xếp thành các hàng ngang bằng nhau. Trước mặt Bình có <b>${f}</b> hàng, sau lưng Bình có <b>${b}</b> hàng. Bên trái Bình có <b>${l}</b> bạn, bên phải Bình có <b>${r}</b> bạn. Hỏi lớp 2A có bao nhiêu học sinh?`,pic:null,...mkOpts(n,[(f+b)*(l+r),h*(l+r),(f+b)*k,f+b+l+r+1],U("học sinh")),
+   sol:[`Số hàng (tính cả hàng của Bình): ${f} + 1 + ${b} = ${h} (hàng)`,`Mỗi hàng (tính cả Bình): ${l} + 1 + ${r} = ${k} (bạn)`,`Cả lớp: ${k} × ${h} = ${n} (học sinh)`,`Đáp số: ${n} học sinh.`]}},
+ // 11. Xe bus
+ R=>{const p=R?ri(3,5):5,off=R?ri(1,2):2,d=7-off,n=p*2*d;
+  return {q:`Hằng ngày, anh An đi đến trường bằng xe bus và phải trả <b>${p}</b> nghìn đồng cho mỗi lượt đi xe. Hỏi anh ấy phải trả bao nhiêu tiền nếu <b>đi đến trường và đi về</b> bằng xe bus trong một tuần? (Biết một tuần anh ấy được nghỉ ${off===2?"hai ngày thứ bảy và chủ nhật":"một ngày chủ nhật"}.)`,pic:null,...mkOpts(n,[p*d,p*2*7,p*7,p*2+d],U("nghìn đồng")),
+   sol:[`Số ngày đi học: 7 − ${off} = ${d} (ngày)`,`Mỗi ngày đi 2 lượt (đi và về): ${p} × 2 = ${p*2} (nghìn đồng)`,`Cả tuần: ${p*2} × ${d} = ${n} (nghìn đồng)`,`Đáp số: ${n} nghìn đồng.`]}},
+ // 12. Cắt giấy
+ R=>{const d=R?ri(1,3):1,x=R?ri(1,4):2,v=R?ri(2,4):3,s=d+x+v,n=2*d+2*x+4*v;
+  return {q:`An có <b>${s}</b> tờ giấy màu: <b>${d}</b> tờ màu đỏ, <b>${x}</b> tờ màu xanh, <b>${v}</b> tờ màu vàng. Hạnh cắt mỗi tờ giấy <b>không có màu xanh</b> thành 2 mảnh nhỏ hơn. Sau đó Bình cắt mỗi mảnh giấy <b>không có màu đỏ</b> thành 2 mảnh nhỏ hơn. Hỏi sau khi cắt có tất cả bao nhiêu mảnh giấy?`,pic:picPapers(d,x,v),...mkOpts(n,[2*s,2*d+x+2*v,4*s,n-x,n+2*d],U("mảnh")),
+   sol:[`Màu đỏ: chỉ Hạnh cắt, được 2 × ${d} = ${2*d} (mảnh)`,`Màu xanh: chỉ Bình cắt, được 2 × ${x} = ${2*x} (mảnh)`,`Màu vàng: Hạnh cắt được 2 × ${v} = ${2*v} (mảnh), Bình cắt tiếp được ${2*v} + ${2*v} = ${4*v} (mảnh)`,`Tất cả: ${2*d} + ${2*x} + ${4*v} = ${n} (mảnh)`,`Đáp số: ${n} mảnh giấy.`]}},
+]},
+{id:"w2b",title:"Phiếu 2 – Về nhà",ic:"🍎",note:NOTE2,qs:[
+ // 1. Khay táo
+ R=>{const k=R?ri(4,5):4,m=R?ri(5,9):8,n=k*m;return {q:`Mỗi khay táo có <b>${k}</b> quả. Hỏi <b>${m}</b> khay như thế có bao nhiêu quả táo?`,pic:picBox(k,"🍎"),...mkOpts(n,[k+m,n-k,n+k,n+2],U("quả")),
+   sol:[`Mỗi khay ${k} quả, lấy ${m} lần.`,`${k} × ${m} = ${n} (quả)`,`Đáp số: ${n} quả táo.`]}},
+ // 2. Chia nhóm
+ R=>{const a=R?ri(3,5):4,p=R?ri(4,5):5,b=R?ri(3,6):6,q=R?ri(3,4):4,n=a*p+b*q;
+  return {q:`Cô giáo chia các bạn nữ trong lớp thành <b>${a}</b> nhóm, mỗi nhóm có <b>${p}</b> học sinh và các bạn nam thành <b>${b}</b> nhóm, mỗi nhóm có <b>${q}</b> học sinh. Hỏi cả lớp có tất cả bao nhiêu học sinh?`,pic:null,...mkOpts(n,[a+p+b+q,a*p,b*q,n-q,n+p],U("học sinh")),
+   sol:[`Số bạn nữ: ${p} × ${a} = ${p*a} (học sinh)`,`Số bạn nam: ${q} × ${b} = ${q*b} (học sinh)`,`Cả lớp: ${p*a} + ${q*b} = ${n} (học sinh)`,`Đáp số: ${n} học sinh.`]}},
+ // 3. Lốc sữa
+ R=>{const k=R?ri(4,5):4,m=R?ri(5,9):6,n=k*m;return {q:`Một lốc sữa có <b>${k}</b> hộp sữa. Hỏi một thùng sữa có <b>${m}</b> lốc sữa thì có tất cả bao nhiêu hộp sữa?`,pic:picLine([["🧃",k,"1 lốc sữa"]]),...mkOpts(n,[k+m,n-k,n+k,n+2],U("hộp")),
+   sol:[`Mỗi lốc ${k} hộp, lấy ${m} lần.`,`${k} × ${m} = ${n} (hộp)`,`Đáp số: ${n} hộp sữa.`]}},
+ // 4. Tấm thẻ
+ R=>{const c=R?pick([[2,3,6,9],[3,4,6,8],[2,4,5,10]]):[2,3,4,6],i=R?ri(0,3):2,j=3-i,x=c[i],y=c[j],o=c.filter((_,k)=>k!==i&&k!==j);
+  return {q:`Cho các tấm thẻ dưới đây được xếp vào trong 2 chiếc hộp. <b>Tích</b> của các số trong mỗi hộp bằng nhau. Hỏi số nào ở cùng hộp với số <b>${x}</b>?`,pic:picCards(c),ans:`${y}`,opts:shuffle([`${y}`,`${o[0]}`,`${o[1]}`,`${o[0]} và ${o[1]}`]),
+   sol:[`Thử ghép số ${x} với từng số còn lại, rồi so tích của hai hộp.`,`${x} × ${y} = ${x*y} và ${o[0]} × ${o[1]} = ${o[0]*o[1]}: hai tích bằng nhau.`,`Đáp số: số ${y}.`]}},
+ // 5. Hộp bánh
+ R=>{const k=R?ri(4,5):4,m=R?ri(6,9):7,a=R?ri(1,3):2,b=R?ri(1,2):1,r=m-a-b,n=k*r;
+  return {q:`Mỗi hộp có <b>${k}</b> chiếc bánh. Mẹ Minh mua <b>${m}</b> hộp. Mẹ biếu ông <b>${a}</b> hộp, nhà Minh ăn <b>${b}</b> hộp. Hỏi mẹ còn lại bao nhiêu <b>chiếc bánh</b>?`,pic:picBox(k,"🍩"),...mkOpts(n,[k*m-a-b,k*(m-a),k*m,r],U("chiếc bánh")),
+   sol:[`Số hộp còn lại: ${m} − ${a} − ${b} = ${r} (hộp)`,`Số bánh còn lại: ${k} × ${r} = ${n} (chiếc)`,`Đáp số: ${n} chiếc bánh.`]}},
+ // 6. Diễu hành
+ gTeam(4,5,2,(t,a,b)=>`Trong buổi diễu hành có tất cả <b>${t}</b> đội tham gia. Mỗi đội xếp hàng theo thứ tự: <b>${a}</b> bạn cầm cờ đi trước – <b>1</b> bạn đội trưởng – <b>${b}</b> bạn đánh trống. Hỏi có tất cả bao nhiêu bạn tham gia diễu hành?`,"bạn",(a,b)=>picLine([["🥁",b,"đánh trống"],["🧒",1,"đội trưởng"],["🚩",a,"cầm cờ"]])),
+ // 7. Đồ chơi
+ R=>{const k=R?ri(4,5):5,m=R?ri(5,9):9,d=R?ri(6,18):15,t=k*m+d;
+  return {q:`Cửa hàng có <b>${t}</b> món đồ chơi cần xếp lên kệ. Người ta đã chuyển ra <b>${m}</b> thùng đồ chơi, mỗi thùng đựng <b>${k}</b> món. Hỏi còn bao nhiêu món đồ chơi chưa được xếp lên kệ?`,pic:null,...mkOpts(d,[k*m,t-m-k,d+k,d-k,d+10],U("món")),
+   sol:[`Số món đã chuyển ra: ${k} × ${m} = ${k*m} (món)`,`Số món chưa xếp: ${t} − ${k*m} = ${d} (món)`,`Đáp số: ${d} món đồ chơi.`]}},
+ // 8. Ai thông minh hơn học sinh lớp 2
+ gQuiz(8,2,3,1,"Trong trò chơi “Ai thông minh hơn học sinh lớp 2” có","Mai"),
+ // 9, 10. Tìm số có hai chữ số
+ gDigits("tổng",2,6),gDigits("hiệu",2,5),
+]},
 {id:"w1",title:"Phiếu ôn tập 1",ic:"🎄",qs:[
  // 1. Hộp thuốc
  R=>{const a=R?ri(2,5):3,b=R?ri(3,8):5,n=a*b,thing=R?pick(["hộp kẹo","hộp bánh","hộp sữa chua"]):"hộp thuốc",one=R?{"hộp kẹo":"viên kẹo","hộp bánh":"cái bánh","hộp sữa chua":"hũ sữa chua"}[thing]:"viên thuốc",unit=R?one.split(" ")[0]:"viên";
@@ -297,6 +429,7 @@ function home(){
   const cards=WEEKS.map(w=>{const h=(store[w.id]||[]);const last=h[h.length-1];
     return el("div",{class:"set"},el("div",{class:"ic"},w.ic),el("h3",{},w.title),el("small",{},`${w.qs.length} câu · chọn đáp án, biết đúng sai ngay`),
       last?el("small",{style:"color:var(--mint)"},`Lần trước: ${last.score}/${last.total} câu đúng`):null,
+      w.note?el("details",{class:"note"},el("summary",{},"📖 Kiến thức cần nhớ"),el("div",{html:w.note})):null,
       el("div",{class:"setbtns"},el("button",{class:"btn",onclick:()=>start(w,false)},"📄 Đề gốc"),el("button",{class:"btn or",onclick:()=>start(w,true)},"🔀 Đổi số")))});
   const hist=WEEKS.flatMap(w=>(store[w.id]||[]).map(h=>({...h,title:w.title}))).sort((a,b)=>b.at-a.at).slice(0,8);
   fill(desk,el("h2",{},"Chào Shin! Hôm nay con luyện đề nào?"),
